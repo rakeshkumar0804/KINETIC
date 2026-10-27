@@ -1,0 +1,4 @@
+node_modules/
+.openai/*.log
+*.tar.gz
+screenshots/

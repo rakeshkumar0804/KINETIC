@@ -1,0 +1,57 @@
+import {utcDay} from './frontline.js?v=22.1';
+import {formatCombatTime} from './combat-training.js?v=22.1';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=22.1';
+const $=id=>document.getElementById(id);
+export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
+ const requestedMode=new URLSearchParams(location.search).get('mode');
+ let selectedMode=requestedMode==='campaign'?'campaign':map.id==='district'&&requestedMode==='story'?'story':'frontline',daily=new URLSearchParams(location.search).get('challenge')==='daily',records=cleanFrontlineRecords(null),newBest=false;
+ try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
+ const supported=!map.training&&!map.combatTraining;
+ const choose=mode=>{selectedMode=mode;const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
+ $('mode-story').onclick=()=>{if(map.id!=='district'){location.href='?map=district&mode=story';return;}choose('story');};
+ $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
+ $('frontline-fresh').onclick=()=>{daily=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;onModeChange();};
+ $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
+ $('result-frontline').onclick=()=>{selectedMode='frontline';onTitle();};
+ const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,day})];
+ return {
+  choose,
+  options(){return{runMode:supported?selectedMode:'campaign',daily,day:utcDay()};},
+  menu(difficulty){
+   $('game-mode-switch').hidden=!supported;if(!supported)return;
+   const active=selectedMode==='frontline';const url=new URL(location.href);url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
+   $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));
+   $('campaign-board').hidden=selectedMode==='story';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
+   for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else u.searchParams.delete('challenge');a.href=u.href;}
+   document.querySelector('.round-chip > span').textContent=active?'PRESSURE':'MISSION';
+   document.querySelector('.tagline').textContent=active?'One life. Another reason to drop in.':'Plan your route. Earn your exit.';
+   document.querySelector('.intro').innerHTML=active?'Claim a zone. Break the next squad.<br>Four maps. A fight that keeps changing.':'Breach. Recover. Hold. Extract.<br>Four maps. Eight operations in each.';
+   $('frontline-fresh').setAttribute('aria-pressed',String(!daily));$('frontline-daily').setAttribute('aria-pressed',String(daily));
+   const r=recordFor(difficulty);$('frontline-record-score').textContent=(r?.score||0).toLocaleString();$('frontline-record-time').textContent=formatCombatTime(r?.seconds||0);$('frontline-record-runs').textContent=r?.attempts||0;
+   $('frontline-seed-note').textContent=daily?`${utcDay()} UTC · same zone order and starting squads on this map + difficulty. Refreshes at 00:00 UTC.`:'Fresh zone order and squad mix each run. Your score and survival records stay on this browser.';
+   $('frontline-record-label').textContent=`${daily?'TODAY’S':'FRESH RUN'} PERSONAL BEST · ${difficulty.toUpperCase()}`;
+   if(!active)return;
+   $('menu-location').textContent=map.name.toUpperCase()+' / FRONTLINE';$('deployment-name').textContent=daily?'DAILY FRONTLINE':'FRONTLINE / FRESH RUN';$('deployment-detail').textContent='ONE LIFE · MOVING ZONES · CONTINUOUS REINFORCEMENTS';
+   $('start').disabled=false;$('start').querySelector('span').textContent=daily?'ENTER DAILY CHALLENGE':'DROP INTO FRONTLINE';
+  },
+  completed(result){const before=records.runs[frontlineRecordKey(result)];newBest=result.score>(before?.score||0);records=recordFrontlineRun(records,result);try{localStorage.setItem(FRONTLINE_RECORDS_KEY,JSON.stringify(records));}catch{}},
+  show(){const g=getGame(),f=g.frontline,r=f.result;
+   $('frontline-panel-status').textContent=r?`${map.name.toUpperCase()} / RUN ${r.reason==='defeated'?'ENDED':'BANKED'}`:'FRONTLINE / PAUSED';
+   $('frontline-panel-title').textContent=r?newBest?'Your new benchmark.':'Another run awaits.':'Take a breath.';
+   $('frontline-panel-score').textContent=Math.floor(g.stats.score).toLocaleString();$('frontline-panel-time').textContent=formatCombatTime(f.elapsed);$('frontline-panel-kills').textContent=g.stats.kills;$('frontline-panel-zones').textContent=f.zones;
+   $('frontline-panel-detail').textContent=`Pressure ${f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
+   const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,day:f.day})];
+   $('frontline-panel-note').textContent=r?`${newBest?'NEW PERSONAL BEST · ':''}Best score ${(best?.score||0).toLocaleString()} · longest run ${formatCombatTime(best?.seconds||0)}. ${f.daily?'Retry today’s seed or return to change the map.':'Fresh run = new zone order and squads.'}`:'The clock and enemies are paused. Bank this run to save your score, or resume the fight.';
+   $('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
+   $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':'START A FRESH RUN ↗';
+  },
+  update(){const g=getGame(),f=g.frontline;$('frontline-hud').hidden=!f||getMode()!=='play';if(!f)return;
+   $('practice-badge').hidden=true;$('round').textContent=String(f.tier).padStart(2,'0');$('objective').textContent=f.zone.label;$('remaining').textContent=Math.floor(g.stats.score).toLocaleString();$('target-label').textContent='RUN SCORE';$('objective-fill').style.width=(1-f.zoneLeft/75)*100+'%';
+   $('enemy-pressure').textContent=`${g.enemies.filter(e=>e.hp>0).length} / ${f.plan.cap} ACTIVE · ${f.squad.name.toUpperCase()}`;
+   $('frontline-clock').textContent=formatCombatTime(f.elapsed);$('frontline-live-streak').textContent=`×${f.multiplier}`;$('frontline-live-zones').textContent=f.zones;$('frontline-live-next').textContent=`${Math.ceil(f.zoneLeft)}s`;
+   $('frontline-streak-note').textContent=f.streak?`${f.streak} KILL STREAK · ${Math.ceil(f.streakLeft)}s TO CHAIN`:'CHAIN KILLS FOR UP TO ×3 SCORE';
+   $('timer').textContent=formatCombatTime(f.elapsed);const waiting=f.state==='countdown';$('round-banner').hidden=!waiting;
+   if(waiting){$('banner-label').textContent=(f.daily?'DAILY CHALLENGE':'FRONTLINE')+' / GET READY';$('banner-main').textContent=Math.ceil(f.timer);$('banner-detail').textContent='One life. Hold the amber zone for supplies. T pauses or banks the run.';}
+  }
+ };
+}
