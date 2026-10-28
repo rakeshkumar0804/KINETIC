@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.22.2 · local review candidate · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.22.2 · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -170,7 +170,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline has 154 passing automated tests**. The 0.22.2 review candidate adds only camera and visual-effect presentation changes; run the checks below before accepting it. Coverage includes:
+The **0.22.1 baseline had 154 passing automated tests**. The 0.22.2 source update is limited to camera and visual-effect presentation changes; run the checks below to validate the updated source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
