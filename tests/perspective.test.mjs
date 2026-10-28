@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {thirdPersonPosition} from '../dist/perspective.js';
 import {keyCode} from '../dist/input.js';
-test('third-person camera stays behind and right of the player',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);assert(p.z>2.8);assert(p.x>.5);assert(p.y>1.64);});
+test('third-person camera stays behind and right of the player',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);assert(p.z>2.8);assert(p.x>.4&&p.x<.55);assert(p.y>1.64);});
 test('wall clearance retracts camera before obstruction',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,()=>.7);assert(Math.abs(p.distance-.48)<1e-9);});
 test('camera collapses safely at touching cover',()=>{const p=thirdPersonPosition({x:3,y:2,z:5},1,1,()=>0);assert.deepEqual(p,{x:3,y:2,z:5,distance:0});});
 test('opposite facing rotates camera to opposite side',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},Math.PI,0,(_o,_d,max)=>max);assert(p.z<0);assert(p.x<0);});

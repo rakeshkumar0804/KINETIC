@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.22.1 · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.22.2 · local review candidate · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -170,7 +170,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline has 154 passing automated tests**. Coverage includes:
+The **0.22.1 baseline has 154 passing automated tests**. The 0.22.2 review candidate adds only camera and visual-effect presentation changes; run the checks below before accepting it. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
@@ -205,8 +205,8 @@ Three.js is bundled in [`dist/vendor/`](dist/vendor/) with its [MIT license noti
 
 ### Camera perspectives
 
-Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP frames the operator more tightly and gives the playable character a helmet, eye protection, face covering and chest rig, with the equipped weapon scaled to fit the hands. The collision-aware camera retracts against cover and supports left/right shoulder swapping with **Z**. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
+Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP uses a slightly closer camera boom and less aggressive lateral shoulder offset for a more readable operator silhouette. The playable character has a helmet, eye protection, face covering and chest rig, with the equipped weapon scaled to fit the hands. The collision-aware camera retracts against cover and supports left/right shoulder swapping with **Z**. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
 
 ### Grenade feedback
 
-Fragmentation blasts now layer a bright, irregular fireball with glowing embers, fast debris, an expanding ground shockwave, rolling dust, rising smoke, and a fading scorch mark. The fireball expands sharply and then breaks apart, so the blast reads as a flame-and-pressure event rather than a brief flash surrounded by flat grey puffs. A cached blast sound layers a sharp crack with a low impact and debris tail. Nearby exposed blasts add brief camera shake; Reduce camera motion disables it. Effects reuse four pooled blast slots and one permanent light.
+Fragmentation blasts now layer a bright, irregular fireball with glowing embers, fast debris, a primary ground shockwave plus a lighter outer pressure ring, rolling dust, rising smoke, and a fading scorch mark. The fireball expands sharply and then breaks apart, so the blast reads as a flame-and-pressure event rather than a brief flash surrounded by flat grey puffs. A cached blast sound layers a sharp crack with a low impact and debris tail. Nearby exposed blasts add brief camera shake; Reduce camera motion disables it. Effects reuse four pooled blast slots and one permanent light.
