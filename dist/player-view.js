@@ -7,11 +7,23 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const holder=new THREE.Group();agent.pose.add(holder);
  const guns=buildWeaponModels({THREE,camera:holder,muzzleMat,displayOnly:true});
  for(const model of guns.values()){
-  model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.68);
+  model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.72);
   model.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});
  }
  const pack=new THREE.Mesh(new THREE.BoxGeometry(.28,.32,.14),new THREE.MeshStandardMaterial({color:'#243943',roughness:.92}));pack.position.set(0,1.18,.24);pack.castShadow=true;agent.upper.add(pack);
  const patch=new THREE.Mesh(new THREE.BoxGeometry(.14,.035,.012),new THREE.MeshStandardMaterial({color:'#c4e68a',roughness:.8}));patch.position.set(0,1.25,.317);agent.upper.add(patch);
+ // Distinct playable-operator silhouette: helmet, eye protection, face wrap and chest rig.
+ const helmetMat=new THREE.MeshStandardMaterial({color:'#46584b',roughness:.76,metalness:.06}),trimMat=new THREE.MeshStandardMaterial({color:'#26312e',roughness:.72,metalness:.08}),lensMat=new THREE.MeshStandardMaterial({color:'#365b58',roughness:.24,metalness:.34}),maskMat=new THREE.MeshStandardMaterial({color:'#26332f',roughness:.91});
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),helmetMat);helmet.name='player-helmet';helmet.position.set(0,.135,.01);helmet.scale.set(.17,.105,.16);helmet.castShadow=true;agent.head.add(helmet);
+ const brim=new THREE.Mesh(new THREE.BoxGeometry(.32,.026,.12),helmetMat);brim.position.set(0,.085,-.085);brim.castShadow=true;agent.head.add(brim);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(.275,.052,.032),trimMat);frame.name='player-goggle-frame';frame.position.set(0,.044,-.158);frame.castShadow=true;agent.head.add(frame);
+ for(const x of [-.061,.061]){const lens=new THREE.Mesh(new THREE.BoxGeometry(.103,.027,.009),lensMat);lens.position.set(x,.044,-.179);agent.head.add(lens);}
+ const wrap=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),maskMat);wrap.name='player-face-wrap';wrap.position.set(0,-.073,-.145);wrap.scale.set(.105,.062,.034);wrap.castShadow=true;agent.head.add(wrap);
+ for(const x of [-.142,.142]){const ear=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),trimMat);ear.position.set(x,.005,-.005);ear.scale.set(.029,.047,.052);ear.castShadow=true;agent.head.add(ear);}
+ const rigMat=new THREE.MeshStandardMaterial({color:'#293630',roughness:.9,metalness:.03}),chest=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.045),rigMat);chest.name='player-chest-rig';chest.position.set(0,1.17,-.238);chest.castShadow=true;agent.upper.add(chest);
+ for(const x of [-.12,.12]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.038,.30,.022),trimMat);strap.position.set(x,1.18,-.27);strap.castShadow=true;agent.upper.add(strap);}
+ for(const x of [-.11,0,.11]){const pouch=new THREE.Mesh(new THREE.BoxGeometry(.062,.075,.045),rigMat);pouch.position.set(x,1.025,-.276);pouch.castShadow=true;agent.upper.add(pouch);}
+
  const medkit=new THREE.Group();agent.pose.add(medkit);medkit.position.set(.08,-.13,-.35);
  const kit=new THREE.Mesh(new THREE.BoxGeometry(.23,.15,.12),new THREE.MeshStandardMaterial({color:'#dbe3d8',roughness:.85}));medkit.add(kit);
  const medical=new THREE.MeshStandardMaterial({color:'#66c99e',roughness:.75});
@@ -25,7 +37,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
   update(p,w,{dt,time,camera,reducedMotion,visible,distance}){
    if(!visible){agent.root.visible=false;return;}
    agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
-   agent.root.rotation.y=p.yaw;agent.upper.rotation.z=-p.lean*.16;agent.upper.position.x=(p.peek||0)*.7;
+   agent.root.rotation.y=p.yaw;agent.upper.rotation.z=-p.lean*.24;agent.upper.position.x=(p.peek||0)*.18;
    agent.weapon.visible=false;agent.indicator.visible=false;agent.root.visible=visible&&distance>.72;
    medkit.visible=p.healing>0;active=guns.get(w.id)||guns.get('rifle');
    for(const model of guns.values())model.root.visible=model===active&&!p.healing;
