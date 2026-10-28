@@ -4,6 +4,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const agent=agents.create({role:'rifleman',yaw:0}),finishes=new Map();
  agent.root.name='player-agent';agent.root.visible=false;
  agent.root.traverse(o=>{if(!o.isMesh)return;const hex=o.material.color?.getHexString();const colour={'9b5140':'#344c5a','41494b':'#26343f','303c40':'#172b35','d5a16f':'#a9d77b'}[hex];if(colour){if(!finishes.has(o.material)){const m=o.material.clone();m.color.set(colour);finishes.set(o.material,m);}o.material=finishes.get(o.material);}});
+ // The rifleman template's dark hair mesh occludes the added helmet in rear TPP views.
+ agent.head.traverse(o=>{if(o.isMesh&&o.material.color?.getHexString()==='2d2928')o.visible=false;});
  const holder=new THREE.Group();agent.pose.add(holder);
  const guns=buildWeaponModels({THREE,camera:holder,muzzleMat,displayOnly:true});
  for(const model of guns.values()){
@@ -16,6 +18,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const helmetMat=new THREE.MeshStandardMaterial({color:'#46584b',roughness:.76,metalness:.06}),trimMat=new THREE.MeshStandardMaterial({color:'#26312e',roughness:.72,metalness:.08}),lensMat=new THREE.MeshStandardMaterial({color:'#365b58',roughness:.24,metalness:.34}),maskMat=new THREE.MeshStandardMaterial({color:'#26332f',roughness:.91});
  const helmet=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),helmetMat);helmet.name='player-helmet';helmet.position.set(0,.135,.01);helmet.scale.set(.17,.105,.16);helmet.castShadow=true;agent.head.add(helmet);
  const brim=new THREE.Mesh(new THREE.BoxGeometry(.32,.026,.12),helmetMat);brim.position.set(0,.085,-.085);brim.castShadow=true;agent.head.add(brim);
+ const rearBand=new THREE.Mesh(new THREE.BoxGeometry(.24,.046,.026),trimMat);rearBand.name='player-helmet-band';rearBand.position.set(0,.015,.145);rearBand.castShadow=true;agent.head.add(rearBand);
+ for(const x of [-.118,.118]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.018,.145,.022),trimMat);strap.name=x<0?'player-helmet-strap-left':'player-helmet-strap-right';strap.position.set(x,-.035,.05);strap.rotation.z=x<0?-.18:.18;strap.castShadow=true;agent.head.add(strap);}
  const frame=new THREE.Mesh(new THREE.BoxGeometry(.275,.052,.032),trimMat);frame.name='player-goggle-frame';frame.position.set(0,.044,-.158);frame.castShadow=true;agent.head.add(frame);
  for(const x of [-.061,.061]){const lens=new THREE.Mesh(new THREE.BoxGeometry(.103,.027,.009),lensMat);lens.position.set(x,.044,-.179);agent.head.add(lens);}
  const wrap=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),maskMat);wrap.name='player-face-wrap';wrap.position.set(0,-.073,-.145);wrap.scale.set(.105,.062,.034);wrap.castShadow=true;agent.head.add(wrap);
