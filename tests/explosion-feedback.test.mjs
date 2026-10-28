@@ -5,8 +5,8 @@ import {buildExplosionView} from '../dist/explosion-view.js';
 import {makeExplosion} from '../dist/audio.js';
 test('blast flash ends quickly while dust and ground marks persist, and clear removes all effects',()=>{
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),view=buildExplosionView({THREE,scene,floorHeight:()=>0});view.burst({x:0,y:.2,z:0});
- const group=scene.getObjectByName('explosion-pool').children.find(o=>o.visible);assert(group.getObjectByName('blast-flash').visible);
- view.update(.2,camera);assert.equal(group.getObjectByName('blast-flash').visible,false);assert(group.getObjectByName('blast-dust').visible);assert(group.getObjectByName('blast-fragments').visible);
+ const group=scene.getObjectByName('explosion-pool').children.find(o=>o.visible);assert(group.getObjectByName('blast-flash').visible);assert(group.getObjectByName('blast-fireball').visible);assert(group.getObjectByName('blast-shockwave').visible);assert(group.getObjectByName('blast-embers').visible);
+ view.update(.2,camera);assert.equal(group.getObjectByName('blast-flash').visible,false);assert(group.getObjectByName('blast-fireball').visible);assert(group.getObjectByName('blast-shockwave').visible);assert(group.getObjectByName('blast-dust').visible);assert(group.getObjectByName('blast-fragments').visible);
  view.update(1.5,camera);assert(group.getObjectByName('blast-dust').visible);assert(!group.getObjectByName('blast-fragments').visible);
  group.traverse(o=>{if(o.isInstancedMesh)assert(o.instanceMatrix.array.every(Number.isFinite));});view.update(2,camera);assert(!group.getObjectByName('blast-dust').visible);assert(group.getObjectByName('blast-scorch').visible);
  view.clear();assert(scene.getObjectByName('explosion-pool').children.every(o=>!o.visible));view.dispose();assert.equal(scene.children.length,0);
