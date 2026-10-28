@@ -1,40 +1,40 @@
-import {ShoulderCamera} from './perspective.js?v=22.6';
-import {buildPlayerView} from './player-view.js?v=22.6';
-import {drawMapCard} from './map-preview.js?v=22.6';
-import {createLobbyUI} from './lobby.js?v=22.6';
-import {createStoryUI} from './story-ui.js?v=22.6';
-import {createOpening} from './opening.js?v=22.6';
-import {createFrontlineUI} from './frontline-ui.js?v=22.6';
-import {finishFrontline} from './frontline.js?v=22.6';
-import {CITADEL} from './world-citadel.js?v=22.6';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=22.6';
-import {buildTrainingTargets} from './training-view.js?v=22.6';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=22.6';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=22.6';
-import {createTrainingUI} from './training-ui.js?v=22.6';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=22.6';
-import {FrameMeter} from './frame-meter.js?v=22.6';
-import {buildAgentModels} from './agents-view.js?v=22.6';
-import {enemyProfile} from './enemy-profiles.js?v=22.6';
-import {buildExplosionView} from './explosion-view.js?v=22.6';
-import {buildSmokeView} from './smoke-view.js?v=22.6';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=22.6';
-import {buildObjectiveView} from './objective-view.js?v=22.6';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=22.6';
+import {ShoulderCamera,aimAnglesFromTarget} from './perspective.js?v=22.7';
+import {buildPlayerView} from './player-view.js?v=22.7';
+import {drawMapCard} from './map-preview.js?v=22.7';
+import {createLobbyUI} from './lobby.js?v=22.7';
+import {createStoryUI} from './story-ui.js?v=22.7';
+import {createOpening} from './opening.js?v=22.7';
+import {createFrontlineUI} from './frontline-ui.js?v=22.7';
+import {finishFrontline} from './frontline.js?v=22.7';
+import {CITADEL} from './world-citadel.js?v=22.7';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=22.7';
+import {buildTrainingTargets} from './training-view.js?v=22.7';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=22.7';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=22.7';
+import {createTrainingUI} from './training-ui.js?v=22.7';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=22.7';
+import {FrameMeter} from './frame-meter.js?v=22.7';
+import {buildAgentModels} from './agents-view.js?v=22.7';
+import {enemyProfile} from './enemy-profiles.js?v=22.7';
+import {buildExplosionView} from './explosion-view.js?v=22.7';
+import {buildSmokeView} from './smoke-view.js?v=22.7';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=22.7';
+import {buildObjectiveView} from './objective-view.js?v=22.7';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=22.7';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=22.6';
-import { buildLevel } from './level.js?v=22.6';
-import {buildBallistics} from './ballistics-view.js?v=22.6';
-import { CombatAudio,acousticSpace } from './audio.js?v=22.6';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=22.6';
-import { buildWeaponModels } from './weapons-view.js?v=22.6';
-import { MovementInput, keyCode } from './input.js?v=22.6';
-import {MAP,ROOFS} from './world.js?v=22.6';
-import {handlingFor} from './combat-feel.js?v=22.6';
-import {rockOutline} from './rock-shape.js?v=22.6';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=22.6';
-import * as districtLayout from './world-district.js?v=22.6';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=22.6';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=22.7';
+import { buildLevel } from './level.js?v=22.7';
+import {buildBallistics} from './ballistics-view.js?v=22.7';
+import { CombatAudio,acousticSpace } from './audio.js?v=22.7';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=22.7';
+import { buildWeaponModels } from './weapons-view.js?v=22.7';
+import { MovementInput, keyCode } from './input.js?v=22.7';
+import {MAP,ROOFS} from './world.js?v=22.7';
+import {handlingFor} from './combat-feel.js?v=22.7';
+import {rockOutline} from './rock-shape.js?v=22.7';
+import {MAPS,progressStorageKey} from './map-catalog.js?v=22.7';
+import * as districtLayout from './world-district.js?v=22.7';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=22.7';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -63,6 +63,12 @@ const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options()
 const opening=createOpening({settings,sound,onEnableAudio:enabled=>setAudio(enabled),onBegin:()=>{lobby.close(false);mode='opening';$('menu').hidden=true;},onEnd:()=>{mode='menu';$('menu').hidden=false;lastFrameTime=performance.now();lobby.render();$('start').focus();}});
 const keys=new MovementInput(),bots=new Map(),drops=new Map(),rotors=[],cacheMeshes=new Map(),barrelMeshes=new Map();
 const temp=new THREE.Vector3(),temp2=new THREE.Vector3(),muzzleWorld=new THREE.Vector3();
+function currentTppAimDirection(){
+ if(!thirdPersonActive)return null;
+ camera.updateMatrixWorld(true);camera.getWorldDirection(temp2);
+ const target=traceShot(game,camera.position,{x:temp2.x,y:temp2.y,z:temp2.z}).point;
+ return aimAnglesFromTarget(eye(game.player),target);
+}
 const materials={};
 function mat(name,color,metalness=.1,roughness=.7,emissive=null,intensity=1){return materials[name]=new THREE.MeshStandardMaterial({color,metalness,roughness,...(emissive?{emissive,emissiveIntensity:intensity}:{})});}
 mat('steel','#46545b',.25,.72);mat('dark','#263238',.18,.7);mat('edge','#7d8989',.35,.55);mat('wall','#b5b1a2',.05,.95);
@@ -301,7 +307,7 @@ $('quality').value=settings.quality;$('quality').onchange=e=>setQuality(e.target
 $('mobile-dismiss').onclick=()=>{$('mobile-note').hidden=true;};if(matchMedia('(pointer:coarse)').matches&&innerWidth<900)$('mobile-note').hidden=false;
 const movement=()=>keys.movement();
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;});
+canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1,aimDirection:thirdPersonActive?currentTppAimDirection():null});consumeEvents();}if(e.button===2)aimHeld=true;});
 addEventListener('pointerup',e=>{if(e.button===0){fireHeld=false;game.triggerHeld=false;}if(e.button===2)aimHeld=false;lookDragging=false;});
 addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const scale=.002*settings.sensitivity*(aimHeld?.64:1);game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===canvas;if(locked&&mode==='play')canvas.focus({preventScroll:true});$('pointer-hint').hidden=locked||mode!=='play';if(!locked&&lockWasActive&&mode==='play'&&!endAt)pause();lockWasActive=locked;});
@@ -332,21 +338,23 @@ function frame(){
  requestAnimationFrame(frame);const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
  // The lobby uses one captured arena image. Do not render the hidden world every frame.
  if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
+ let frameAimDirection=null;
  if(mode==='play'){
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
    if(keys.has('ShiftLeft')||keys.has('ShiftRight'))peekToggle=0;
-   step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}
+   step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld,aimDirection:thirdPersonActive?currentTppAimDirection():null},dt);consumeEvents();}
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const view=eye(p);thirdPersonActive=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
   const orbit=thirdPersonActive?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
   if(!thirdPersonActive)shoulderCamera.reset();
   camera.position.set(orbit?.x??view.x,orbit?.y??(view.y+bob),orbit?.z??view.z);
-  playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0});
   $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'?'TPP · SCOPE':'FPP')+' · N';
   camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
-  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const fov=(thirdPersonActive?62:76)-aimBlend*(thirdPersonActive?5:w.zoom)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const fov=(thirdPersonActive?64:76)-aimBlend*(thirdPersonActive?8:w.zoom)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
   if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
+  frameAimDirection=thirdPersonActive?currentTppAimDirection():null;
+  playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0,aimYaw:frameAimDirection?.yaw,aimPitch:frameAimDirection?.pitch});
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;
   medModel.visible=p.healing>0&&!thirdPersonActive;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!thirdPersonActive&&!p.healing&&!(w.id==='marksman'&&aimBlend>.9);
@@ -363,11 +371,11 @@ function frame(){
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'));
  explosionView.update(mode==='play'?dt:0,camera);
  muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzle.getWorldPosition(muzzleLight.position);camera.worldToLocal(muzzleLight.position);}
- const hit=mode==='play'?traceShot(game,eye(game.player),direction(game.player.yaw+(game.player.recoilYaw||0),game.player.pitch+(game.player.recoilPitch||0))):null;
+ const hit=mode==='play'?traceShot(game,eye(game.player),thirdPersonActive&&frameAimDirection?direction(frameAimDirection.yaw,frameAimDirection.pitch):direction(game.player.yaw+(game.player.recoilYaw||0),game.player.pitch+(game.player.recoilPitch||0))):null;
  const visibleTarget=!!hit?.enemy&&!smokeObscures(game.smokes,eye(game.player),hit.point);
  $('target-readout').hidden=!visibleTarget||mode!=='play';if(visibleTarget){$('target-role').textContent=hit.enemy.trainingTarget?'RANGE TARGET · 100 HP':enemyProfile(hit.enemy.role).name+' · '+enemyProfile(hit.enemy.role).gun;$('target-health').style.width=Math.max(0,hit.enemy.hp/(hit.enemy.maxHp||100)*100)+'%';}
  $('hit-detail').style.opacity=time<hitUntil?'1':'0';
- if(thirdPersonActive&&hit){camera.updateMatrixWorld();temp.set(hit.point.x,hit.point.y,hit.point.z).project(camera);const x=Math.max(3,Math.min(97,(temp.x+1)*50)),y=Math.max(3,Math.min(97,(1-temp.y)*50));for(const id of ['crosshair','hitmarker']){$(id).style.left=`${x}%`;$(id).style.top=`${y}%`;}$('crosshair').classList.toggle('cover-blocked',hit.distance<1.5&&!hit.enemy);}else{for(const id of ['crosshair','hitmarker']){$(id).style.left='50%';$(id).style.top='50%';}$('crosshair').classList.remove('cover-blocked');}
+ for(const id of ['crosshair','hitmarker']){$(id).style.left='50%';$(id).style.top='50%';}$('crosshair').classList.toggle('cover-blocked',thirdPersonActive&&!!hit?.surface&&hit.distance<1.5&&!hit.enemy);
  $('crosshair').classList.toggle('shotgun',game.player.weapon==='shotgun');
  $('crosshair').classList.toggle('on-enemy',visibleTarget);$('crosshair').classList.toggle('aiming',aimHeld);$('crosshair').style.setProperty('--spread',`${(game.player.weapon==='shotgun'?(aimHeld?12:20):4)+recoil*80+game.player.bloom*9+Math.min(Math.hypot(game.player.vx,game.player.vz),7)}px`);
  $('hitmarker').style.opacity=time<hitUntil?'1':'0';$('kill-confirm').classList.toggle('visible',time<killUntil);$('damage-direction').style.opacity=time<damageUntil?'1':'0';$('flash').style.opacity=time<damageUntil?'.7':game.player.hp<30&&mode==='play'?'.14':'0';$('speed-lines').style.opacity=mode==='play'&&game.player.dash>0&&!settings.reducedMotion?'1':'0';

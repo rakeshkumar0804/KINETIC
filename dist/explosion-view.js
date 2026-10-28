@@ -1,7 +1,7 @@
 // Pooled layered blasts: fireball, glowing embers, ground wave, debris, and lingering dust.
 export function buildExplosionView({THREE,scene,floorHeight}){
- const poolSize=4,fragmentCount=36,cloudCount=32,lifetime=3.2,slots=[],root=new THREE.Group();root.name='explosion-pool';scene.add(root);
- const flashGeo=new THREE.SphereGeometry(1,14,8),cloudGeo=new THREE.PlaneGeometry(1,1),fragmentGeo=new THREE.IcosahedronGeometry(1,0),fireGeo=new THREE.PlaneGeometry(1,1),waveGeo=new THREE.TorusGeometry(1,.035,6,48),outerWaveGeo=new THREE.TorusGeometry(1,.018,5,48);
+ const poolSize=4,fragmentCount=36,cloudCount=32,lifetime=3.8,slots=[],root=new THREE.Group();root.name='explosion-pool';scene.add(root);
+ const flashGeo=new THREE.SphereGeometry(1,14,8),cloudGeo=new THREE.PlaneGeometry(1,1),fragmentGeo=new THREE.IcosahedronGeometry(1,0),fireGeo=new THREE.PlaneGeometry(1,1),waveGeo=new THREE.TorusGeometry(1,.055,6,48),outerWaveGeo=new THREE.TorusGeometry(1,.028,5,48);
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a),0,1);return x*x*(3-2*x);};
  // Soft irregular opacity, generated once without images or DOM canvas dependencies.
  const pixels=new Uint8Array(64*64*4);
@@ -25,7 +25,7 @@ export function buildExplosionView({THREE,scene,floorHeight}){
   const group=new THREE.Group();group.visible=false;root.add(group);
   const flash=new THREE.Mesh(flashGeo,new THREE.MeshBasicMaterial({color:'#fff0c5',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));flash.name='blast-flash';group.add(flash);
   const fireGroup=new THREE.Group();fireGroup.name='blast-fireball';fireGroup.visible=false;group.add(fireGroup);
-  const fireBases=[.94,.56,.42],fireMaterials=[],firePlanes=[];
+  const fireBases=[1,.78,.62],fireMaterials=[],firePlanes=[];
   for(let n=0;n<3;n++){const material=new THREE.MeshBasicMaterial({map:fireMap,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false});const plane=new THREE.Mesh(fireGeo,material);plane.name='blast-fire-layer-'+(n+1);plane.rotation.y=[0,Math.PI/3,-Math.PI/3][n];plane.rotation.z=[0,.42,-.36][n];fireGroup.add(plane);fireMaterials.push(material);firePlanes.push(plane);}
   const shockwave=new THREE.Mesh(waveGeo,new THREE.MeshBasicMaterial({color:'#ffad61',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));shockwave.name='blast-shockwave';shockwave.rotation.x=Math.PI/2;shockwave.visible=false;group.add(shockwave);
   const outerWave=new THREE.Mesh(outerWaveGeo,new THREE.MeshBasicMaterial({color:'#ffd49a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));outerWave.name='blast-outer-wave';outerWave.rotation.x=Math.PI/2;outerWave.visible=false;group.add(outerWave);
@@ -35,19 +35,19 @@ export function buildExplosionView({THREE,scene,floorHeight}){
   const clouds=instances(cloudGeo,new THREE.MeshBasicMaterial({map:cloudMap,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),cloudCount,'blast-dust');group.add(clouds);
   const scorch=new THREE.Mesh(cloudGeo,new THREE.MeshBasicMaterial({map:cloudMap,color:'#29251f',transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));scorch.name='blast-scorch';scorch.rotation.x=-Math.PI/2;group.add(scorch);
   for(let n=0;n<fragmentCount;n++){debris.setColorAt(n,colour.set(n%4===0?'#a79a7c':'#4b453b'));matrix.makeScale(0,0,0);debris.setMatrixAt(n,matrix);}for(let n=0;n<22;n++){embers.setColorAt(n,colour.set(n%4===0?'#fff0b0':n%3===0?'#ffad45':'#ff5424'));matrix.makeScale(0,0,0);embers.setMatrixAt(n,matrix);}
-  for(let n=0;n<cloudCount;n++){clouds.setColorAt(n,colour.set(n<12?'#a79a80':n<24?'#756e60':'#444643'));matrix.makeScale(0,0,0);clouds.setMatrixAt(n,matrix);}
+  for(let n=0;n<cloudCount;n++){clouds.setColorAt(n,colour.set(n<8?'#c98a4f':n<16?'#a79a80':n<28?'#756e60':'#444643'));matrix.makeScale(0,0,0);clouds.setMatrixAt(n,matrix);}
   slots.push({group,flash,fireGroup,fireMaterials,firePlanes,fireBases,shockwave,outerWave,embers,debris,clouds,scorch,age:10,point:{x:0,y:0,z:0},ground:0,velocities:new Float32Array((fragmentCount+22+cloudCount)*3),seed:i+1});
  }
  function updateSlot(s){
   const t=s.age;s.group.visible=t<8;if(!s.group.visible)return;
-  s.flash.visible=t<.085;s.flash.scale.set(.12+t*8,.12+t*7,.12+t*8);s.flash.material.opacity=Math.max(0,1-t/.085);
-  s.fireGroup.visible=t<.72;
-  if(s.fireGroup.visible){const growth=t<.13?.28+(t/.13)*2.35:2.63*Math.max(.06,1-(t-.13)/.92),fade=t<.09?1:Math.max(0,1-(t-.09)/.63);s.fireGroup.position.y=.04+Math.min(t,.18)*.8;
+  s.flash.visible=t<.12;s.flash.scale.set(.18+t*12,.18+t*10,.18+t*12);s.flash.material.opacity=Math.max(0,1-t/.12);
+  s.fireGroup.visible=t<1.05;
+  if(s.fireGroup.visible){const growth=t<.15?.35+(t/.15)*3.6:3.95*Math.max(.04,1-(t-.15)/1.12),fade=t<.12?1:Math.max(0,1-(t-.12)/.82);s.fireGroup.position.y=.05+Math.min(t,.22)*.85;
    for(let n=0;n<s.firePlanes.length;n++){const f=[1,.82,.73][n],plane=s.firePlanes[n];plane.scale.set(growth*f,growth*f*1.13,1);plane.rotation.z=[0,.42,-.36][n]+t*[0,.75,-.58][n];s.fireMaterials[n].opacity=s.fireBases[n]*fade;}
   }
   const grounded=s.point.y-s.ground<1.6;
-  s.shockwave.visible=t<.62&&grounded;s.shockwave.position.y=s.ground-s.point.y+.035;s.shockwave.scale.setScalar(.12+t*4.4);s.shockwave.material.opacity=Math.max(0,.78*(1-t/.62));
-  s.outerWave.visible=t<.48&&grounded;s.outerWave.position.y=s.ground-s.point.y+.052;s.outerWave.scale.setScalar(.08+t*6.3);s.outerWave.material.opacity=Math.max(0,.34*(1-t/.48));
+  s.shockwave.visible=t<.9&&grounded;s.shockwave.position.y=s.ground-s.point.y+.035;s.shockwave.scale.setScalar(.18+t*7.2);s.shockwave.material.opacity=Math.max(0,.9*(1-t/.9));
+  s.outerWave.visible=t<.82&&grounded;s.outerWave.position.y=s.ground-s.point.y+.052;s.outerWave.scale.setScalar(.1+t*8.3);s.outerWave.material.opacity=Math.max(0,.58*(1-t/.82));
   s.scorch.position.y=s.ground-s.point.y+.018;s.scorch.scale.setScalar(3.6);s.scorch.material.opacity=Math.max(0,.38*(1-t/8));s.scorch.visible=grounded;
   s.debris.visible=t<1.5;s.debris.material.opacity=Math.max(0,1-t/1.5);
   s.clouds.visible=t<lifetime;s.clouds.material.opacity=Math.min(1,.25+t*10)*Math.max(0,1-t/lifetime)*.85;
@@ -61,9 +61,9 @@ export function buildExplosionView({THREE,scene,floorHeight}){
   s.embers.visible=t<.85;s.embers.material.opacity=Math.max(0,1-t/.85);
   for(let n=0;n<22&&s.embers.visible;n++){const offset=(fragmentCount+n)*3,travel=(1-Math.exp(-2*t))/2;position.set(s.velocities[offset]*travel,Math.max(s.ground-s.point.y+.04,s.velocities[offset+1]*t-8.5*t*t),s.velocities[offset+2]*travel);quaternion.setFromAxisAngle(position.lengthSq()?axis.copy(position).normalize():axis.set(0,1,0),t*(9+n%9));const size=(.018+n%4*.007)*Math.max(.22,1-t/.85);scale.set(size,size,size*1.5);matrix.compose(position,quaternion,scale);s.embers.setMatrixAt(n,matrix);}if(s.embers.visible)s.embers.instanceMatrix.needsUpdate=true;
   for(let n=0;n<cloudCount&&s.clouds.visible;n++){
-   const offset=(fragmentCount+n)*3,ground=n<12,travel=(1-Math.exp(-(ground?2.2:1.6)*t))/(ground?2.2:1.6),rise=ground?.12:Math.min(t,1.8)*.52;
+   const offset=(fragmentCount+22+n)*3,ground=n<12,travel=(1-Math.exp(-(ground?2.2:1.6)*t))/(ground?2.2:1.6),rise=ground?.12:Math.min(t,1.8)*.52;
    position.set(s.velocities[offset]*travel,(ground?s.ground-s.point.y+.12:0)+s.velocities[offset+1]*travel+rise,s.velocities[offset+2]*travel);
-   const size=(ground?.6:.42)+Math.min(t,2)*(ground?1.65:1.25);scale.set(size,ground?size*.62:size,1);matrix.compose(position,billboard,scale);s.clouds.setMatrixAt(n,matrix);
+   const size=(ground?.9:.66)+Math.min(t,2)*(ground?2.2:1.65);scale.set(size,ground?size*.62:size,1);matrix.compose(position,billboard,scale);s.clouds.setMatrixAt(n,matrix);
   }
   if(s.clouds.visible)s.clouds.instanceMatrix.needsUpdate=true;
  }
@@ -74,7 +74,7 @@ export function buildExplosionView({THREE,scene,floorHeight}){
    for(let n=0;n<fragmentCount+22+cloudCount;n++){const angle=random()*Math.PI*2,fragment=n<fragmentCount,ember=n>=fragmentCount&&n<fragmentCount+22,ground=n>=fragmentCount+22&&n<fragmentCount+34,speed=fragment?7+random()*11:ember?10+random()*11:ground?5+random()*5:1.3+random()*3.5;s.velocities[n*3]=Math.cos(angle)*speed;s.velocities[n*3+1]=fragment?2+random()*7:ember?2+random()*8:ground?.05+random()*.25:.6+random()*1.6;s.velocities[n*3+2]=Math.sin(angle)*speed;}
    updateSlot(s);
   },
-  update(dt,camera){if(camera)billboard.copy(camera.quaternion);let brightest=null;for(const s of slots){s.age+=dt;updateSlot(s);s.fireGroup.quaternion.copy(billboard);if(s.age<.16&&(!brightest||s.age<brightest.age))brightest=s;}light.intensity=brightest?44*Math.exp(-brightest.age*24):0;if(brightest)light.position.set(brightest.point.x,brightest.point.y,brightest.point.z);},
+  update(dt,camera){if(camera)billboard.copy(camera.quaternion);let brightest=null;for(const s of slots){s.age+=dt;updateSlot(s);s.fireGroup.quaternion.copy(billboard);if(s.age<.32&&(!brightest||s.age<brightest.age))brightest=s;}light.intensity=brightest?80*Math.exp(-brightest.age*10):0;if(brightest)light.position.set(brightest.point.x,brightest.point.y,brightest.point.z);},
   clear(){for(const s of slots){s.age=10;s.group.visible=false;}light.intensity=0;},
   prepare(renderer,camera){for(const s of slots){s.group.visible=true;s.flash.visible=s.fireGroup.visible=s.shockwave.visible=s.outerWave.visible=s.embers.visible=s.clouds.visible=s.debris.visible=s.scorch.visible=true;}const ready=renderer.compileAsync(scene,camera);for(const s of slots)s.group.visible=false;return ready;},
   dispose(){scene.remove(root,light);for(const s of slots){for(const mesh of [s.flash,s.debris,s.embers,s.clouds,s.scorch,s.shockwave,s.outerWave])mesh.material.dispose();for(const m of s.fireMaterials)m.dispose();s.debris.dispose();s.embers.dispose();s.clouds.dispose();}cloudMap.dispose();fireMap.dispose();flashGeo.dispose();cloudGeo.dispose();fragmentGeo.dispose();fireGeo.dispose();waveGeo.dispose();outerWaveGeo.dispose();}
