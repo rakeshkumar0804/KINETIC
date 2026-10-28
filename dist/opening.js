@@ -1,4 +1,4 @@
-import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=22.1';
+import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=22.4';
 const $=id=>document.getElementById(id);
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){

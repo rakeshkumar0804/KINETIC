@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=22.1';
+import {buildWeaponModels} from './weapons-view.js?v=22.4';
 // Render only after a selection or resize. An idle armory never runs a WebGL loop.
 export function createArmoryPreview(canvas){
  let renderer,models,selected=null,extended=true;

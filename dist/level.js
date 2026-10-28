@@ -1,13 +1,13 @@
-import {buildCitadel} from './citadel-view.js?v=22.1';
-import {buildTrainingGround} from './training-view.js?v=22.1';
-import {buildCombatAcademy} from './combat-training-view.js?v=22.1';
-import {batchMeshSiblings} from './render-budget.js?v=22.1';
-import {buildRamp} from './terrain-view.js?v=22.1';
-import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=22.1';
-import {buildFoundry} from './foundry.js?v=22.1';
-import {buildEnvironment} from './environment.js?v=22.1';
-import {MAP} from './world.js?v=22.1';
-import {buildExpedition} from './expedition-view.js?v=22.1';
+import {buildCitadel} from './citadel-view.js?v=22.4';
+import {buildTrainingGround} from './training-view.js?v=22.4';
+import {buildCombatAcademy} from './combat-training-view.js?v=22.4';
+import {batchMeshSiblings} from './render-budget.js?v=22.4';
+import {buildRamp} from './terrain-view.js?v=22.4';
+import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=22.4';
+import {buildFoundry} from './foundry.js?v=22.4';
+import {buildEnvironment} from './environment.js?v=22.4';
+import {MAP} from './world.js?v=22.4';
+import {buildExpedition} from './expedition-view.js?v=22.4';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);

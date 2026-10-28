@@ -109,6 +109,8 @@ Medkits restore health after an uninterrupted use period. Automatic recovery res
 | Input | Action |
 | --- | --- |
 | **WASD** or **Arrow keys** | Move |
+| **N** | Switch FPP / TPP |
+| **Z** | Swap TPP camera shoulder |
 | **Mouse** | Look |
 | **Left mouse** | Fire; hold for automatic/pump fire, click each M-14 shot |
 | **Right mouse, hold** | Aim down sights |
@@ -200,3 +202,11 @@ The map verifier accepts `district`, `harbor`, `quarry`, and `citadel`; omitting
 ## Third-party notices
 
 Three.js is bundled in [`dist/vendor/`](dist/vendor/) with its [MIT license notice](dist/vendor/THREE-LICENSE.txt). The project does not currently include an open-source license for the original game code or assets.
+
+### Camera perspectives
+
+Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP uses a distinct animated player with the equipped weapon, a collision-aware camera that eases back out from cover, and left/right shoulder swapping with **Z**. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
+
+### Grenade feedback
+
+Fragmentation blasts use a short flash, fast debris, a ground dust surge, rising smoke, and a fading scorch mark. A cached blast sound layers a sharp crack with a low impact and debris tail. Nearby exposed blasts add brief camera shake; Reduce camera motion disables it. Explosion graphics use four reusable slots and one permanent light.

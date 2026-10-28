@@ -1,5 +1,5 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=22.1';
-import {COMBAT_WORLD} from './world-combat.js?v=22.1';
+import {WEAPONS,configuredWeapon} from './operations.js?v=22.4';
+import {COMBAT_WORLD} from './world-combat.js?v=22.4';
 
 export const COMBAT_PRESSURE=Object.freeze({recruit:6,standard:8,veteran:10});
 export const COMBAT_LIMITS=Object.freeze({refill:30,cache:20,pickups:24,pickupLife:45,respawn:3,protection:3});

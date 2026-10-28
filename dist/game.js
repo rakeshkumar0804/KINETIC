@@ -1,38 +1,40 @@
-import {drawMapCard} from './map-preview.js?v=22.1';
-import {createLobbyUI} from './lobby.js?v=22.1';
-import {createStoryUI} from './story-ui.js?v=22.1';
-import {createOpening} from './opening.js?v=22.1';
-import {createFrontlineUI} from './frontline-ui.js?v=22.1';
-import {finishFrontline} from './frontline.js?v=22.1';
-import {CITADEL} from './world-citadel.js?v=22.1';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=22.1';
-import {buildTrainingTargets} from './training-view.js?v=22.1';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=22.1';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=22.1';
-import {createTrainingUI} from './training-ui.js?v=22.1';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=22.1';
-import {FrameMeter} from './frame-meter.js?v=22.1';
-import {buildAgentModels} from './agents-view.js?v=22.1';
-import {enemyProfile} from './enemy-profiles.js?v=22.1';
-import {buildExplosionView} from './explosion-view.js?v=22.1';
-import {buildSmokeView} from './smoke-view.js?v=22.1';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=22.1';
-import {buildObjectiveView} from './objective-view.js?v=22.1';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=22.1';
+import {ShoulderCamera} from './perspective.js?v=22.4';
+import {buildPlayerView} from './player-view.js?v=22.4';
+import {drawMapCard} from './map-preview.js?v=22.4';
+import {createLobbyUI} from './lobby.js?v=22.4';
+import {createStoryUI} from './story-ui.js?v=22.4';
+import {createOpening} from './opening.js?v=22.4';
+import {createFrontlineUI} from './frontline-ui.js?v=22.4';
+import {finishFrontline} from './frontline.js?v=22.4';
+import {CITADEL} from './world-citadel.js?v=22.4';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=22.4';
+import {buildTrainingTargets} from './training-view.js?v=22.4';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=22.4';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=22.4';
+import {createTrainingUI} from './training-ui.js?v=22.4';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=22.4';
+import {FrameMeter} from './frame-meter.js?v=22.4';
+import {buildAgentModels} from './agents-view.js?v=22.4';
+import {enemyProfile} from './enemy-profiles.js?v=22.4';
+import {buildExplosionView} from './explosion-view.js?v=22.4';
+import {buildSmokeView} from './smoke-view.js?v=22.4';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=22.4';
+import {buildObjectiveView} from './objective-view.js?v=22.4';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=22.4';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, direction, eye, lineOfSight } from './engine.js?v=22.1';
-import { buildLevel } from './level.js?v=22.1';
-import {buildBallistics} from './ballistics-view.js?v=22.1';
-import { CombatAudio,acousticSpace } from './audio.js?v=22.1';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=22.1';
-import { buildWeaponModels } from './weapons-view.js?v=22.1';
-import { MovementInput, keyCode } from './input.js?v=22.1';
-import {MAP,ROOFS} from './world.js?v=22.1';
-import {handlingFor} from './combat-feel.js?v=22.1';
-import {rockOutline} from './rock-shape.js?v=22.1';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=22.1';
-import * as districtLayout from './world-district.js?v=22.1';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=22.1';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=22.4';
+import { buildLevel } from './level.js?v=22.4';
+import {buildBallistics} from './ballistics-view.js?v=22.4';
+import { CombatAudio,acousticSpace } from './audio.js?v=22.4';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=22.4';
+import { buildWeaponModels } from './weapons-view.js?v=22.4';
+import { MovementInput, keyCode } from './input.js?v=22.4';
+import {MAP,ROOFS} from './world.js?v=22.4';
+import {handlingFor} from './combat-feel.js?v=22.4';
+import {rockOutline} from './rock-shape.js?v=22.4';
+import {MAPS,progressStorageKey} from './map-catalog.js?v=22.4';
+import * as districtLayout from './world-district.js?v=22.4';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=22.4';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -43,9 +45,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#7e8585');scene.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);camera.rotation.order='YXZ';scene.add(camera);
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
-const settings={adaptiveResolution:true,performance:false,sensitivity:1,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true};
+const settings={adaptiveResolution:true,performance:false,sensitivity:1,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}'));}catch{}
 if(!DIFFICULTIES[settings.difficulty])settings.difficulty='standard';settings.weapon=weaponById(settings.weapon).id;settings.extendedMags=settings.extendedMags!==false;
+settings.perspective=settings.perspective==='tpp'?'tpp':'fpp';settings.shoulder=settings.shoulder===-1?-1:1;
 const progressKey=progressStorageKey(MAP.id);
 let progress=cleanProgress(null);try{progress=cleanProgress(JSON.parse(localStorage.getItem(progressKey)||'null'));}catch{}
 let selectedMission=unlockedMission(progress,settings.difficulty);
@@ -89,6 +92,8 @@ const ballistics=buildBallistics({THREE,scene,floorHeight});
 const smokeView=buildSmokeView({THREE,scene,camera});
 const explosionView=buildExplosionView({THREE,scene,floorHeight});
 const agentModels=buildAgentModels({THREE,scene});
+const shoulderCamera=new ShoulderCamera();
+let thirdPersonActive=false,blastKick=0;
 const originalLights=new Set();scene.traverse(o=>{if(o.isLight)originalLights.add(o);});
 const {sun,dust,environment}=buildLevel({THREE,scene,box,cylinder,ring,label,mat,materials,rotors,hazardMat});
 const authoredLights=[];scene.traverse(o=>{if(o.isPointLight&&!originalLights.has(o))authoredLights.push(o);});
@@ -101,6 +106,7 @@ mat('gun','#4d5f53',.42,.4);mat('grip','#121b16',.1,.9);mat('glove','#485344',.0
 const weaponFill=new THREE.PointLight('#e4e8ed',2.2,2.3,2);weaponFill.position.set(-.25,.25,-.05);camera.add(weaponFill);
 const muzzleMat=new THREE.MeshBasicMaterial({color:'#ffdf9b',transparent:true,opacity:.9,depthWrite:false});
 const weaponModels=buildWeaponModels({THREE,camera,muzzleMat});
+const playerView=buildPlayerView({THREE,scene,agents:agentModels,muzzleMat});
 const initialModel=weaponModels.get('rifle');
 let rifle=initialModel.root,magazine=initialModel.magazine,muzzle=initialModel.muzzle,muzzleMesh=initialModel.flash,muzzleLight=initialModel.light,muzzleUntil=0;
 function equipView(id){for(const model of weaponModels.values()){model.root.visible=false;model.muzzle.visible=false;model.light.intensity=0;model.setExtended(game.player.extendedMags);}const model=weaponModels.get(id)||initialModel;rifle=model.root;magazine=model.magazine;muzzle=model.muzzle;muzzleMesh=model.flash;muzzleLight=model.light;muzzleUntil=0;recoil=0;aimBlend=0;rifle.visible=mode==='play';}
@@ -133,8 +139,8 @@ function unlock(){if(document.pointerLockElement)document.exitPointerLock();lock
 function lock(){if(mode!=='play')return;canvas.focus({preventScroll:true});try{const promise=canvas.requestPointerLock?.();promise?.catch?.(()=>{$('pointer-hint').hidden=false;});}catch{$('pointer-hint').hidden=false;}}
 function pause(){if(mode!=='play')return;if(game.story){openStory();return;}if(game.frontline){openFrontline();return;}if(game.combat){openCombat();return;}mode='pause';clearInput();unlock();showPanel('pause-panel');$('resume').focus();}
 function resume(){if(game.combat?.result||game.frontline?.result||game.story?.result)return;lastFrameTime=performance.now();mode='play';hidePanels();clearInput();sound.start();lock();}
-function clearEffects(){ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}
-function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
+function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}
+function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){shoulderCamera.reset();lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
 function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume').focus();}
 function openFrontline(){if(!game.frontline||!['play','pause','frontline'].includes(mode))return;mode='frontline';clearInput();unlock();frontlineUI.show();showPanel('frontline-session-panel');$(game.frontline.result?'frontline-retry':'frontline-resume').focus();}
 function openCombat(){if(!game.combat||!['play','pause','combat'].includes(mode))return;mode='combat';clearInput();unlock();combatUI.show();showPanel('combat-session-panel');$(game.combat.result?'combat-retry':'combat-resume').focus();}
@@ -203,7 +209,7 @@ function consumeEvents(){
  const hits=game.events.filter(e=>e.type==='hit');if(hits.length){const head=hits.some(e=>e.head),armored=hits.some(e=>e.armored);hitUntil=time+.24;$('hitmarker').classList.toggle('headshot',head);$('hitmarker').classList.toggle('armored',armored&&!head);$('hit-detail').textContent=`${head?'HEADSHOT':armored?'ARMOR HIT':'HIT'} · ${Math.round(hits.reduce((sum,e)=>sum+(e.damage||0),0))}`;sound.sound(head?'head':armored?'armor':'hit');}
  for(const e of game.events){
   if(e.type.startsWith('story')){storyUI.event(e);if(e.type==='storyComplete'){sound.sound(e.result.reason==='extracted'?'won':'lost');openStory();}else if(e.type==='storyCheckpoint'){sound.sound('pickup');}}
-  if(e.type==='shot'){const w=weaponById(e.weapon);sound.sound('shot',{weapon:e.weapon,space:acousticSpace(eye(game.player),ROOFS)});recoil=Math.min(.18,recoil+w.recoil);muzzleUntil=time+(w.pellets>1?.065:.045);muzzle.getWorldPosition(muzzleWorld);for(const point of e.points||[e.point])tracer(muzzleWorld,point);const model=weaponModels.get(e.weapon);model.eject.getWorldPosition(temp);ballistics.eject(temp,camera.quaternion,e.weapon);for(const impact of e.impacts){ballistics.impact(impact,w.pellets>1);burst(impact.point,impact.material==='metal'?'#ffd58b':'#a79f8e',w.pellets>1?1:4);}if(e.impacts.length)sound.sound('impact',{...audioPosition(e.impacts[0].point),material:e.impacts[0].material});}
+  if(e.type==='shot'){const w=weaponById(e.weapon);sound.sound('shot',{weapon:e.weapon,space:acousticSpace(eye(game.player),ROOFS)});recoil=Math.min(.18,recoil+w.recoil);muzzleUntil=time+(w.pellets>1?.065:.045);if(thirdPersonActive){playerView.muzzlePosition(muzzleWorld);playerView.fire(time);}else muzzle.getWorldPosition(muzzleWorld);for(const point of e.points||[e.point])tracer(muzzleWorld,point);const model=weaponModels.get(e.weapon);if(!thirdPersonActive){model.eject.getWorldPosition(temp);ballistics.eject(temp,camera.quaternion,e.weapon);}for(const impact of e.impacts){ballistics.impact(impact,w.pellets>1);burst(impact.point,impact.material==='metal'?'#ffd58b':'#a79f8e',w.pellets>1?1:4);}if(e.impacts.length)sound.sound('impact',{...audioPosition(e.impacts[0].point),material:e.impacts[0].material});}
   if(e.type==='trainingTarget'){killUntil=time+1;$('kill-confirm').querySelector('b').textContent=e.head?'HEADSHOT':'TARGET DOWN';$('kill-confirm').querySelector('span').textContent='RANGE';sound.sound('kill');}
   if(e.type==='frontlineStart'){sound.sound('round');say('FRONTLINE · FOLLOW THE AMBER ZONE · T TO PAUSE',3);}
   if(e.type==='frontlineZone'){sound.sound('round');say(`NEW CONTROL ZONE · ${e.label.toUpperCase()} · ${e.squad.toUpperCase()}`,3.5);}
@@ -226,7 +232,7 @@ function consumeEvents(){
   if(e.type==='healStart')sound.sound('bandage');if(e.type==='healCancel')say(e.reason,1.8);if(e.type==='healed'){sound.sound('heal');healUntil=time+.7;say(`+${e.amount} HEALTH`,2);}
   if(e.type==='notice')say(e.message,2);if(e.type==='resupply'){shadowBudget.invalidate();sound.sound('pickup');say('RESUPPLIED · MEDKIT / AMMO / SMOKE / FRAG',2.5);}
   if(e.type==='smoke'){sound.sound('smoke',audioPosition(e));say('SMOKE DEPLOYED · BREAK LINE OF SIGHT',1.8);}
-  if(e.type==='explosion'){shadowBudget.invalidate();frameMeter.beginBlast(performance.now());sound.sound('explosion',audioPosition(e));explosionView.burst(e);}
+  if(e.type==='explosion'){shadowBudget.invalidate();frameMeter.beginBlast(performance.now());sound.sound('explosion',audioPosition(e));explosionView.burst(e);const d=Math.hypot(e.x-game.player.x,e.y-game.player.y,e.z-game.player.z);if(!settings.reducedMotion&&d<18&&lineOfSight(eye(game.player),e))blastKick=Math.max(blastKick,.018*(1-d/18));}
   if(e.type==='land')sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});
   if(e.type==='objectiveComplete'){sound.sound('pickup');say(`${e.label.toUpperCase()} · +250`,3);}
   if(e.type==='extractReady'){sound.sound('round');say('OBJECTIVES CLEAR · REACH THE GREEN EXTRACTION POINT',3.5);}
@@ -283,6 +289,9 @@ $('map-button').onclick=openMap;$('close-map').onclick=resume;
 $('controls-button').onclick=()=>{mode='help';showPanel('help-panel');$('close-help').focus();};$('close-help').onclick=()=>{mode='menu';hidePanels();$('start').focus();};
 $('magazine-setup').onchange=e=>{settings.extendedMags=e.target.value==='extended';saveSettings();renderMenu();};
 for(const button of document.querySelectorAll('.difficulty')){button.classList.toggle('selected',button.dataset.level===settings.difficulty);button.setAttribute('aria-pressed',button.dataset.level===settings.difficulty);button.onclick=()=>{settings.difficulty=button.dataset.level;document.querySelectorAll('.difficulty').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',b===button);});saveSettings();selectedMission=unlockedMission(progress,settings.difficulty);renderMenu();};}
+const perspectiveSelect=$('perspective');perspectiveSelect.value=settings.perspective;
+function setPerspective(value){shoulderCamera.reset();settings.perspective=value;perspectiveSelect.value=value;saveSettings();say(value==='tpp'?'TPP · RIGHT CLICK TO AIM · Z SWAPS SHOULDER':'FPP · FIRST PERSON');}
+perspectiveSelect.onchange=e=>setPerspective(e.target.value);
 $('peek-mode').value=settings.peekMode;$('peek-mode').onchange=e=>{settings.peekMode=e.target.value;peekToggle=0;saveSettings();};
 $('sensitivity').value=settings.sensitivity;$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';$('sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';saveSettings();};
 for(const channel of ['music','effects']){$(channel+'-volume').value=settings[channel];$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';$(channel+'-volume').oninput=e=>{settings[channel]=Number(e.target.value);$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';sound.start();sound.levels();saveSettings();};}
@@ -311,7 +320,7 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story')resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(/^Digit[1-4]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
+ if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp');if(/^Digit[1-4]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
  if((code==='KeyQ'||code==='KeyE')&&settings.peekMode==='toggle'){const side=code==='KeyQ'?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});
@@ -328,28 +337,37 @@ function frame(){
    if(keys.has('ShiftLeft')||keys.has('ShiftRight'))peekToggle=0;
    step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
-  const view=eye(p);camera.position.set(view.x,view.y+bob,view.z);camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
-  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const fov=76-aimBlend*w.zoom+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  const view=eye(p);thirdPersonActive=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
+  const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
+  const orbit=thirdPersonActive?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
+  if(!thirdPersonActive)shoulderCamera.reset();
+  camera.position.set(orbit?.x??view.x,orbit?.y??(view.y+bob),orbit?.z??view.z);
+  playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0});
+  $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'?'TPP · SCOPE':'FPP')+' · N';
+  camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
+  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const fov=76-aimBlend*(thirdPersonActive?14:w.zoom)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;
-  medModel.visible=p.healing>0;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!p.healing&&!(w.id==='marksman'&&aimBlend>.9);
+  medModel.visible=p.healing>0&&!thirdPersonActive;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!thirdPersonActive&&!p.healing&&!(w.id==='marksman'&&aimBlend>.9);
   rifle.position.set(.28*(1-aimBlend)+sway,-.25+aimBlend*.121-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12,-.70+aimBlend*.15+recoil+tilt*.09);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4,.16*(1-aimBlend)-tilt*.25,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
   const model=weaponModels.get(w.id);model.animateBolt(p.fire>0?Math.max(0,1-(w.interval-p.fire)/.07):0);model.animateReload(p,w,reloadT);if(model.handguard){const cycle=w.interval-p.fire;model.handguard.position.z=w.id==='shotgun'&&!p.reload&&p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;}recoil*=Math.exp(-dt*(20/Math.sqrt(weight)));
   if(moving>1.5&&p.grounded){footsteps+=dt;if(footsteps>(moving>6?.29:.42)){sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});footsteps=0;}}
   ballistics.update(dt);
   if(endAt&&time>=endAt)endGame(game.phase==='won');
  }else if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&panelFrom==='menu'){
-  const view=MAP.camera;camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
+  playerView.hide();const view=MAP.camera;camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
  }
- if(mode!=='play')medModel.visible=false;$('scope-overlay').hidden=!(mode==='play'&&game.player.weapon==='marksman'&&aimBlend>.9&&!game.player.healing);
+ if(mode!=='play'){medModel.visible=false;playerView.hide();}$('scope-overlay').hidden=!(mode==='play'&&!thirdPersonActive&&game.player.weapon==='marksman'&&aimBlend>.9&&!game.player.healing);
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'));
- explosionView.update(mode==='play'?dt:0);
- muzzle.visible=mode==='play'&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzle.getWorldPosition(muzzleLight.position);camera.worldToLocal(muzzleLight.position);}
+ explosionView.update(mode==='play'?dt:0,camera);
+ muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzle.getWorldPosition(muzzleLight.position);camera.worldToLocal(muzzleLight.position);}
  const hit=mode==='play'?traceShot(game,eye(game.player),direction(game.player.yaw+(game.player.recoilYaw||0),game.player.pitch+(game.player.recoilPitch||0))):null;
  const visibleTarget=!!hit?.enemy&&!smokeObscures(game.smokes,eye(game.player),hit.point);
  $('target-readout').hidden=!visibleTarget||mode!=='play';if(visibleTarget){$('target-role').textContent=hit.enemy.trainingTarget?'RANGE TARGET · 100 HP':enemyProfile(hit.enemy.role).name+' · '+enemyProfile(hit.enemy.role).gun;$('target-health').style.width=Math.max(0,hit.enemy.hp/(hit.enemy.maxHp||100)*100)+'%';}
  $('hit-detail').style.opacity=time<hitUntil?'1':'0';
+ if(thirdPersonActive&&hit){camera.updateMatrixWorld();temp.set(hit.point.x,hit.point.y,hit.point.z).project(camera);const x=Math.max(3,Math.min(97,(temp.x+1)*50)),y=Math.max(3,Math.min(97,(1-temp.y)*50));for(const id of ['crosshair','hitmarker']){$(id).style.left=`${x}%`;$(id).style.top=`${y}%`;}$('crosshair').classList.toggle('cover-blocked',hit.distance<1.5&&!hit.enemy);}else{for(const id of ['crosshair','hitmarker']){$(id).style.left='50%';$(id).style.top='50%';}$('crosshair').classList.remove('cover-blocked');}
  $('crosshair').classList.toggle('shotgun',game.player.weapon==='shotgun');
  $('crosshair').classList.toggle('on-enemy',visibleTarget);$('crosshair').classList.toggle('aiming',aimHeld);$('crosshair').style.setProperty('--spread',`${(game.player.weapon==='shotgun'?(aimHeld?12:20):4)+recoil*80+game.player.bloom*9+Math.min(Math.hypot(game.player.vx,game.player.vz),7)}px`);
  $('hitmarker').style.opacity=time<hitUntil?'1':'0';$('kill-confirm').classList.toggle('visible',time<killUntil);$('damage-direction').style.opacity=time<damageUntil?'1':'0';$('flash').style.opacity=time<damageUntil?'.7':game.player.hp<30&&mode==='play'?'.14':'0';$('speed-lines').style.opacity=mode==='play'&&game.player.dash>0&&!settings.reducedMotion?'1':'0';
@@ -370,7 +388,7 @@ function captureLobbyMap(){
  const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,fov=camera.fov,shadows=renderer.shadowMap.enabled;
  const position=camera.position.clone(),rotation=camera.quaternion.clone();
  try{
-  const view=MAP.camera;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.aspect=2.7;camera.updateProjectionMatrix();
+  playerView.hide();const view=MAP.camera;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.aspect=2.7;camera.updateProjectionMatrix();
   renderer.setPixelRatio(1);renderer.setSize(1080,400,false);renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
   environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderer.render(scene,camera);
   const img=$('lobby-map-preview');img.src=canvas.toDataURL('image/webp',.88);img.alt=MAP.name+' arena, captured from the game';img.hidden=false;
