@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.22.4 · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.22.5 · TPP firing hotfix · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -170,7 +170,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline had 154 passing automated tests**. The 0.22.4 source update adds centre-screen TPP aim direction, improves the operator helmet silhouette and refines grenade rendering; run the checks below to validate the updated source. Coverage includes:
+The **0.22.1 baseline had 154 passing automated tests**. Version 0.22.5 restores the earlier TPP firing path and retains the newer grenade effects; run the checks below to validate the updated source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
@@ -205,7 +205,7 @@ Three.js is bundled in [`dist/vendor/`](dist/vendor/) with its [MIT license noti
 
 ### Camera perspectives
 
-Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP keeps the reticle at screen centre and translates that camera target to the operator's firing origin so shots line up with the visible reticle. The camera responds faster to mouse movement and aim changes, zooms closer while aiming without pushing as far into the operator, and the rendered player rig faces the same target direction as the shot. The player's helmet, rear band and side straps remain visible from behind. World cover can still block fire. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
+Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP has been returned to the earlier camera and firing path after an experimental screen-centre aiming change caused firing-rate and frame-pacing regressions. The operator helmet now remains visible from behind, with a rear band and side straps. The TPP firing/aiming path should be retested in the browser before further camera changes. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
 
 ### Grenade feedback
 

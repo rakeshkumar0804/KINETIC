@@ -152,7 +152,7 @@ export function damagePlayer(g,amount,source){if(g.training||!canFight(g)||g.com
 function detonate(g,b){if(b.hp<0)return;b.hp=-1;const origin={x:b.x,y:b.y+.7,z:b.z};g.events.push({type:'explosion',...origin});for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y-b.y);if(e.hp<=0||d>=7||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;e.hp-=Math.round(150*(1-d/7));e.hit=.2;e.alert=1;if(e.hp<=0){kill(g,e,false);g.stats.barrelKills++;}}
  const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y-b.y);if(d<7&&lineOfSight(origin,eye(p)))damagePlayer(g,Math.round(90*(1-d/7)),b);for(const other of g.barrels)if(other.hp>0&&len(b,other)<4&&lineOfSight(origin,{x:other.x,y:other.y+.7,z:other.z}))detonate(g,other);
 }
-export function shoot(g,{ads=false,moving=false,perfect=false,aimDirection=null}={}){
+export function shoot(g,{ads=false,moving=false,perfect=false}={}){
  const p=g.player,w=currentWeapon(g);if(!trainingCanShoot(g)||!canFight(g)||g.phase!=='active'||p.fire>0||p.switching>0||p.sprintRecovery>0)return null;
  if(p.reload>0){if(w.shellTime&&p.ammo>0){p.reload=0;p.reloadShells=0;p.fire=.08;g.events.push({type:'reloadCancel'});}return null;}
  cancelHeal(g);if(p.ammo<=0){reload(g);return null;}if(!g.training?.infiniteAmmo)p.ammo--;p.fire=w.interval;g.stats.shots++;if(g.time-p.lastShotAt>.32)p.shotChain=0;const kick=recoilKick(w,p.shotChain++,ads,p.crouching);p.lastShotAt=g.time;if(w.id==='shotgun')p.pumpCue=.16;
@@ -162,8 +162,7 @@ export function shoot(g,{ads=false,moving=false,perfect=false,aimDirection=null}
  const pelletRotation=w.pellets>1?random(g)*Math.PI*2:0;
  for(let n=0;n<w.pellets;n++){
   const angle=w.pellets>1?pelletRotation+n*2.399963:random(g)*Math.PI*2,radius=w.pellets>1?Math.sqrt((n+.3)/w.pellets)*spread:Math.sqrt(random(g))*spread,dy=w.pellets>1?Math.sin(angle)*radius:(random(g)-.5)*spread*2,dx=w.pellets>1?Math.cos(angle)*radius:(random(g)-.5)*spread*2;
-  const baseYaw=Number.isFinite(aimDirection?.yaw)?aimDirection.yaw:p.yaw,basePitch=Number.isFinite(aimDirection?.pitch)?aimDirection.pitch:p.pitch;
-  const d=direction(baseYaw+dx+(perfect||aimDirection?0:p.recoilYaw||0),basePitch+dy+(perfect||aimDirection?0:p.recoilPitch||0)),hit=traceShot(g,origin,d);hits.push(hit);representative??=hit;
+  const d=direction(p.yaw+dx+(perfect?0:p.recoilYaw||0),p.pitch+dy+(perfect?0:p.recoilPitch||0)),hit=traceShot(g,origin,d);hits.push(hit);representative??=hit;
   const falloff=clamp(1-Math.max(0,hit.distance-w.falloff)/(w.falloff*2),w.minDamage,1);
   if(hit.enemy){connected=true;if(!representative.enemy)representative=hit;const damage=playerBulletDamage(w,hit.head,hit.distance,hit.enemy.role);totalDamage+=damage;headHit||=hit.head;hitDistance=hit.distance;hit.enemy.hp-=damage;hit.enemy.hit=.16;hit.enemy.alert=1;hit.enemy.reposition=1;hit.enemy.lastSeen={x:p.x,z:p.z};hit.enemy.contactAge=0;if(!(hit.enemy.staggerCooldown>0)){hit.enemy.stagger=stoppingTime(w,hit.enemy.role);hit.enemy.staggerCooldown=2;hit.enemy.aim=0;hit.enemy.burst=0;}g.events.push({type:'hit',head:hit.head,armored:hit.enemy.role==='heavy',damage:Math.round(damage),...hit.point});if(hit.enemy.hp<=0)kill(g,hit.enemy,hit.head);}
   if(hit.barrel){hit.barrel.hp-=w.damage*falloff;if(hit.barrel.hp<=0){hit.barrel.hp=0;detonate(g,hit.barrel);}}
@@ -200,7 +199,7 @@ function updatePlayer(g,input,dt){const p=g.player;p.fire=Math.max(0,p.fire-dt);
  const prevY=p.y;p.vy-=RULES.gravity*dt;p.y+=p.vy*dt;let floor=supportHeight(p.x,p.z);for(const b of SOLIDS)if(overlapsSolid(b,p.x,p.z,.2)&&prevY>=b.y1-.04)floor=Math.max(floor,b.y1);if(p.y<=floor){if(!p.grounded&&p.vy<-5)g.events.push({type:'land'});p.y=floor;p.vy=0;p.grounded=true;}else p.grounded=false;
  const amount=Math.abs(p.lean)*RULES.peekDistance,sign=Math.sign(p.lean),side={x:Math.cos(p.yaw)*sign,y:0,z:-Math.sin(p.yaw)*sign};p.peek=sign*Math.max(0,Math.min(amount,worldDistance({x:p.x,y:p.y+p.eye,z:p.z},side,amount+.12)-.12));
  const pressed=!!input.shoot&&!g.triggerHeld,semi=currentWeapon(g).mode==='SEMI';if(!input.shoot)g.triggerQueued=false;else if(semi&&pressed&&p.sprintRecovery>0)g.triggerQueued=true;
- if(input.shoot&&(!semi||pressed||g.triggerQueued&&!p.sprintRecovery)){if(shoot(g,{ads:p.ads,moving:Math.hypot(vx,vz)>1,aimDirection:input.aimDirection||null}))g.triggerQueued=false;}g.triggerHeld=!!input.shoot;
+ if(input.shoot&&(!semi||pressed||g.triggerQueued&&!p.sprintRecovery)){if(shoot(g,{ads:p.ads,moving:Math.hypot(vx,vz)>1}))g.triggerQueued=false;}g.triggerHeld=!!input.shoot;
  for(const item of g.pickups){if(!item.active||Math.hypot(p.x-item.x,p.z-item.z,p.y-(item.y||0))>1.3)continue;if(item.type==='medkit'&&p.medkits>=3||item.type==='ammo'&&ammoFull(p))continue;if(item.type==='health'&&p.hp>=100)continue;item.active=false;if(item.type==='medkit')p.medkits++;else if(item.type==='health')p.hp=Math.min(100,p.hp+35);else replenishAmmo(p,1);g.events.push({type:'pickup',item:item.type});}
  if(p.damageAgo>=RULES.regenDelay&&p.hp>0&&p.hp<RULES.regenCap&&!p.healing){const amount=Math.min(RULES.regenCap-p.hp,dt*RULES.regenRate);p.hp+=amount;g.stats.healed+=amount;}
 }

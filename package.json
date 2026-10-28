@@ -1,9 +1,9 @@
 {
   "name": "kinetic-motion",
-  "version": "0.22.4",
+  "version": "0.22.5",
   "private": true,
   "type": "module",
-  "description": "KINETIC: Breach \u2014 Black Signal story chapter, checkpoint saves, four maps and endless Frontline.",
+  "description": "KINETIC: Breach — Black Signal story chapter, checkpoint saves, four maps and endless Frontline.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check-source.mjs"

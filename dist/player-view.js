@@ -4,7 +4,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const agent=agents.create({role:'rifleman',yaw:0}),finishes=new Map();
  agent.root.name='player-agent';agent.root.visible=false;
  agent.root.traverse(o=>{if(!o.isMesh)return;const hex=o.material.color?.getHexString();const colour={'9b5140':'#344c5a','41494b':'#26343f','303c40':'#172b35','d5a16f':'#a9d77b'}[hex];if(colour){if(!finishes.has(o.material)){const m=o.material.clone();m.color.set(colour);finishes.set(o.material,m);}o.material=finishes.get(o.material);}});
- // The rifleman template's dark hair mesh occludes the added helmet in rear TPP views.
+ // Keep the added tactical helmet visible from the rear TPP camera.
  agent.head.traverse(o=>{if(o.isMesh&&o.material.color?.getHexString()==='2d2928')o.visible=false;});
  const holder=new THREE.Group();agent.pose.add(holder);
  const guns=buildWeaponModels({THREE,camera:holder,muzzleMat,displayOnly:true});
@@ -38,10 +38,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
   muzzlePosition(out){agent.root.updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
   fire(time){fireUntil=time+.055;},
   hide(){agent.root.visible=false;},
-  update(p,w,{dt,time,camera,reducedMotion,visible,distance,aimYaw,aimPitch}){
+  update(p,w,{dt,time,camera,reducedMotion,visible,distance}){
    if(!visible){agent.root.visible=false;return;}
-   agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,yaw:aimYaw??p.yaw,aimPitch:aimPitch??p.pitch,hit:0},dt,time,camera,reducedMotion);
-   agent.yaw=aimYaw??p.yaw;agent.root.rotation.y=agent.yaw;agent.upper.rotation.z=-p.lean*.24;agent.upper.position.x=(p.peek||0)*.18;
+   agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
+   agent.root.rotation.y=p.yaw;agent.upper.rotation.z=-p.lean*.24;agent.upper.position.x=(p.peek||0)*.18;
    agent.weapon.visible=false;agent.indicator.visible=false;agent.root.visible=visible&&distance>.72;
    medkit.visible=p.healing>0;active=guns.get(w.id)||guns.get('rifle');
    for(const model of guns.values())model.root.visible=model===active&&!p.healing;
