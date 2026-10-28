@@ -9,11 +9,12 @@ test('player rig equips all four guns without allocating, leaves enemy materials
  const scene=new THREE.Scene(),agents=buildAgentModels({THREE,scene}),enemy=agents.create({role:'rifleman',yaw:0});
  const enemyColours=[];enemy.root.traverse(o=>{if(o.isMesh)enemyColours.push(o.material.color.getHexString());});
  const view=buildPlayerView({THREE,scene,agents,muzzleMat:new THREE.MeshBasicMaterial()}),game=createGame(),camera=new THREE.PerspectiveCamera();
+ assert(view.agent.head.getObjectByName('player-helmet'));assert(view.agent.head.getObjectByName('player-goggle-frame'));assert(view.agent.head.getObjectByName('player-face-wrap'));assert(view.agent.upper.getObjectByName('player-chest-rig'));
  const resources=()=>{const g=new Set(),m=new Set();view.agent.root.traverse(o=>{if(o.isMesh){g.add(o.geometry.uuid);m.add(o.material.uuid);}});return[[...g].sort(),[...m].sort()];};const before=resources();
  for(const id of ['rifle','smg','shotgun','marksman','rifle']){
   switchWeapon(game,id);const p=game.player;p.weapon=id;
   for(const pose of [{grounded:true},{grounded:false},{grounded:true,reload:1,reloadTotal:2},{reload:0,sprinting:true},{sprinting:false,healing:1},{healing:0,peek:.5,lean:1}]){
-   Object.assign(p,pose);view.update(p,currentWeapon(game),{dt:.016,time:1,camera,visible:true,distance:3});view.agent.root.updateMatrixWorld(true);
+   Object.assign(p,pose);view.update(p,currentWeapon(game),{dt:.016,time:1,camera,visible:true,distance:3});view.agent.root.updateMatrixWorld(true);assert(Math.abs(view.agent.root.getObjectByName('weapon-'+id).scale.x-.72)<1e-9);assert(Math.abs(view.agent.upper.position.x)<=.12);
    view.agent.root.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
    const visible=[];view.agent.root.traverse(o=>{if(/^weapon-(rifle|smg|shotgun|marksman)$/.test(o.name)&&o.visible)visible.push(o.name);});assert.deepEqual(visible,p.healing?[]:['weapon-'+id]);
   }
