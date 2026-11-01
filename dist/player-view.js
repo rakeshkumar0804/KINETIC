@@ -373,7 +373,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false};
+ const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -415,19 +415,19 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    source=await loader.loadAsync(new URL('soldier.glb',assetRoot).href);
    const character=await loader.loadAsync(new URL('charactercreator-body.glb',assetRoot).href);
    bodyScene=character.scene;
-   let clips=retargetRigClips(source.animations,source.scene,bodyScene);
-   if(!clips.some(clip=>clip.tracks.length))clips=character.animations;
+   const retargeted=retargetRigClips(source.animations,source.scene,bodyScene);
+   const hasRetargetedClips=retargeted.some(clip=>clip.tracks.length);
+   let clips=hasRetargetedClips?retargeted:character.animations;
+   rigged.animationSource=hasRetargetedClips?'mixamo-retarget':'charactercreator-native';
    const parts=[
     'charactercreator-hair-short.glb',
     'charactercreator-jacket.glb',
     'charactercreator-trousers.glb',
     'charactercreator-boots.glb'
    ];
-   for(const file of parts){
-    try{await attachSharedRigPart(THREE,loader,bodyScene,new URL(file,assetRoot).href);}
-    catch(error){console.warn('KINETIC optional operator part unavailable: '+file,error);}
-   }
-   addOperatorPlateCarrier(THREE,bodyScene);
+   for(const file of parts)await attachSharedRigPart(THREE,loader,bodyScene,new URL(file,assetRoot).href);
+   if(!addOperatorPlateCarrier(THREE,bodyScene))throw new Error('Human operator rig is missing spine_03 for the plate carrier');
+   rigged.parts=['body','short hair','jacket','trousers','boots','plate carrier'];
    bodyScene.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(bodyScene);
    let minY=bounds.min.y,maxY=bounds.max.y;
@@ -444,7 +444,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    rigged.leftHand=findRigBone(bodyScene,'hand_l','LeftHand','LeftHandIndex1');
    rigged.rightHand=findRigBone(bodyScene,'hand_r','RightHand','RightHandIndex1');
    rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
+   if(!rigged.handDriven)throw new Error('Human operator requires both animated hand bones');
    createRiggedActions(bodyScene,clips);
+   const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
+   if(missingActions.length)throw new Error('Human operator is missing locomotion clips: '+missingActions.join(', '));
    rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);rigged.root.add(rigged.weaponMount);
    for(const model of guns.values()){
@@ -453,11 +456,17 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     rigged.weaponMount.add(model.root);
    }
    rigged.ready=true;rigged.root.visible=false;agent.root.visible=false;
+   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
+    parts:rigged.parts.slice(),handDriven:rigged.handDriven,animationSource:rigged.animationSource,
+    actions:Object.keys(rigged.lowerActions),palette:rigged.palette
+   }}));
    if(bodyScene!==source.scene)source.scene.traverse(o=>{
     if(o.isMesh){o.geometry?.dispose?.();for(const material of(Array.isArray(o.material)?o.material:[o.material])){for(const value of Object.values(material||{}))if(value?.isTexture)value.dispose();material?.dispose?.();}}
    });
   }catch(error){
-   console.error('KINETIC rigged operator failed to load; keeping the procedural fallback.',error);
+   rigged.loadError=String(error);
+   console.error('KINETIC human operator failed to load; keeping the complete procedural fallback.',error);
+   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-fallback',{detail:{reason:rigged.loadError}}));
   }
  }
  loadRiggedOperator();
