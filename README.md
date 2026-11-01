@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.24.0 · full armory lineup · direct training navigation · humanised operator · 4 combat maps · Solo PvE**
+**Version 0.24.1 · tap-to-select armory · improved jump · direct training navigation · humanised operator · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -20,8 +20,8 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 ### Core features
 
-- **Tactical movement:** faster operator movement, sprinting, jumping, crouching, directional dashing, and left/right peeking with collision checks.
-- **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; select a starting weapon before deployment.
+- **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
+- **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
 - **Role-based opponents:** riflemen, flankers, marksmen, and armoured gunners with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.

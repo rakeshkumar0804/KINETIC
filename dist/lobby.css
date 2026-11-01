@@ -107,3 +107,11 @@ body:not(.playing) #masthead .build-tag{display:none}.lobby-navigation{display:f
 .training-destination>span{font:8px monospace;letter-spacing:1px;color:#e5bc95}
 .training-destination:hover{border-color:#e2b68c88;background-color:#bc936717}
 #lobby-training[aria-expanded="true"]{color:var(--lobby-amber)}
+
+/* Tap-to-select armory cards aligned beneath each weapon model. */
+.armory-display .armory-weapon-labels{align-items:stretch;gap:8px;margin:4px 0 13px}
+.armory-display .armory-weapon-tap{appearance:none;width:100%;min-width:0;min-height:38px;padding:9px 4px;border:1px solid #a8c8cd2b;background:#10202a;color:#afc2c8;border-radius:2px;font:700 10px monospace;letter-spacing:1.2px;cursor:pointer;touch-action:manipulation;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.armory-display .armory-weapon-tap:hover{border-color:#d5a4778a;background:#d5a47712;color:#f0d0ae}
+.armory-display .armory-weapon-tap.selected,.armory-display .armory-weapon-tap[aria-pressed="true"]{border-color:#e4ad7d;background:#d99b6424;color:#f4c79d;box-shadow:inset 0 -2px 0 #dfa876}
+.armory-display .armory-weapon-tap:active{transform:translateY(1px)}
+.armory-display .armory-weapon-tap:focus-visible{outline:2px solid #f0c69e;outline-offset:2px}

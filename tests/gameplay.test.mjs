@@ -65,3 +65,14 @@ test('operator movement tuning raises walk, sprint and crouch pace without chang
  assert.equal(RULES.speed,6.5);assert.equal(RULES.sprint,9.3);assert.equal(RULES.crouchSpeed,3.2);
  assert.equal(RULES.fireInterval,.105);
 });
+
+test('jump impulse is increased for a clearly higher but controlled jump',()=>{
+ assert.equal(RULES.jump,7.8);
+ const g=createGame({practice:true});
+ advance(g,.3,{jump:true});
+ assert.ok(g.player.y>1.2&&g.player.y<1.5,'jump should reach about 1.3 metres by 0.3 seconds');
+ advance(g,.5);
+ assert.equal(g.player.y,0);
+ assert.equal(g.player.grounded,true);
+ assert.equal(RULES.fireInterval,.105);
+});

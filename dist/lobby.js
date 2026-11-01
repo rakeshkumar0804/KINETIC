@@ -1,7 +1,7 @@
-import {createArmoryPreview} from './armory-preview.js?v=24.0';
-import {mapDestination,trainingDestination} from './lobby-navigation.js?v=24.0';
+import {createArmoryPreview} from './armory-preview.js?v=24.1';
+import {mapDestination,trainingDestination} from './lobby-navigation.js?v=24.1';
 const $=id=>document.getElementById(id);
-export function createLobbyUI({map,settings,getRunMode,sound}){
+export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
  let pane=null,returnFocus=null,preview=null;
  const move=(id,slot)=>$(slot).append($(id));
  move('game-mode-switch','lobby-mode-slot');move('start','lobby-start-slot');move('map-options','lobby-map-slot');
@@ -33,6 +33,7 @@ export function createLobbyUI({map,settings,getRunMode,sound}){
   if(which==='armory'){preview??=createArmoryPreview($('lobby-weapon-canvas'));preview.show(settings.weapon,settings.extendedMags);}
  };
  $('lobby-armory').onclick=()=>open('armory');$('lobby-loadout-shortcut').onclick=()=>open('armory');
+ for(const button of $('armory-weapon-options').querySelectorAll('button[data-weapon]'))button.onclick=()=>onWeaponSelect?.(button.dataset.weapon);
  $('lobby-training').onclick=()=>open('training');
  $('lobby-explore-map').onclick=()=>open('training');
  $('lobby-configure').onclick=()=>open('deployment');$('lobby-play').onclick=()=>{close();$('start').focus();};
@@ -70,6 +71,7 @@ export function createLobbyUI({map,settings,getRunMode,sound}){
   else if(story)start.textContent=/CONTINUE/.test(start.textContent)?'CONTINUE STORY':/REPLAY/.test(start.textContent)?'REPLAY STORY':'PLAY STORY';
   else if(!$('start').disabled)start.textContent='PLAY MISSION '+String(+$('lobby-mission-select').value+1).padStart(2,'0');
   if(weapon){$('lobby-armory-name').textContent=weapon.name;$('lobby-armory-type').textContent=weapon.type+' / '+weapon.magazine+' ROUNDS';if(pane==='armory')preview?.show(weapon.id,settings.extendedMags);}
+  for(const button of $('armory-weapon-options').querySelectorAll('button[data-weapon]')){const selected=button.dataset.weapon===(weapon?.id||settings.weapon);button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));}
  }
  return {render,close,open,get active(){return !!pane;}};
 }
