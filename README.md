@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.23.1 · tactical after-action reports · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.24.0 · full armory lineup · direct training navigation · humanised operator · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -20,7 +20,8 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 ### Core features
 
-- **Tactical movement:** sprinting, jumping, crouching, directional dashing, and left/right peeking with collision checks.
+- **Tactical movement:** faster operator movement, sprinting, jumping, crouching, directional dashing, and left/right peeking with collision checks.
+- **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; select a starting weapon before deployment.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
 - **Role-based opponents:** riflemen, flankers, marksmen, and armoured gunners with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
@@ -64,7 +65,7 @@ Serve `dist/` over HTTP rather than opening `index.html` as a `file://` URL. It 
 3. Press **Play**, then click the game view to capture the mouse.
 4. Use **Esc** to pause. **Controls** in the lobby opens the field guide.
 
-New visits default to **Endless**. **Target range** and **Combat academy** are direct lobby choices; **Explore map** opens enemy-free exploration options.
+New visits default to **Endless**. The **Training** navigation opens a dedicated panel for **Target range**, **Combat academy**, and enemy-free free roam.
 
 ## Game modes
 
@@ -171,7 +172,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline had 154 passing automated tests**. Version 0.22.5 restores the earlier TPP firing path and retains the newer grenade effects; run the checks below to validate the updated source. Coverage includes:
+The **0.22.1 baseline had 154 passing automated tests**. Version 0.24.0 adds the full armory preview, direct training navigation, a smoother operator model and faster movement. Run the checks below to validate the updated source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.

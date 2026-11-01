@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111914"><meta name="description" content="KINETIC: Breach. Play Black Signal, an original story chapter with checkpoints and a foundry ambush. Four distinct maps. Endless Frontline and thirty-two operations with intel, sabotage, hold zones and extraction. Fight through industrial streets, a waterfront port and a desert canyon and a mountain garrison.">
-<title>KINETIC — Breach</title><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=23.0"><link rel="stylesheet" href="./story.css?v=22.4">
-<link rel="stylesheet" href="./lobby.css?v=22.4">
+<title>KINETIC — Breach</title><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css?v=24.0"><link rel="stylesheet" href="./story.css?v=22.4">
+<link rel="stylesheet" href="./lobby.css?v=24.0">
 </head><body class="booting">
 <canvas id="world" tabindex="0" aria-label="KINETIC first-person shooter. WASD or arrow keys move, mouse aim, left click fire, right click aim down sights, R reload."></canvas>
 <div id="vignette"></div><div id="heal-flash"></div><div id="smoke-cover"></div><div id="flash"></div><div id="speed-lines"></div><div id="damage-direction"><i></i></div>
-<header id="masthead"><a class="wordmark" href="./" aria-label="KINETIC home"><span class="logo">K</span> KINETIC</a><nav id="lobby-navigation" class="lobby-navigation" aria-label="Lobby"><button id="lobby-play" class="active">PLAY</button><button id="lobby-armory" aria-expanded="false" aria-controls="lobby-drawer">WEAPON DETAILS</button><button id="lobby-training" aria-expanded="false" aria-controls="lobby-drawer">TRAINING</button><span id="lobby-guide-slot"></span></nav><div class="build-tag"><span class="status-dot"></span> BREACH <span class="separator">/</span> 0.23.1</div><div class="top-actions"><button id="sound" class="icon-button" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg></button><button id="settings-button" class="icon-button" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div></header>
+<header id="masthead"><a class="wordmark" href="./" aria-label="KINETIC home"><span class="logo">K</span> KINETIC</a><nav id="lobby-navigation" class="lobby-navigation" aria-label="Lobby"><button id="lobby-play" class="active">PLAY</button><button id="lobby-armory" aria-expanded="false" aria-controls="lobby-drawer">WEAPON DETAILS</button><button id="lobby-training" aria-expanded="false" aria-controls="lobby-drawer">TRAINING</button><span id="lobby-guide-slot"></span></nav><div class="build-tag"><span class="status-dot"></span> BREACH <span class="separator">/</span> 0.24.0</div><div class="top-actions"><button id="sound" class="icon-button" aria-label="Mute sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg></button><button id="settings-button" class="icon-button" aria-label="Open settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div></header>
 <main id="menu" class="screen">
 <div id="lobby-shell" class="lobby-shell">
  <div class="lobby-heading"><div><span class="lobby-kicker">KINETIC / BREACH</span><h1>Choose your battlefield.</h1></div><span class="solo-label"><i></i> SOLO · VS AI</span></div>
@@ -35,15 +35,15 @@
    <button id="lobby-configure" class="lobby-configure" aria-haspopup="dialog"><span id="lobby-configure-label">Rules &amp; personal records</span><b>↗</b></button>
   </section>
  </div>
- <footer class="lobby-footer"><span>WASD to move · Mouse to aim · Click to fire</span><span id="lobby-replay-slot"></span><span>BREACH / 0.22.0</span></footer>
+ <footer class="lobby-footer"><span>WASD to move · Mouse to aim · Click to fire</span><span id="lobby-replay-slot"></span><span>BREACH / 0.24.0</span></footer>
 </div>
 <div id="lobby-drawer" class="lobby-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="lobby-drawer-title">
  <button id="lobby-drawer-backdrop" class="drawer-backdrop" aria-label="Close menu" tabindex="-1"></button>
  <section class="drawer-sheet"><header class="drawer-header"><div><small id="lobby-drawer-eyebrow">PREPARE FOR DEPLOYMENT</small><h2 id="lobby-drawer-title">Armory</h2></div><button id="lobby-drawer-close" aria-label="Close menu">CLOSE <kbd>ESC</kbd><b>×</b></button></header>
   <div class="drawer-scroll">
-   <div id="lobby-armory-pane" hidden><div class="armory-display"><span>PRIMARY WEAPON</span><canvas id="lobby-weapon-canvas" aria-label="3D preview of your selected weapon"></canvas><div><b id="lobby-armory-name"></b><span id="lobby-armory-type"></span></div></div><div id="lobby-armory-slot"></div><p class="drawer-footnote">All four weapons are available with 1–4 in a match.</p></div>
+   <div id="lobby-armory-pane" hidden><div class="armory-display"><span>ALL FOUR WEAPONS / PRIMARY ARMORY</span><canvas id="lobby-weapon-canvas" aria-label="3D previews of the K-30, V-9, B-8 and M-14"></canvas><div class="armory-weapon-labels"><b>K-30</b><b>V-9</b><b>B-8</b><b>M-14</b></div><div class="armory-selected"><b id="lobby-armory-name"></b><span id="lobby-armory-type"></span></div></div><div id="lobby-armory-slot"></div><p class="drawer-footnote">All four weapons are available with 1–4 in a match.</p></div>
    <div id="lobby-deployment-pane" hidden></div>
-   <div id="lobby-training-pane" hidden><p class="training-pane-intro">Explore the selected map without enemies.</p><div id="lobby-explore-slot"></div></div>
+   <div id="lobby-training-pane" hidden><p class="training-pane-intro">Choose a dedicated practice facility or roam a battlefield without enemies.</p><a id="drawer-training-range" class="training-destination" href="?map=training&amp;return=district"><small>01 / AIM · RECOIL · GRENADES</small><b>Target range</b><p>Precision lanes, moving targets, reflex drills and grenade practice. Unlimited ammunition and no incoming damage.</p><span>OPEN TARGET RANGE →</span></a><a id="drawer-training-combat" class="training-destination" href="?map=combat&amp;return=district"><small>02 / LIVE-FIRE PRACTICE</small><b>Combat academy</b><p>Fight armed opponents, practise movement under pressure and respawn automatically. Leave whenever you like.</p><span>ENTER THE YARD →</span></a><div class="training-explore-heading">03 / FREE ROAM</div><div id="lobby-explore-slot"></div></div>
   </div>
   <footer class="drawer-footer"><span id="lobby-drawer-summary">Changes are saved automatically.</span><button id="lobby-drawer-done">BACK TO LOBBY <span>→</span></button></footer>
  </section>
@@ -126,4 +126,4 @@
 </section>
 <div id="error" hidden role="alert"><h2>We couldn't start the renderer.</h2><p id="error-message">This game needs WebGL 2. Enable hardware acceleration in your desktop browser and reload.</p><button onclick="location.reload()" class="primary">RETRY</button></div>
 <div id="mobile-note" hidden><span class="logo">K</span><h2>Made for your desktop.</h2><p>This combat build uses a keyboard and mouse. Open this page on your computer to enter Sector 09.</p><button id="mobile-dismiss" class="secondary">VIEW TITLE SCREEN</button></div>
-<script type="module" src="./game.js?v=23.1"></script></body></html>
+<script type="module" src="./game.js?v=24.0"></script></body></html>

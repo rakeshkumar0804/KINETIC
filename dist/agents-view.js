@@ -5,8 +5,8 @@ import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=22.4';
 export function buildAgentModels({THREE,scene}){
  const geometries=new Set(),materials=new Set(),templates=new Map(),live=new Set();
  const own=g=>(geometries.add(g),g),material=(colour,roughness=.88,metalness=0)=>{const m=new THREE.MeshStandardMaterial({color:colour,roughness,metalness});materials.add(m);return m;};
- const sphere=own(new THREE.SphereGeometry(1,14,10)),capsule=own(new THREE.CapsuleGeometry(.5,1,4,10));
- const cylinder=own(new THREE.CylinderGeometry(.5,.5,1,12)),torsoGeo=own(new THREE.CylinderGeometry(.5,.39,1,12));
+ const sphere=own(new THREE.SphereGeometry(1,20,16)),capsule=own(new THREE.CapsuleGeometry(.5,1,6,16));
+ const cylinder=own(new THREE.CylinderGeometry(.5,.5,1,18)),torsoGeo=own(new THREE.CylinderGeometry(.5,.39,1,18));
  const box=own(new THREE.BoxGeometry(1,1,1)),ringGeo=own(new THREE.TorusGeometry(.10,.012,6,24));
  const metal=material('#475057',.48,.45),edge=material('#909b9d',.42,.55),black=material('#172329'),rubber=material('#1e292c'),eyeWhite=material('#c7ccc2'),iris=material('#222c2c'),lip=material('#815b4e');
  const flashMat=new THREE.MeshBasicMaterial({color:'#ffcf86',transparent:true,opacity:.92,depthWrite:false});materials.add(flashMat);
@@ -35,7 +35,7 @@ export function buildAgentModels({THREE,scene}){
   const root=new THREE.Group();root.name='agent-'+role;const rig=group(root,'rig'),upper=group(rig,'upper'),hips=group(rig,'hips',0,.82,0);
   // A tapered jacket, soft shoulders, utility vest and an exposed collar/neck.
   mesh(upper,torsoGeo,cloth,0,1.15,0,heavy?.57:.49,.53,.31);
-  oval(upper,cloth,-.245,1.37,0,.21,.20,.27);oval(upper,cloth,.245,1.37,0,.21,.20,.27);
+  oval(upper,cloth,-.245,1.37,0,.23,.22,.28);oval(upper,cloth,.245,1.37,0,.23,.22,.28);
   tube(upper,skin,0,1.48,0,.13,.18,.13);oval(upper,cloth,0,1.43,.015,.33,.075,.29);
   oval(upper,armour,0,1.15,-.148,heavy?.49:.40,heavy?.46:.37,.14);oval(upper,armour,0,1.18,.158,.39,.39,.12);
   for(const x of [-.18,.18]){block(upper,armour,x,1.37,-.11,.06,.22,.09).rotation.z=x>0?-.12:.12;block(upper,armour,x,1.37,.12,.06,.20,.07);}
@@ -62,8 +62,8 @@ export function buildAgentModels({THREE,scene}){
   mergeParts(head);
   oval(hips,pants,0,-.01,.01,.41,.23,.31);for(const x of [-.21,.21])oval(hips,armour,x,-.07,.035,.09,.20,.15);mergeParts(hips);
   for(const [side,x]of [['left',-.14],['right',.14]]){
-   const thigh=group(hips,side+'-thigh',x,-.02,0);link(thigh,pants,[0,0,0],[0,-.36,0],heavy?.20:.17,.19);oval(thigh,cloth,x<0?-.075:.075,-.18,.01,.055,.15,.15);mergeParts(thigh);
-   const knee=group(thigh,side+'-knee',0,-.36,0);link(knee,pants,[0,0,0],[0,-.31,0],.145,.15);oval(knee,armour,0,-.012,-.075,.15,.13,.065);oval(knee,rubber,0,-.335,-.038,.17,.16,.29);block(knee,black,0,-.402,-.035,.17,.035,.29);for(const y of [-.29,-.32,-.35])block(knee,edge,0,y,-.145,.085,.009,.01);mergeParts(knee);
+   const thigh=group(hips,side+'-thigh',x,-.02,0);link(thigh,pants,[0,0,0],[0,-.36,0],heavy?.20:.185,.20);oval(thigh,cloth,x<0?-.075:.075,-.18,.01,.055,.15,.15);mergeParts(thigh);
+   const knee=group(thigh,side+'-knee',0,-.36,0);link(knee,pants,[0,0,0],[0,-.31,0],.155,.16);oval(knee,armour,0,-.012,-.075,.15,.13,.065);oval(knee,rubber,0,-.335,-.038,.17,.16,.29);block(knee,black,0,-.402,-.035,.17,.035,.29);for(const y of [-.29,-.32,-.35])block(knee,edge,0,y,-.145,.085,.009,.01);mergeParts(knee);
   }
   const pose=group(upper,'pose',0,1.30,0);
   link(pose,cloth,[-.245,.075,0],[-.32,-.17,-.17],.16,.17,'left-upper-arm');

@@ -60,3 +60,8 @@ test('Enemy damage ends a match and pickups cannot be reused',()=>{
 test('District campaign: all targets, field objectives and extractions complete through normal play',{timeout:180000},()=>{
  const result=spawnSync(process.execPath,['scripts/verify-map.mjs','district'],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:170000});assert.equal(result.status,0,result.stdout+'\n'+result.stderr);const report=JSON.parse(result.stdout.trim());assert.equal(report.kills,174);assert.equal(report.extractions,8);
 });
+
+test('operator movement tuning raises walk, sprint and crouch pace without changing firing cadence',()=>{
+ assert.equal(RULES.speed,6.5);assert.equal(RULES.sprint,9.3);assert.equal(RULES.crouchSpeed,3.2);
+ assert.equal(RULES.fireInterval,.105);
+});

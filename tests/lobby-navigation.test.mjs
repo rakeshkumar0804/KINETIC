@@ -15,3 +15,13 @@ test('daily seed follows endless map changes without leaking into story or missi
  assert.equal(new URLSearchParams(mapDestination('harbor','campaign',true)).has('challenge'),false);
  assert.equal(new URLSearchParams(mapDestination('citadel','invalid')).get('mode'),'frontline');
 });
+
+import {trainingDestination} from '../dist/lobby-navigation.js';
+test('training navigation opens a real facility and preserves the selected return map',()=>{
+ const range=new URLSearchParams(trainingDestination('range','quarry'));
+ assert.equal(range.get('map'),'training');assert.equal(range.get('return'),'quarry');
+ const combat=new URLSearchParams(trainingDestination('combat','citadel'));
+ assert.equal(combat.get('map'),'combat');assert.equal(combat.get('return'),'citadel');
+ const safe=new URLSearchParams(trainingDestination('range','not-a-map'));
+ assert.equal(safe.get('return'),'district');
+});

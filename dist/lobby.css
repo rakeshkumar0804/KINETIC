@@ -90,3 +90,20 @@ body:not(.playing) #masthead .build-tag{display:none}.lobby-navigation{display:f
 #lobby-range-slot .training-link b{position:static;align-self:center;font:21px Arial}
 #lobby-range-slot .training-link:hover,#lobby-range-slot .training-link.selected{border-color:var(--lobby-amber);background:#2e2b27}
 @media(max-height:700px) and (min-width:901px){body:not(.playing) #masthead{height:56px}.lobby-shell{padding-top:70px}.lobby-heading{margin-bottom:13px}.lobby-heading h1{font-size:26px;margin-top:5px}.lobby-kicker{font-size:9px}.map-hero{height:173px}.deploy-panel{padding:14px 16px}.deploy-panel>.section-label:first-child{margin-bottom:8px}.deploy-panel .game-mode-switch{margin-bottom:10px}.deploy-panel .game-mode-switch button{min-height:47px;font-size:12px}.deploy-panel .game-mode-switch small{font-size:9px;margin-top:4px}.deploy-panel .weapon-heading{margin-top:12px}.deploy-panel .deploy-selection>p{font-size:11px;min-height:30px}.deploy-panel .difficulty-row{padding:10px 0 12px}#lobby-start-slot #start{min-height:49px}#lobby-map-slot .map-choice canvas{height:58px}.training-direct{margin-top:12px}.lobby-footer{margin-top:13px;padding-top:12px}.lobby-configure{margin-top:9px}}
+
+/* Complete four-weapon armory lineup. */
+.armory-display{min-height:292px}
+.armory-display canvas{height:214px}
+.armory-display .armory-weapon-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2px 0 12px;text-align:center}
+.armory-display .armory-weapon-labels b{font:700 10px monospace;letter-spacing:1px;color:#d9c4aa}
+.armory-display .armory-selected{border-top:1px solid #c7d7df20;padding-top:12px}
+.armory-display .armory-selected b{font-size:24px}
+.training-pane-intro{font:13px/1.6 Arial;color:#b8c8ce;margin:0 0 18px}
+.training-explore-heading{font:8px monospace;letter-spacing:1.5px;color:#d7ad86;border-top:1px solid #cad6dd21;padding:17px 0 8px;margin-top:8px}
+.training-destination{display:block;position:relative;padding:20px 22px;margin:0 0 11px;color:#dce5e8;text-decoration:none;border:1px solid #c2d4dd2e;background:linear-gradient(120deg,#20333ca6,#13263050);min-height:0}
+.training-destination>small{font:8px monospace;letter-spacing:1.3px;color:#e4b38c}
+.training-destination>b{font:600 21px Arial;display:block;margin:9px 0}
+.training-destination>p{font:11px/1.6 Arial;color:#9bb1bd;margin:0 0 12px}
+.training-destination>span{font:8px monospace;letter-spacing:1px;color:#e5bc95}
+.training-destination:hover{border-color:#e2b68c88;background-color:#bc936717}
+#lobby-training[aria-expanded="true"]{color:var(--lobby-amber)}

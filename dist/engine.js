@@ -16,7 +16,7 @@ import {rampPlane,coverVolumes} from './terrain.js?v=22.4';
 import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=22.4';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
-export const RULES=Object.freeze({speed:5.8,sprint:8.4,crouchSpeed:2.9,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.1,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:65,maxMedkits:3,regenDelay:5,regenCap:70,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
+export const RULES=Object.freeze({speed:6.5,sprint:9.3,crouchSpeed:3.2,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.1,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:65,maxMedkits:3,regenDelay:5,regenCap:70,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
 const canFight=g=>combatCanFight(g)&&(!g.frontline||g.frontline.state==='fighting')&&(!g.story||g.story.state==='fighting');
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
