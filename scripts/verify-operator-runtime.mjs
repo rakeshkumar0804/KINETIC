@@ -39,7 +39,6 @@ try {
   });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem('kinetic-combat-settings', JSON.stringify({ perspective: 'tpp' }));
     window.__kineticOperatorResult = new Promise(resolve => {
       let settled = false;
       const finish = value => {
@@ -72,7 +71,25 @@ try {
   if (await opening.isVisible()) await page.locator('#opening-skip').click();
   await page.locator('#start:not([disabled])').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('#start').click();
-  await page.locator('#hud:not([hidden])').waitFor({ state: 'visible', timeout: 15000 });
+  try {
+    await page.locator('#hud:not([hidden])').waitFor({ state: 'visible', timeout: 15000 });
+  } catch {
+    await mkdir('artifacts', { recursive: true });
+    const state = await page.evaluate(() => Object.fromEntries(
+      ['menu', 'hud', 'opening', 'overlay', 'error'].map(id => {
+        const el = document.getElementById(id);
+        return [id, el ? { hidden: el.hidden, text: (el.innerText || '').slice(0, 500) } : null];
+      })
+    ));
+    await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', fullPage: true });
+    throw new Error('Match did not start: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
+  }
+  await page.keyboard.press('n');
+  await page.waitForFunction(
+    () => (document.getElementById('view-indicator')?.textContent || '').includes('TPP'),
+    null,
+    { timeout: 8000 }
+  );
   await page.waitForTimeout(1800);
   const view = (await page.locator('#view-indicator').textContent()) || '';
   if (!view.includes('TPP')) throw new Error('Third-person camera was not active: ' + view);
