@@ -1,0 +1,55 @@
+name: Fetch temporary rigged soldier source assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/fetch-soldier-assets.yml
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download documented CC BY character files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p soldier-source
+          curl --fail --location --retry 3 --silent --show-error \
+            https://raw.githubusercontent.com/cktang88/3d-fps/main/public/assets/models/characters/soldier_tac.glb \
+            --output soldier-source/soldier_tac.glb
+          curl --fail --location --retry 3 --silent --show-error \
+            https://raw.githubusercontent.com/cktang88/3d-fps/main/public/assets/models/characters/soldier.glb \
+            --output soldier-source/soldier.glb
+          cat > soldier-source/SOURCES.txt <<'EOF'
+          soldier_tac.glb
+            "Military tactical suit (LowPolyGameReady)" by DanlyVostok (1799danly)
+            Sketchfab: https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed
+            Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            Source project credits this mesh as modified (merged meshes, textures re-encoded).
+
+          soldier.glb
+            "FREE [Military Soldier] RIGGED" by BAMEN
+            Sketchfab: https://sketchfab.com/3d-models/free-military-soldier-rigged-e9c56308a67d4a3db62e914fafa4d198
+            Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+            Used by the source project as rig and animation source.
+
+          Animation data in soldier.glb originates from:
+            Quaternius Universal Animation Library 1 & 2 (Standard), CC0.
+            100STYLE mocap locomotion, Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0.
+            See https://zenodo.org/records/8127870
+          EOF
+          test -s soldier-source/soldier_tac.glb
+          test -s soldier-source/soldier.glb
+          ls -lh soldier-source
+      - name: Upload source asset bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetic-soldier-source
+          path: soldier-source/
+          if-no-files-found: error
+          retention-days: 2
