@@ -222,7 +222,7 @@ function addOperatorPlateCarrier(THREE,bodyScene){
  add('operator-shoulder-identification-patch',box,orange,[-.205,.155,.065],[.055,.055,.012]);
  // A shallow utility belt bridges the lower carrier to the jacket and trousers.
  add('operator-carrier-belt',box,dark,[0,-.255,.035],[.43,.055,.11]);
- bodyScene.add(group);
+ chest.add(group);
  return true;
 }
 
