@@ -188,8 +188,6 @@ export function rebindSkinnedPart(THREE,bodyScene,mesh){
 async function attachSharedRigPart(THREE,loader,bodyScene,url){
  const asset=await loader.loadAsync(url),partScene=asset.scene;
  bodyScene.updateWorldMatrix(true,true);partScene.updateWorldMatrix(true,true);
- const targetBones=new Map();
- bodyScene.traverse(object=>{if(object.isBone&&!targetBones.has(object.name))targetBones.set(object.name,object);});
  let attached=0;
  const meshes=[];
  partScene.traverse(object=>{if(object.isSkinnedMesh)meshes.push(object);});
