@@ -1,0 +1,21 @@
+Player character assets for KINETIC: Breach
+
+soldier_tac.glb
+  "Military tactical suit (LowPolyGameReady)" by DanlyVostok (1799danly).
+  Sketchfab: https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Source asset modified by mesh consolidation and WebP texture conversion in the upstream bundle.
+
+soldier.glb
+  "FREE [Military Soldier] RIGGED" by BAMEN.
+  Sketchfab: https://sketchfab.com/3d-models/free-military-soldier-rigged-e9c56308a67d4a3db62e914fafa4d198
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Used as the source skeleton and animation clip library.
+
+Animation data:
+  Quaternius Universal Animation Library 1 & 2 (Standard) — CC0.
+  100STYLE mocap locomotion by Ian Mason, Sebastian Starke and Taku Komura — CC BY 4.0.
+  https://zenodo.org/records/8127870
+
+Upstream bundling project and its asset notes:
+  https://github.com/cktang88/3d-fps
