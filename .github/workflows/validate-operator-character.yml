@@ -25,3 +25,17 @@ jobs:
         run: npm run check
       - name: Run automated regression suite
         run: npm test
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Verify the complete human operator in a real TPP session
+        run: node scripts/verify-operator-runtime.mjs
+      - name: Upload TPP verification screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetic-human-operator-tpp
+          path: artifacts/kinetic-human-operator-tpp.png
+          if-no-files-found: ignore
+          retention-days: 7
