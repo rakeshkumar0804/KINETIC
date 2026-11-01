@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
 import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount} from '../dist/player-view.js';
 
@@ -50,17 +51,17 @@ test('imported operator palette styles named kit without mutating source materia
 
 test('rigged weapon mount follows both animated hands in operator-local space',()=>{
  const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);root.rotation.y=Math.PI/2;
- const left=new THREE.Bone(),right=new THREE.Bone();left.position.set(-.30,1.12,-.44);right.position.set(.30,1.12,-.04);root.add(left,right);
+ const left=new THREE.Bone(),right=new THREE.Bone();left.position.set(-.30,1.12,-.30);right.position.set(.30,1.12,-.30);root.add(left,right);
  const mount=new THREE.Group();root.add(mount);
  assert.equal(updateRiggedWeaponMount(THREE,mount,root,left,right),true);
- const expected=new THREE.Vector3(0,1.12,-.24);
+ const expected=new THREE.Vector3(0,1.12,-.30);
  assert(mount.position.distanceTo(expected)<1e-6,'weapon anchor should sit between the support and trigger hands');
  const forward=new THREE.Vector3(0,0,-1).applyQuaternion(mount.quaternion).applyQuaternion(root.quaternion);
  assert(forward.x<-.95,'weapon forward axis should rotate with the operator');
  const first=mount.quaternion.clone();
  assert.equal(updateRiggedWeaponMount(THREE,mount,root,left,right,{pitch:.25,peek:.5,lean:.4}),true);
  assert(mount.position.x>.02,'peek should apply a small shoulder offset');
- assert(1-first.dot(mount.quaternion)<1e-4===false,'aim pitch should change the weapon frame');
+ assert(first.angleTo(mount.quaternion)>.05,'aim pitch should change the weapon frame');
  right.position.x+=.12;root.updateMatrixWorld(true);
  const before=mount.position.clone();
  assert.equal(updateRiggedWeaponMount(THREE,mount,root,left,right),true);
