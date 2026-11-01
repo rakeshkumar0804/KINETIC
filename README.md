@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.26.0 · rigged tactical soldier operator · tap-to-select armory · improved jump · 4 combat maps · Solo PvE**
+**Version 0.26.1 · rigged tactical soldier operator · tap-to-select armory · improved jump · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 

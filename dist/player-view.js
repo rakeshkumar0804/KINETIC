@@ -1,6 +1,6 @@
 import {buildWeaponModels} from './weapons-view.js?v=22.4';
-import {GLTFLoader} from './vendor/GLTFLoader.js?v=26.0';
-import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.0';
+import {GLTFLoader} from './vendor/GLTFLoader.js?v=26.1';
+import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky/;
@@ -290,7 +290,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     const motion=riggedMotionWeights(p),blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
     for(const [name,action]of Object.entries(rigged.lowerActions))targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
     for(const [action,current]of rigged.actionWeights){
-     const target=targets.get(action)||0,next=current+(target-current)*blend;
+     const target=action===rigged.upperAction?1:(targets.get(action)||0),next=current+(target-current)*blend;
      action.setEffectiveWeight(next);rigged.actionWeights.set(action,next);
     }
     const scaleTime=(name,denominator,min,max)=>{
