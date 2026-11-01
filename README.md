@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.24.1 · tap-to-select armory · improved jump · direct training navigation · humanised operator · 4 combat maps · Solo PvE**
+**Version 0.25.0 · rebuilt human operator rig · tap-to-select armory · improved jump · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -21,6 +21,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 ### Core features
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
+- **Rebuilt operator:** a tapered uniform torso, fitted vest and harness, articulated sleeves, compact field pack, shaped trousers, knee joints and boots. The player rig uses its own model while enemy templates remain unchanged.
 - **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
@@ -172,7 +173,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline had 154 passing automated tests**. Version 0.24.0 adds the full armory preview, direct training navigation, a smoother operator model and faster movement. Run the checks below to validate the updated source. Coverage includes:
+The **0.22.1 baseline had 154 passing automated tests**. Version 0.25.0 rebuilds the playable operator's body proportions and clothing while retaining the stable weapon rig and TPP firing path. Run the checks below to validate the updated source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
