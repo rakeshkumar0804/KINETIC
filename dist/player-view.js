@@ -106,7 +106,7 @@ export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose
  root.updateMatrixWorld(true);
  const left=root.worldToLocal(leftHand.getWorldPosition(new THREE.Vector3()));
  const right=root.worldToLocal(rightHand.getWorldPosition(new THREE.Vector3()));
- const across=right.sub(left);
+ const across=right.clone().sub(left);
  if(across.lengthSq()<1e-4)return false;
  const xAxis=across.normalize();
  const yAxis=new THREE.Vector3(0,1,0).addScaledVector(xAxis,-xAxis.y);
