@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
-import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips} from '../dist/player-view.js';
+import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart} from '../dist/player-view.js';
 globalThis.THREE=THREE;
 
 test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and boots',()=>{
@@ -120,4 +120,33 @@ test('Mixamo clips retarget onto the CC0 53-bone names and retain finite motion'
  for(const track of mapped.tracks)for(const value of track.values)assert(Number.isFinite(value));
  assert.equal(mapped.tracks.length,3);
  assert(sf&&foot,'test rigs contain source and target foot bones for scale calibration');
+});
+
+
+test('outfit skinned meshes are rebound to the live operator skeleton',()=>{
+ const body=new THREE.Group(),targetRoot=new THREE.Bone(),targetHand=new THREE.Bone();
+ targetRoot.name='Root';targetHand.name='hand_l';targetRoot.add(targetHand);body.add(targetRoot);
+ targetHand.position.set(.4,1,.2);
+ const accessoryRoot=new THREE.Group(),sourceRoot=new THREE.Bone(),sourceHand=new THREE.Bone();
+ sourceRoot.name='Root';sourceHand.name='hand_l';sourceRoot.add(sourceHand);accessoryRoot.add(sourceRoot);
+ const mesh=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+ accessoryRoot.add(mesh);
+ const sourceSkeleton=new THREE.Skeleton([sourceRoot,sourceHand],[new THREE.Matrix4(),new THREE.Matrix4()]);
+ mesh.bind(sourceSkeleton,new THREE.Matrix4());
+ accessoryRoot.updateMatrixWorld(true);body.updateMatrixWorld(true);
+ const result=rebindSkinnedPart(THREE,body,mesh);
+ assert.equal(result.bones,2);
+ assert.equal(mesh.parent,body);
+ assert.equal(mesh.skeleton.bones[0],targetRoot);
+ assert.equal(mesh.skeleton.bones[1],targetHand);
+ assert.equal(mesh.frustumCulled,false);
+});
+
+test('outfit skeleton mismatch fails closed rather than using detached bones',()=>{
+ const body=new THREE.Group(),root=new THREE.Bone();root.name='Root';body.add(root);
+ const accessoryRoot=new THREE.Group(),sourceRoot=new THREE.Bone(),missing=new THREE.Bone();
+ sourceRoot.name='Root';missing.name='missing_bone';sourceRoot.add(missing);accessoryRoot.add(sourceRoot);
+ const mesh=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+ accessoryRoot.add(mesh);mesh.bind(new THREE.Skeleton([sourceRoot,missing],[new THREE.Matrix4(),new THREE.Matrix4()]),new THREE.Matrix4());
+ assert.throws(()=>rebindSkinnedPart(THREE,body,mesh),/does not match body/);
 });
