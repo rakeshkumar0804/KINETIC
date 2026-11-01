@@ -4,16 +4,33 @@ import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
 import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount} from '../dist/player-view.js';
 
-test('KINETIC includes both rigged soldier GLB assets and CC BY attribution',()=>{
- for(const path of ['dist/assets/characters/soldier.glb','dist/assets/characters/soldier_tac.glb']){
-  const bytes=readFileSync(path);
-  assert.equal(bytes.readUInt32LE(0),0x46546c67,path+' must contain GLB magic');
-  assert(bytes.length>500000,path+' unexpectedly small');
-  assert(statSync(path).size>0);
+test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and boots',()=>{
+ const names=[
+  'charactercreator-body.glb','charactercreator-hair-short.glb','charactercreator-jacket.glb',
+  'charactercreator-trousers.glb','charactercreator-boots.glb',
+  'soldier.glb','soldier_tac.glb'
+ ];
+ for(const name of names){
+  const bytes=readFileSync('dist/assets/characters/'+name);
+  assert.equal(bytes.readUInt32LE(0),0x46546c67,name+' must contain GLB magic');
+  assert(bytes.length>100000,name+' unexpectedly small');
  }
- const sources=readFileSync('dist/assets/characters/SOURCES.txt','utf8');
- assert.match(sources,/BAMEN[\s\S]*Creative Commons Attribution 4\.0/i);
- assert.match(sources,/DanlyVostok[\s\S]*Creative Commons Attribution 4\.0/i);
+ const report=JSON.parse(readFileSync('dist/assets/characters/charactercreator-inspection.json','utf8'));
+ const body=report['charactercreator-body.glb'];
+ assert.equal(body.boneCount,53,'the body must use the full humanoid rig');
+ const clips=new Set(body.animations.map(a=>a.name));
+ for(const clip of ['idle','walk','run','jump','fall','land'])assert(clips.has(clip),'missing '+clip+' body fallback clip');
+ for(const part of names.slice(1,5)){
+  const record=report[part];
+  assert.equal(record.boneCount,53,part+' must share the body rig');
+  assert.deepEqual(record.bones,body.bones,part+' bone order must match the body skeleton');
+ }
+ const sources=readFileSync('dist/assets/characters/CC0-SOURCES.txt','utf8');
+ assert.match(sources,/CharacterCreator/);
+ assert.match(sources,/CC0/);
+ const soldierSources=readFileSync('dist/assets/characters/SOURCES.txt','utf8');
+ assert.match(soldierSources,/BAMEN[\\s\\S]*Creative Commons Attribution 4\\.0/i);
+ assert.match(soldierSources,/DanlyVostok[\\s\\S]*Creative Commons Attribution 4\\.0/i);
 });
 
 test('rigged locomotion chooses idle, walk, run, sprint, crouch and jump states',()=>{
