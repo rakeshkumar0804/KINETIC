@@ -14,7 +14,7 @@ export function buildAfterActionReport(input={}){
   return{id,name:WEAPON_NAMES[id]||id.toUpperCase(),shots:weaponShots,hits:weaponHits,accuracy:weaponShots?Math.round(weaponHits/weaponShots*100):0,
    damage:integer(v?.damage),headHits:Math.min(weaponShots,integer(v?.headHits))};
  }).filter(v=>v.shots>0).sort((a,b)=>b.damage-a.damage||b.shots-a.shots);
- const damageDealt=weapons.reduce((sum,v)=>sum+v.damage,0),bestWeapon=weapons.find(v=>v.damage>0)||weapons[0]||null,notes=[];
+ const damageDealt=weapons.reduce((sum,v)=>sum+v.damage,0),bestWeapon=weapons.find(v=>v.damage>0)||null,notes=[];
  if(accuracy>=55)notes.push('Disciplined fire: more than half of your shots connected.');
  else if(shots)notes.push('Tighten your bursts and use cover before taking longer shots.');
  else notes.push('No weapon fire was recorded in this operation.');

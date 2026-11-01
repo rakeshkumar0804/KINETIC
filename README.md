@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.23.0 · tactical after-action reports · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.23.1 · tactical after-action reports · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 

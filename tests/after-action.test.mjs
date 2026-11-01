@@ -21,3 +21,5 @@ test('weapon metrics clamp invalid counts and percentages to valid ranges',()=>{
  assert.equal(report.hits,5);assert.equal(report.headshots,2);assert.equal(report.health,100);assert.equal(report.objectivesCompleted,2);
  assert.equal(report.weapons[0].hits,2);assert.equal(report.weapons[0].damage,0);assert.equal(report.weapons[0].headHits,2);
 });
+
+test('missed shots do not invent a best weapon',()=>{const report=buildAfterActionReport({shots:4,hits:0,kills:0,headshots:0,health:100,weaponStats:{rifle:{shots:4,hits:0,damage:0}}});assert.equal(report.bestWeapon,null);});
