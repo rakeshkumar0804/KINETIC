@@ -75,11 +75,12 @@ export function applyOperatorPalette(bodyScene){
   if(/helmet|headwear|balaclava|face.?cover|mask/i.test(objectName)){
    object.visible=false;hidden++;return;
   }
-  const materials=Array.isArray(object.material)?object.material:[object.material];
+  const wasArray=Array.isArray(object.material);
+  const materials=wasArray?object.material:[object.material];
   const labels=[objectName,...materials.map(material=>String(material?.name||''))].join(' ');
   const rule=rules.find(candidate=>candidate.pattern.test(labels));
   if(!rule)return;
-  object.material=materials.map(material=>{
+  const styledMaterials=materials.map(material=>{
    if(!material)return material;
    const key=material.uuid+':'+rule.color;
    if(cache.has(key))return cache.get(key);
@@ -89,7 +90,7 @@ export function applyOperatorPalette(bodyScene){
    if('metalness'in styled)styled.metalness=rule.metalness;
    styled.needsUpdate=true;cache.set(key,styled);return styled;
   });
-  if(!Array.isArray(object.material))object.material=object.material[0];
+  object.material=wasArray?styledMaterials:styledMaterials[0];
   recoloured++;
  });
  return{recoloured,hidden};
@@ -345,7 +346,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);rigged.root.add(rigged.weaponMount);
    for(const model of guns.values()){
-    model.root.position.set(0,0,0);model.root.scale.setScalar(.72);
+    model.root.position.set(rigged.handDriven?0:.16,rigged.handDriven?0:.02,rigged.handDriven?0:-.23);model.root.scale.setScalar(.72);
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
