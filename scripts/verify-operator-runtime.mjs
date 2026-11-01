@@ -101,14 +101,14 @@ try {
       hudHidden: document.getElementById('hud')?.hidden,
       body: document.body.innerText.slice(0, 1200),
     }));
-    await page.locator('#world').screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png' });
+    await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', animations: 'disabled', timeout: 15000 });
     throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
   await page.waitForTimeout(1800);
   const view = (await page.locator('#view-indicator').textContent()) || '';
   if (!view.includes('TPP')) throw new Error('Third-person camera was not active: ' + view);
   await mkdir('artifacts', { recursive: true });
-  await page.locator('#world').screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png' });
+  await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', animations: 'disabled', timeout: 15000 });
   const fatal = [...errors, ...pageErrors].filter(message =>
     /KINETIC human operator failed|WebGL 2|Cannot read properties|is not a function|Failed to load/i.test(message)
   );
