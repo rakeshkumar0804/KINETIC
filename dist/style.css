@@ -99,3 +99,31 @@
 #frontline-hud{position:absolute;right:28px;top:155px;width:246px;background:#0b1a25df;border:1px solid #adcbd03b;padding:16px;backdrop-filter:blur(8px);pointer-events:auto}#frontline-hud .range-hud-top{font:8px monospace;color:#bed6c5}#frontline-menu-button{background:transparent;border:1px solid #a2c1bf55;color:#c0d5cd;font:8px monospace;padding:5px;cursor:pointer}#frontline-clock{display:block;font:32px monospace;color:#e2e9db;margin:13px 0}.frontline-live-stats{display:flex;justify-content:space-between;gap:13px}.frontline-live-stats b{display:block;font:20px monospace;color:#cae4c4}.frontline-live-stats small{font:7px monospace;color:#93afb6}#frontline-streak-note{font:8px/1.5 monospace;color:#b3caaf;margin:14px 0 0}@media(max-width:1100px){#frontline-hud{width:206px;right:18px;padding:12px}}@media(max-height:780px){#frontline-hud{top:140px}.frontline-brief{padding-top:12px}.frontline-rules{gap:7px;margin:12px 0}.frontline-records{padding:11px}}
 
 #view-indicator{position:absolute;left:50%;bottom:94px;transform:translateX(-50%);padding:7px 11px;border:1px solid #b7d39744;background:#12232bd9;color:#d6efb0;font:10px monospace;letter-spacing:.8px;white-space:nowrap}#crosshair.cover-blocked{color:#ff986f}#crosshair.cover-blocked:after{content:"COVER";position:absolute;top:25px;left:50%;transform:translateX(-50%);font:9px monospace;letter-spacing:1px;color:#ff986f}
+
+/* Tactical after-action report: data-rich but isolated from the live combat HUD. */
+.after-action{margin:18px 0 15px;padding:14px;background:linear-gradient(130deg,#0a1a25b8,#182b35a8);border:1px solid #a8c8cd2b;border-top:2px solid #d98a60}
+.debrief-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.debrief-heading-copy{display:grid;gap:4px;min-width:0}
+.debrief-kicker,.debrief-section-title{font:8px monospace;letter-spacing:1.5px;color:#a9c5c5}
+.debrief-mission{font:500 15px Arial;color:#edf2e9}
+.debrief-meta{font:7px monospace;letter-spacing:.8px;color:#8faab3}
+.debrief-grade{display:grid;justify-items:center;min-width:66px;padding:5px 8px;border:1px solid #e5b27b66;background:#df99531a}
+.debrief-grade strong{font:30px monospace;line-height:1;color:#f1bd83}
+.debrief-grade small{font:7px monospace;white-space:nowrap;color:#c9b499;margin-top:4px}
+.debrief-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.debrief-metric{min-width:0;padding:9px 7px;background:#b9d7d90b;border:1px solid #a8c8cd20}
+.debrief-metric span,.debrief-metric small{display:block;font:7px monospace;letter-spacing:.7px;color:#8eaeb6}
+.debrief-metric strong{display:block;font:18px monospace;color:#e9eee2;margin:6px 0 4px;white-space:nowrap}
+.debrief-section-title{margin:0 0 8px}
+.debrief-weapons{border-top:1px solid #a8c8cd24;padding-top:12px}
+.debrief-weapon{margin:10px 0 12px}
+.debrief-weapon-top{display:flex;justify-content:space-between;gap:12px;font:9px monospace;color:#dce8df}
+.debrief-weapon-top span{color:#a9c7c3;text-align:right}
+.debrief-track{height:4px;background:#92b5b324;margin:6px 0 4px;overflow:hidden}
+.debrief-track i{display:block;height:100%;background:linear-gradient(90deg,#8fc9ba,#e7b57e)}
+.debrief-weapon>small{font:7px monospace;color:#829da8;letter-spacing:.4px}
+.debrief-empty{font:10px Arial;color:#91aab4;margin:7px 0}
+.debrief-notes{border-top:1px solid #a8c8cd24;padding-top:12px;margin-top:10px}
+.debrief-notes p{font:10px/1.5 Arial;color:#b5c9c7;margin:5px 0}
+.debrief-footer{border-top:1px solid #a8c8cd24;padding-top:9px;margin-top:10px;font:7px/1.6 monospace;letter-spacing:.5px;color:#829da8}
+@media(max-width:520px){.debrief-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.debrief-metric strong{font-size:17px}.after-action{padding:11px}.debrief-weapon-top{font-size:8px}}

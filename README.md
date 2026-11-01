@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.22.5 · TPP firing hotfix · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
+**Version 0.23.0 · tactical after-action reports · 4 combat maps · 32 missions · 4 weapons · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -25,6 +25,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
 - **Role-based opponents:** riflemen, flankers, marksmen, and armoured gunners with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
 - **Replayable modes:** eight missions per map, endless survival, a daily seeded challenge, and safe or live-fire training.
+- **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
 - **Clear match setup:** all four maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
 
 ## Quick start
