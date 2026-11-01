@@ -84,12 +84,26 @@ try {
     await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', fullPage: true });
     throw new Error('Match did not start: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
-  await page.keyboard.press('n');
-  await page.waitForFunction(
-    () => (document.getElementById('view-indicator')?.textContent || '').includes('TPP'),
-    null,
-    { timeout: 8000 }
-  );
+  // Exercise the same settings change handler used by the in-game perspective control.
+  await page.locator('#perspective').selectOption('tpp', { force: true });
+  try {
+    await page.waitForFunction(
+      () => (document.getElementById('view-indicator')?.textContent || '').includes('TPP'),
+      null,
+      { timeout: 8000 }
+    );
+  } catch {
+    await mkdir('artifacts', { recursive: true });
+    const state = await page.evaluate(() => ({
+      view: document.getElementById('view-indicator')?.textContent || '',
+      perspective: document.getElementById('perspective')?.value || '',
+      menuHidden: document.getElementById('menu')?.hidden,
+      hudHidden: document.getElementById('hud')?.hidden,
+      body: document.body.innerText.slice(0, 1200),
+    }));
+    await page.locator('#world').screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png' });
+    throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
+  }
   await page.waitForTimeout(1800);
   const view = (await page.locator('#view-indicator').textContent()) || '';
   if (!view.includes('TPP')) throw new Error('Third-person camera was not active: ' + view);
