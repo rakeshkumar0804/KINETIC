@@ -57,6 +57,85 @@ export function riggedMotionWeights(player={}){
  else weights.run=1;
  return{speed,weights};
 }
+
+// Give the imported operator the same restrained charcoal / field-ivory palette as
+// KINETIC's lobby artwork. Only semantically named parts are recoloured; unknown
+// materials are deliberately left untouched.
+export function applyOperatorPalette(bodyScene){
+ const rules=[
+  {pattern:/patch|insignia|shoulder.?mark/i,color:'#bd704b',roughness:.88,metalness:.02},
+  {pattern:/plate.?carrier|tactical.?vest|armor|armour|vest|chest.?rig|pouch/i,color:'#c8c5b6',roughness:.90,metalness:.02},
+  {pattern:/jacket|shirt|sleeve|uniform|coat|outerwear|fabric|cloth/i,color:'#343c3b',roughness:.94,metalness:0},
+  {pattern:/trouser|pants|combat.?pant|boot|shoe|glove|strap|belt|holster|pack|bag/i,color:'#242c2a',roughness:.96,metalness:0}
+ ];
+ const cache=new Map();let recoloured=0,hidden=0;
+ bodyScene.traverse(object=>{
+  if(!object.isMesh)return;
+  const objectName=String(object.name||'');
+  if(/helmet|headwear|balaclava|face.?cover|mask/i.test(objectName)){
+   object.visible=false;hidden++;return;
+  }
+  const materials=Array.isArray(object.material)?object.material:[object.material];
+  const labels=[objectName,...materials.map(material=>String(material?.name||''))].join(' ');
+  const rule=rules.find(candidate=>candidate.pattern.test(labels));
+  if(!rule)return;
+  object.material=materials.map(material=>{
+   if(!material)return material;
+   const key=material.uuid+':'+rule.color;
+   if(cache.has(key))return cache.get(key);
+   const styled=material.clone();
+   if(styled.color)styled.color.set(rule.color);
+   if('roughness'in styled)styled.roughness=rule.roughness;
+   if('metalness'in styled)styled.metalness=rule.metalness;
+   styled.needsUpdate=true;cache.set(key,styled);return styled;
+  });
+  if(!Array.isArray(object.material))object.material=object.material[0];
+  recoloured++;
+ });
+ return{recoloured,hidden};
+}
+
+const clampRange=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
+
+// The rifle now follows the animated two-hand pose instead of floating at a
+// hard-coded chest position. Coordinates are resolved in operator-root space,
+// so turning the player does not introduce a world-space offset.
+export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose={}){
+ if(!mount||!root||!leftHand||!rightHand)return false;
+ root.updateMatrixWorld(true);
+ const left=root.worldToLocal(leftHand.getWorldPosition(new THREE.Vector3()));
+ const right=root.worldToLocal(rightHand.getWorldPosition(new THREE.Vector3()));
+ const across=right.sub(left);
+ if(across.lengthSq()<1e-4)return false;
+ const xAxis=across.normalize();
+ const yAxis=new THREE.Vector3(0,1,0).addScaledVector(xAxis,-xAxis.y);
+ if(yAxis.lengthSq()<1e-4)return false;
+ yAxis.normalize();
+ const zAxis=xAxis.clone().cross(yAxis).normalize();
+ yAxis.crossVectors(zAxis,xAxis).normalize();
+ const frame=new THREE.Matrix4().makeBasis(xAxis,yAxis,zAxis);
+ const base=new THREE.Quaternion().setFromRotationMatrix(frame);
+ const pitch=new THREE.Quaternion().setFromAxisAngle(
+  new THREE.Vector3(1,0,0),clampRange(pose.pitch,-1.15,1.15)
+ );
+ const lean=new THREE.Quaternion().setFromAxisAngle(
+  new THREE.Vector3(0,0,1),clampRange(pose.lean,-1,1)*-.10
+ );
+ mount.position.copy(left.add(right).multiplyScalar(.5));
+ mount.position.x+=clampRange(pose.peek,-1,1)*.06;
+ mount.quaternion.copy(base).multiply(pitch).multiply(lean);
+ return mount.position.toArray().every(Number.isFinite)&&
+  mount.quaternion.toArray().every(Number.isFinite);
+}
+
+function findRigBone(root,...names){
+ const wanted=new Set(names.map(rigBoneKey));let found=null;
+ root.traverse(object=>{
+  if(!found&&object.isBone&&wanted.has(rigBoneKey(object.name)))found=object;
+ });
+ return found;
+}
+
 // Player-only human rig. The imported tactical soldier is preferred; the procedural rig remains a fallback.
 export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const agent=agents.create({role:'rifleman',yaw:0});
@@ -196,7 +275,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null};
+ const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -258,11 +337,15 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    bodyScene.scale.setScalar(scale);bodyScene.position.y=-minY*scale;bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
    rigged.body=bodyScene;rigged.root.add(bodyScene);
+   rigged.palette=applyOperatorPalette(bodyScene);
+   rigged.leftHand=findRigBone(bodyScene,'LeftHand','LeftHandIndex1');
+   rigged.rightHand=findRigBone(bodyScene,'RightHand','RightHandIndex1');
+   rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
    createRiggedActions(bodyScene,clips);
    rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
    rigged.weaponMount.position.set(0,1.30,0);rigged.root.add(rigged.weaponMount);
    for(const model of guns.values()){
-    model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.72);
+    model.root.position.set(0,0,0);model.root.scale.setScalar(.72);
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
@@ -285,8 +368,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    if(rigged.ready){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
-    rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
-    rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
+    if(!rigged.handDriven){
+     rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
+     rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
+    }
     const motion=riggedMotionWeights(p),blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
     for(const [name,action]of Object.entries(rigged.lowerActions))targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
     for(const [action,current]of rigged.actionWeights){
@@ -298,6 +383,12 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     };
     scaleTime('walk',1.8,.75,1.8);scaleTime('run',4.8,.75,1.65);scaleTime('sprint',6.2,.8,1.7);scaleTime('crouchWalk',1.6,.8,1.8);
     rigged.mixer.update(dt);
+    if(rigged.handDriven&&!updateRiggedWeaponMount(THREE,rigged.weaponMount,rigged.root,rigged.leftHand,rigged.rightHand,p)){
+     rigged.handDriven=false;
+     rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
+     rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
+     for(const model of guns.values())model.root.position.set(.16,.02,-.23);
+    }
    }else{
     rigged.root.visible=false;agent.root.visible=true;
     agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);
@@ -310,7 +401,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    const cycle=Math.max(0,w.interval-p.fire);active.animateBolt(p.fire>0?Math.max(0,1-cycle/.07):0);
    const reloadT=p.reload>0?1-p.reload/Math.max(.001,p.reloadTotal):0;
    active.magazine.position.y=-.19-(p.reload>0&&w.id!=='shotgun'?Math.sin(Math.PI*reloadT)*.25:0);
-   active.root.position.z=-.23+(time<fireUntil?.025:0);
+   active.root.position.z=(rigged.ready&&rigged.handDriven?0:-.23)+(time<fireUntil?.025:0);
    if(active.handguard&&w.id==='shotgun')active.handguard.position.z=p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;
    if(p.sprinting){agent.pose.rotation.x=-.4;agent.upper.rotation.x=-.12;}
    if(p.healing){agent.pose.rotation.x=-.55;agent.head.rotation.x=.25;}
