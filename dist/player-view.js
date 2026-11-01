@@ -143,7 +143,8 @@ export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose
  const yAxis=new THREE.Vector3(0,1,0).addScaledVector(xAxis,-xAxis.y);
  if(yAxis.lengthSq()<1e-4)return false;
  yAxis.normalize();
- const zAxis=xAxis.clone().cross(yAxis).normalize();
+ let zAxis=xAxis.clone().cross(yAxis).normalize();
+ if(zAxis.z<0){xAxis.negate();zAxis.copy(xAxis).cross(yAxis).normalize();}
  yAxis.crossVectors(zAxis,xAxis).normalize();
  const frame=new THREE.Matrix4().makeBasis(xAxis,yAxis,zAxis);
  const base=new THREE.Quaternion().setFromRotationMatrix(frame);
@@ -169,6 +170,21 @@ function findRigBone(root,...names){
 }
 
 
+export function rebindSkinnedPart(THREE,bodyScene,mesh){
+ bodyScene.updateWorldMatrix(true,true);
+ mesh.updateWorldMatrix(true,false);
+ const targetBones=new Map();
+ bodyScene.traverse(object=>{if(object.isBone&&!targetBones.has(object.name))targetBones.set(object.name,object);});
+ const original=mesh.skeleton;
+ const bones=original.bones.map(bone=>targetBones.get(bone.name));
+ if(bones.some(bone=>!bone))throw new Error('Character part rig does not match body');
+ const skeleton=new THREE.Skeleton(bones,original.boneInverses.map(matrix=>matrix.clone()));
+ mesh.bind(skeleton,mesh.bindMatrix.clone());
+ bodyScene.attach(mesh);
+ mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+ return{bones:skeleton.bones.length,skeleton};
+}
+
 async function attachSharedRigPart(THREE,loader,bodyScene,url){
  const asset=await loader.loadAsync(url),partScene=asset.scene;
  bodyScene.updateWorldMatrix(true,true);partScene.updateWorldMatrix(true,true);
@@ -179,14 +195,8 @@ async function attachSharedRigPart(THREE,loader,bodyScene,url){
  partScene.traverse(object=>{if(object.isSkinnedMesh)meshes.push(object);});
  if(!meshes.length)throw new Error('Character part has no skinned mesh: '+url);
  for(const mesh of meshes){
-  const original=mesh.skeleton;
-  const bones=original.bones.map(bone=>targetBones.get(bone.name));
-  if(bones.some(bone=>!bone))throw new Error('Character part rig does not match body: '+url);
-  const skeleton=new THREE.Skeleton(bones,original.boneInverses.map(matrix=>matrix.clone()));
-  mesh.bind(skeleton,mesh.bindMatrix.clone());
-  bodyScene.attach(mesh);
-  mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
-  attached++;
+  try{rebindSkinnedPart(THREE,bodyScene,mesh);attached++;}
+  catch(error){throw new Error('Could not bind character part '+url+': '+error.message);}
  }
  return attached;
 }
