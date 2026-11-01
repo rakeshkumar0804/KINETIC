@@ -30,8 +30,8 @@ test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and b
  assert.match(sources,/CharacterCreator/);
  assert.match(sources,/CC0/);
  const soldierSources=readFileSync('dist/assets/characters/SOURCES.txt','utf8');
- assert.match(soldierSources,/BAMEN[\\s\\S]*Creative Commons Attribution 4\\.0/i);
- assert.match(soldierSources,/DanlyVostok[\\s\\S]*Creative Commons Attribution 4\\.0/i);
+ assert.match(soldierSources,/BAMEN[\s\S]*Creative Commons Attribution 4\.0/i);
+ assert.match(soldierSources,/DanlyVostok[\s\S]*Creative Commons Attribution 4\.0/i);
 });
 
 test('rigged locomotion chooses idle, walk, run, sprint, crouch and jump states',()=>{
