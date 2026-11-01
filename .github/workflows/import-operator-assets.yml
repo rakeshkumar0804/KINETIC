@@ -76,12 +76,14 @@ jobs:
               bytes: b.length,
               scenes: (json.scenes || []).map(s => (s.nodes || []).map(i => json.nodes?.[i]?.name || '')),
               nodes: nodeNames,
+              nodeDetails: (json.nodes || []).map((n,i) => ({index:i,name:n.name || '',mesh:n.mesh ?? null,skin:n.skin ?? null,children:n.children || [],translation:n.translation || null,rotation:n.rotation || null,scale:n.scale || null})),
               meshes: (json.meshes || []).map(m => m.name || ''),
               materials: (json.materials || []).map(m => m.name || ''),
               skinCount: (json.skins || []).length,
+              skins: (json.skins || []).map(s => ({name:s.name || '',skeleton:json.nodes?.[s.skeleton]?.name || '',joints:(s.joints || []).map(i => json.nodes?.[i]?.name || '')})),
               boneCount: bones.length,
               bones,
-              animations: (json.animations || []).map(a => ({name:a.name || '', channels:(a.channels || []).length}))
+              animations: (json.animations || []).map(a => ({name:a.name || '', channels:(a.channels || []).map(c => ({target:json.nodes?.[c.target?.node]?.name || '',path:c.target?.path || ''}))}))
             };
           }
           if (!report['charactercreator-body.glb'].boneCount) throw new Error('Base model has no skinned rig');
@@ -96,5 +98,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist/assets/characters/charactercreator-*.glb dist/assets/characters/CC0-SOURCES.txt dist/assets/characters/charactercreator-inspection.json
-          git commit -m "Add CC0 human operator base, hair and clothing"
-          git push origin HEAD:feature/operator-character-finish
+          if git diff --cached --quiet; then
+            echo "No new asset files to commit."
+          else
+            git commit -m "Add CC0 human operator base, hair and clothing"
+            git push origin HEAD:feature/operator-character-finish
+          fi
