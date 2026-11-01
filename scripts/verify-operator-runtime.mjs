@@ -39,6 +39,7 @@ try {
   });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
+    localStorage.setItem('kinetic-combat-settings', JSON.stringify({ perspective: 'tpp' }));
     window.__kineticOperatorResult = new Promise(resolve => {
       let settled = false;
       const finish = value => {
