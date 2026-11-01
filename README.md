@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.27.0 · hand-driven TPP weapon rig · operator palette pass · tap-to-select armory · 4 combat maps · Solo PvE**
+**Version 0.28.0 · unified 53-bone human operator · hand-driven TPP weapons · tap-to-select armory · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -21,7 +21,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 ### Core features
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
-- **Rigged tactical operator:** loads the included soldier GLB, retargets Mixamo-compatible idle / walk / run / sprint / crouch / jump clips, and anchors the TPP weapon to the animated left/right hand pose. Named outfit materials receive a guarded charcoal / field-ivory palette pass; unknown materials are preserved. The procedural player remains a safe loading fallback.
+- **Human operator:** assembles a CC0 body, short hair, jacket, jeans, and boots on one shared 53-bone skeleton. A chest-following plate carrier completes the tactical silhouette. KINETIC retargets its Mixamo aim / locomotion clips onto the human rig and mounts the selected weapon between the animated hands in TPP. The charcoal, warm-skin, and field-ivory palette changes only named materials. Existing soldier and procedural models remain as loading fallbacks.
 - **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
@@ -29,6 +29,10 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 - **Replayable modes:** eight missions per map, endless survival, a daily seeded challenge, and safe or live-fire training.
 - **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
 - **Clear match setup:** all four maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
+
+### Character asset credits
+
+The human base, short hairstyle, and clothing components are CC0 assets exported from [CharacterCreator](https://github.com/kblood/CharacterCreator). KINETIC's source filenames and provenance are recorded in `dist/assets/characters/CC0-SOURCES.txt`; the Mixamo-compatible animation source and its CC BY 4.0 credits remain in `dist/assets/characters/SOURCES.txt`.
 
 ## Quick start
 
