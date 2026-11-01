@@ -1,0 +1,27 @@
+name: Validate operator character changes
+
+on:
+  push:
+    branches:
+      - feature/operator-character-finish
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out KINETIC
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate source modules and interface IDs
+        run: npm run check
+      - name: Run automated regression suite
+        run: npm test
