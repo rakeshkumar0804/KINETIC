@@ -1,4 +1,4 @@
-name: Import CC0 operator character assets
+name: Import CC0 operator character assets for the isolated review branch
 
 on:
   push:
