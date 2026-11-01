@@ -1,9 +1,6 @@
 name: Validate operator character changes
 
 on:
-  push:
-    branches:
-      - feature/operator-character-finish
   pull_request:
     branches:
       - main

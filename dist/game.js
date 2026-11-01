@@ -1,6 +1,6 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=26.1';
 import {ShoulderCamera} from './perspective.js?v=26.1';
-import {buildPlayerView} from './player-view.js?v=26.1';
+import {buildPlayerView} from './player-view.js?v=26.2';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
 import {createStoryUI} from './story-ui.js?v=26.1';

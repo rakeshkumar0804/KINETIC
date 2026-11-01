@@ -1,3 +1,4 @@
+import * as THREE from './vendor/three.module.js';
 import {buildWeaponModels} from './weapons-view.js?v=22.4';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=26.1';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
