@@ -67,6 +67,8 @@ try {
     if (!detail.actions?.includes(action)) throw new Error('Missing retargeted animation: ' + action);
   }
   if ((detail.palette?.recoloured || 0) < 4) throw new Error('Operator palette did not match the outfit materials');
+  const opening = page.locator('#opening');
+  if (await opening.isVisible()) await page.locator('#opening-skip').click();
   await page.locator('#start:not([disabled])').waitFor({ state: 'visible', timeout: 20000 });
   await page.locator('#start').click();
   await page.locator('#hud:not([hidden])').waitFor({ state: 'visible', timeout: 15000 });
