@@ -1,0 +1,16 @@
+KINETIC operator character source assets
+
+These binary character components are generated/exported assets from:
+https://github.com/kblood/CharacterCreator
+
+Upstream project states that its MakeHuman system body, hair and clothing
+assets are CC0. See upstream output/asset_licenses.json and LICENSE-NOTES.md.
+Source components included:
+  output/base_body_anim.glb  (male/female neutral base body and baked locomotion clips)
+  output/hair_short02.glb    (short hair)
+  output/clothing_jacket.glb (jacket)
+  output/clothing_jeans.glb  (trousers)
+  output/clothing_boots.glb  (boots)
+
+Upstream asset project: https://github.com/kblood/CharacterCreator
+Asset provenance and license manifest are retained upstream.
