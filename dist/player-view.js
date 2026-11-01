@@ -12,7 +12,7 @@ function splitRigClip(clip,upper){
  });
  return new THREE.AnimationClip(clip.name+(upper?'_up':'_lo'),clip.duration,tracks);
 }
-function retargetRigClips(clips,sourceRoot,targetRoot){
+export function retargetRigClips(clips,sourceRoot,targetRoot){
  sourceRoot.updateMatrixWorld(true);targetRoot.updateMatrixWorld(true);
  const source=new Map(),target=new Map();
  const targetToSource={
