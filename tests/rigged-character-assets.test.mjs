@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
-import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount} from '../dist/player-view.js';
+import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips} from '../dist/player-view.js';
+globalThis.THREE=THREE;
 
 test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and boots',()=>{
  const names=[
@@ -85,4 +86,38 @@ test('rigged weapon mount follows both animated hands in operator-local space',(
  assert(mount.position.distanceTo(before)>0.01,'weapon anchor must track hand movement');
  right.position.copy(left.position);root.updateMatrixWorld(true);
  assert.equal(updateRiggedWeaponMount(THREE,mount,root,left,right),false,'degenerate hand span should fall back safely');
+});
+
+
+test('Mixamo clips retarget onto the CC0 53-bone names and retain finite motion',()=>{
+ const source=new THREE.Group(),target=new THREE.Group();
+ const bone=(parent,name,x,y,z,rotation=null)=>{
+  const result=new THREE.Bone();result.name=name;result.position.set(x,y,z);
+  if(rotation)result.quaternion.set(...rotation);parent.add(result);return result;
+ };
+ const sh=bone(source,'mixamorig:Hips',0,1,0);
+ const spine=bone(sh,'mixamorig:Spine',0,.12,0);
+ const shoulder=bone(spine,'mixamorig:LeftShoulder',.08,.08,0);
+ bone(shoulder,'mixamorig:LeftArm',.12,0,0,[0,0,.15,.988685]);
+ const sf=bone(sh,'mixamorig:LeftFoot',.08,-.9,.02);
+ const tr=bone(target,'Root',0,0,0);
+ const pelvis=bone(tr,'pelvis',0,1.2,0);
+ const chest=bone(pelvis,'spine_01',0,.14,0,[0,0,.1,.994987]);
+ const clavicle=bone(chest,'clavicle_l',.09,.1,0);
+ const upper=bone(clavicle,'upperarm_l',.13,0,0,[0,0,-.1,.994987]);
+ const foot=bone(pelvis,'foot_l',.1,-1.08,.02);
+ source.updateMatrixWorld(true);target.updateMatrixWorld(true);
+ const clip=new THREE.AnimationClip('aim_idle',1,[
+  new THREE.QuaternionKeyframeTrack('mixamorig:LeftArm.quaternion',[0,1],[0,0,0,1,0,.258819,.0,.965926]),
+  new THREE.QuaternionKeyframeTrack('mixamorig:Hips.quaternion',[0,1],[0,0,0,1,0,.130526,0,.991445]),
+  new THREE.VectorKeyframeTrack('mixamorig:Hips.position',[0,1],[0,1,0,0,1.1,0])
+ ]);
+ const [mapped]=retargetRigClips([clip],source,target);
+ const names=new Set(mapped.tracks.map(track=>track.name));
+ assert(names.has(upper.name+'.quaternion'),'LeftArm must map to upperarm_l');
+ assert(names.has(pelvis.name+'.quaternion'),'Hips must map to pelvis');
+ assert(names.has(pelvis.name+'.position'),'Hips translation must map to pelvis');
+ for(const track of mapped.tracks)for(const value of track.values)assert(Number.isFinite(value));
+ assert.equal(mapped.tracks.length,3);
+ assert(sf&&foot,'test rigs contain source and target foot bones for scale calibration');
 });
