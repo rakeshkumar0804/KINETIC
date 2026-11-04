@@ -68,7 +68,7 @@ try {
     });
   });
 
-  await page.goto('http://127.0.0.1:4173/?map=district', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto('http://127.0.0.1:4173/?map=district&mode=campaign', { waitUntil: 'domcontentloaded', timeout: 30000 });
   const load = await page.evaluate(() => window.__kineticOperatorResult);
   if (load.status !== 'ready') {
     throw new Error('Human operator did not load: ' + JSON.stringify(load));
@@ -98,12 +98,15 @@ try {
     await captureViewport(page);
     throw new Error('Match did not start: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
-  // Use the real in-game Settings panel: opening it pauses the match, and
-  // closing it returns to the pause panel before Resume continues the session.
-  await page.locator('#settings-button').click();
+  // Campaign mode uses the standard pause panel. Escape exits pointer lock,
+  // then the visible pause-menu Settings button can be clicked normally.
+  await page.keyboard.press('Escape');
+  await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
+  await page.locator('#pause-settings').click();
   await page.locator('#settings-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#perspective').selectOption('tpp');
   await page.locator('#close-settings').click();
+  await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#resume').click();
   try {
     await page.waitForFunction(
