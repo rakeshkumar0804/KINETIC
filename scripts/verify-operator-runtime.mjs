@@ -54,6 +54,7 @@ try {
   });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
+    window.__kineticDebugEnabled = true;
     window.__kineticOperatorResult = new Promise(resolve => {
       let settled = false;
       const finish = value => {
@@ -123,6 +124,7 @@ try {
       settingsHidden: document.getElementById('settings-panel')?.hidden,
       pauseHidden: document.getElementById('pause-panel')?.hidden,
       body: document.body.innerText.slice(0, 1200),
+      cameraDebug: window.__kineticCameraDebug || null,
     }));
     await captureViewport(page);
     throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));

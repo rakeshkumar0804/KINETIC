@@ -374,7 +374,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null};
+ const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -438,6 +438,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     }
    });
    const height=Math.max(.1,maxY-minY),scale=1.8/height;
+   const size=bounds.getSize(new THREE.Vector3());
+   rigged.debugMetrics={unscaledHeight:height,scale,bounds:{x:size.x,y:size.y,z:size.z},minY,maxY};
    bodyScene.scale.setScalar(scale);bodyScene.position.y=-minY*scale;bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
    rigged.body=bodyScene;rigged.root.add(bodyScene);
@@ -473,6 +475,14 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  loadRiggedOperator();
  return{
   agent,
+  debugState(){return{
+   ready:rigged.ready,rootVisible:rigged.root.visible,
+   rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
+   bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
+   metrics:rigged.debugMetrics,handDriven:rigged.handDriven,
+   leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
+   rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
+  };},
   muzzlePosition(out){(rigged.ready?rigged.root:agent.root).updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
   fire(time){fireUntil=time+.055;},
   hide(){agent.root.visible=false;rigged.root.visible=false;},
