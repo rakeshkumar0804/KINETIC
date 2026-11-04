@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const server = spawn('python3', ['-m', 'http.server', '4173', '--bind', '127.0.0.1', '--directory', 'dist'], {
   stdio: 'ignore',
@@ -8,6 +8,21 @@ const server = spawn('python3', ['-m', 'http.server', '4173', '--bind', '127.0.0
 let browser;
 const errors = [];
 const pageErrors = [];
+
+async function captureViewport(page) {
+  await mkdir('artifacts', { recursive: true });
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { data } = await session.send('Page.captureScreenshot', {
+      format: 'png',
+      fromSurface: true,
+      captureBeyondViewport: false,
+    });
+    await writeFile('artifacts/kinetic-human-operator-tpp.png', Buffer.from(data, 'base64'));
+  } finally {
+    await session.detach();
+  }
+}
 
 async function waitForServer() {
   const end = Date.now() + 15000;
@@ -74,18 +89,22 @@ try {
   try {
     await page.locator('#hud:not([hidden])').waitFor({ state: 'visible', timeout: 15000 });
   } catch {
-    await mkdir('artifacts', { recursive: true });
     const state = await page.evaluate(() => Object.fromEntries(
       ['menu', 'hud', 'opening', 'overlay', 'error'].map(id => {
         const el = document.getElementById(id);
         return [id, el ? { hidden: el.hidden, text: (el.innerText || '').slice(0, 500) } : null];
       })
     ));
-    await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', fullPage: true });
+    await captureViewport(page);
     throw new Error('Match did not start: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
-  // Exercise the same settings change handler used by the in-game perspective control.
-  await page.locator('#perspective').selectOption('tpp', { force: true });
+  // Use the real in-game Settings panel: opening it pauses the match, and
+  // closing it returns to the pause panel before Resume continues the session.
+  await page.locator('#settings-button').click();
+  await page.locator('#settings-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
+  await page.locator('#perspective').selectOption('tpp');
+  await page.locator('#close-settings').click();
+  await page.locator('#resume').click();
   try {
     await page.waitForFunction(
       () => (document.getElementById('view-indicator')?.textContent || '').includes('TPP'),
@@ -93,22 +112,23 @@ try {
       { timeout: 8000 }
     );
   } catch {
-    await mkdir('artifacts', { recursive: true });
     const state = await page.evaluate(() => ({
       view: document.getElementById('view-indicator')?.textContent || '',
       perspective: document.getElementById('perspective')?.value || '',
       menuHidden: document.getElementById('menu')?.hidden,
       hudHidden: document.getElementById('hud')?.hidden,
+      settingsHidden: document.getElementById('settings-panel')?.hidden,
+      pauseHidden: document.getElementById('pause-panel')?.hidden,
       body: document.body.innerText.slice(0, 1200),
     }));
-    await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', animations: 'disabled', timeout: 15000 });
+    await captureViewport(page);
     throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
   await page.waitForTimeout(1800);
   const view = (await page.locator('#view-indicator').textContent()) || '';
   if (!view.includes('TPP')) throw new Error('Third-person camera was not active: ' + view);
   await mkdir('artifacts', { recursive: true });
-  await page.screenshot({ path: 'artifacts/kinetic-human-operator-tpp.png', animations: 'disabled', timeout: 15000 });
+  await captureViewport(page);
   const fatal = [...errors, ...pageErrors].filter(message =>
     /KINETIC human operator failed|WebGL 2|Cannot read properties|is not a function|Failed to load/i.test(message)
   );
