@@ -302,8 +302,17 @@ $('controls-button').onclick=()=>{mode='help';showPanel('help-panel');$('close-h
 $('magazine-setup').onchange=e=>{settings.extendedMags=e.target.value==='extended';saveSettings();renderMenu();};
 for(const button of document.querySelectorAll('.difficulty')){button.classList.toggle('selected',button.dataset.level===settings.difficulty);button.setAttribute('aria-pressed',button.dataset.level===settings.difficulty);button.onclick=()=>{settings.difficulty=button.dataset.level;document.querySelectorAll('.difficulty').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',b===button);});saveSettings();selectedMission=unlockedMission(progress,settings.difficulty);renderMenu();};}
 const perspectiveSelect=$('perspective');perspectiveSelect.value=settings.perspective;
-function setPerspective(value){shoulderCamera.reset();settings.perspective=value;perspectiveSelect.value=value;saveSettings();say(value==='tpp'?'TPP · RIGHT CLICK TO AIM · Z SWAPS SHOULDER':'FPP · FIRST PERSON');}
-perspectiveSelect.onchange=e=>setPerspective(e.target.value);
+function setPerspective(value,source='unknown'){
+ const normalized=value==='tpp'?'tpp':'fpp';
+ shoulderCamera.reset();settings.perspective=normalized;perspectiveSelect.value=normalized;saveSettings();
+ if(typeof window!=='undefined'&&window.__kineticDebugEnabled){
+  const history=window.__kineticPerspectiveChanges||[];
+  history.push({source,value:normalized,mode,at:Math.round(performance.now())});
+  window.__kineticPerspectiveChanges=history.slice(-12);
+ }
+ say(normalized==='tpp'?'TPP · RIGHT CLICK TO AIM · Z SWAPS SHOULDER':'FPP · FIRST PERSON');
+}
+perspectiveSelect.onchange=e=>setPerspective(e.target.value,'settings-select');
 $('peek-mode').value=settings.peekMode;$('peek-mode').onchange=e=>{settings.peekMode=e.target.value;peekToggle=0;saveSettings();};
 $('sensitivity').value=settings.sensitivity;$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';$('sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';saveSettings();};
 for(const channel of ['music','effects']){$(channel+'-volume').value=settings[channel];$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';$(channel+'-volume').oninput=e=>{settings[channel]=Number(e.target.value);$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';sound.start();sound.levels();saveSettings();};}
@@ -332,7 +341,7 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story')resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp');if(/^Digit[1-4]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
+ if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-4]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
  if((code==='KeyQ'||code==='KeyE')&&settings.peekMode==='toggle'){const side=code==='KeyQ'?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});
@@ -365,7 +374,7 @@ function frame(){
    camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
   }
   if(typeof window!=='undefined'&&window.__kineticDebugEnabled)window.__kineticCameraDebug={
-   perspective:settings.perspective,thirdPersonActive,
+   perspective:settings.perspective,mode,thirdPersonActive,
    player:{x:p.x,y:p.y,z:p.z,eye:p.eye,yaw:p.yaw,pitch:p.pitch},
    orbit:orbit?{x:orbit.x,y:orbit.y,z:orbit.z,distance:orbit.distance}:null,
    camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z,rotation:camera.rotation.toArray()},

@@ -107,17 +107,16 @@ try {
   await page.locator('#settings-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   const perspectiveControl=page.locator('#perspective');
   await perspectiveControl.selectOption('tpp');
-  // Confirm the actual game setting is saved, not merely that the select's
-  // displayed value changed. Dispatch the native change event explicitly so
-  // the same onchange handler used by a player is exercised deterministically.
   await perspectiveControl.dispatchEvent('change');
-  await page.waitForFunction(() => {
-    try {
-      return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective === 'tpp';
-    } catch {
-      return false;
-    }
-  }, null, { timeout: 2500 });
+  const settingState=await perspectiveControl.evaluate(el=>{
+    let saved=null;
+    try{saved=JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}').perspective||null;}catch{}
+    return{value:el.value,handler:typeof el.onchange,saved,history:window.__kineticPerspectiveChanges||[]};
+  });
+  if(settingState.saved!=='tpp'||settingState.handler!=='function'){
+    await captureViewport(page);
+    throw new Error('Settings control did not update the game preference: '+JSON.stringify(settingState));
+  }
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#resume').click();
@@ -128,7 +127,7 @@ try {
       try { return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective || null; }
       catch { return null; }
     })(),
-    debug: window.__kineticCameraDebug || null,
+    debug: window.__kineticCameraDebug || null,\n    perspectiveChanges: window.__kineticPerspectiveChanges || [],
   }));
   if (cameraState.savedPerspective !== 'tpp' || !cameraState.view.includes('TPP') || !cameraState.debug?.thirdPersonActive) {
     const state = await page.evaluate(() => ({
