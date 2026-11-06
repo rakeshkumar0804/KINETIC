@@ -127,7 +127,8 @@ try {
       try { return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective || null; }
       catch { return null; }
     })(),
-    debug: window.__kineticCameraDebug || null,\n    perspectiveChanges: window.__kineticPerspectiveChanges || [],
+    debug: window.__kineticCameraDebug || null,
+    perspectiveChanges: window.__kineticPerspectiveChanges || [],
   }));
   if (cameraState.savedPerspective !== 'tpp' || !cameraState.view.includes('TPP') || !cameraState.debug?.thirdPersonActive) {
     const state = await page.evaluate(() => ({
