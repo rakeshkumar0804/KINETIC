@@ -140,6 +140,9 @@ try {
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#resume').click();
+  // Pointer-lock recentering can emit a synthetic large mouse delta in headless Chromium.
+  // Neutralize only that test input so the captured frame measures normal TPP framing.
+  await page.evaluate(() => window.__kineticSetLook?.(0, 0));
   await page.waitForTimeout(900);
   const cameraState = await page.evaluate(() => ({
     view: document.getElementById('view-indicator')?.textContent || '',
@@ -171,6 +174,7 @@ try {
   }
   const view = cameraState.view;
   const debug = cameraState.debug;
+  if(Math.abs(debug.player.yaw)>.02||Math.abs(debug.player.pitch)>.02) throw new Error('TPP visual capture did not reach neutral aim: '+JSON.stringify(debug.player));
   if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
   if (!(debug.orbit?.distance >= 2.2)) {
     await captureViewport(page);

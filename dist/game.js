@@ -56,6 +56,13 @@ let selectedMission=unlockedMission(progress,settings.difficulty);
 const saveSettings=()=>{try{localStorage.setItem('kinetic-combat-settings',JSON.stringify(settings));}catch{}};
 const sound=new CombatAudio(settings);
 let game=createGame(),mode='menu',panelFrom='menu',time=0,lastUi=0,toastUntil=0,recoil=0,footsteps=0,lookDragging=false,fireHeld=false,aimHeld=false,aimBlend=0,hitUntil=0,killUntil=0,damageUntil=0,lockWasActive=false,endAt=0,peekToggle=0,healUntil=0,sprintBlend=0,missionTelemetry={weapons:{}};
+if(typeof window!=='undefined'&&window.__kineticDebugEnabled){
+ window.__kineticSetLook=(yaw=0,pitch=0)=>{
+  game.player.yaw=Number(yaw)||0;
+  game.player.pitch=THREE.MathUtils.clamp(Number(pitch)||0,-1.35,1.35);
+  game.player.recoilYaw=0;game.player.recoilPitch=0;
+ };
+}
 function resetMissionTelemetry(){missionTelemetry={weapons:{}};}
 function showAfterActionReport(rootId,result=null){
  const index=Number.isInteger(result?.index)?result.index:game.missionIndex,mission=MISSIONS[index]||currentMission(game),base=game.missionStart||{},delta=k=>Math.max(0,(Number(game.stats[k])||0)-(Number(base[k])||0));
