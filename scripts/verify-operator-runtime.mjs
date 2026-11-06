@@ -105,16 +105,32 @@ try {
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#pause-settings').click();
   await page.locator('#settings-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
-  await page.locator('#perspective').selectOption('tpp');
+  const perspectiveControl=page.locator('#perspective');
+  await perspectiveControl.selectOption('tpp');
+  // Confirm the actual game setting is saved, not merely that the select's
+  // displayed value changed. Dispatch the native change event explicitly so
+  // the same onchange handler used by a player is exercised deterministically.
+  await perspectiveControl.dispatchEvent('change');
+  await page.waitForFunction(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective === 'tpp';
+    } catch {
+      return false;
+    }
+  }, null, { timeout: 2500 });
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#resume').click();
   await page.waitForTimeout(900);
   const cameraState = await page.evaluate(() => ({
     view: document.getElementById('view-indicator')?.textContent || '',
+    savedPerspective: (() => {
+      try { return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective || null; }
+      catch { return null; }
+    })(),
     debug: window.__kineticCameraDebug || null,
   }));
-  if (!cameraState.view.includes('TPP') || !cameraState.debug?.thirdPersonActive) {
+  if (cameraState.savedPerspective !== 'tpp' || !cameraState.view.includes('TPP') || !cameraState.debug?.thirdPersonActive) {
     const state = await page.evaluate(() => ({
       view: document.getElementById('view-indicator')?.textContent || '',
       perspective: document.getElementById('perspective')?.value || '',
