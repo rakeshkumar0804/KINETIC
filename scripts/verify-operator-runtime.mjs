@@ -140,6 +140,11 @@ try {
       pauseHidden: document.getElementById('pause-panel')?.hidden,
       body: document.body.innerText.slice(0, 1200),
       cameraDebug: window.__kineticCameraDebug || null,
+      perspectiveChanges: window.__kineticPerspectiveChanges || [],
+      savedPerspective: (() => {
+        try { return JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}').perspective || null; }
+        catch { return null; }
+      })(),
     }));
     await captureViewport(page);
     throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
