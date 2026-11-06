@@ -109,13 +109,12 @@ try {
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   await page.locator('#resume').click();
-  try {
-    await page.waitForFunction(
-      () => (document.getElementById('view-indicator')?.textContent || '').includes('TPP'),
-      null,
-      { timeout: 8000 }
-    );
-  } catch {
+  await page.waitForTimeout(900);
+  const cameraState = await page.evaluate(() => ({
+    view: document.getElementById('view-indicator')?.textContent || '',
+    debug: window.__kineticCameraDebug || null,
+  }));
+  if (!cameraState.view.includes('TPP') || !cameraState.debug?.thirdPersonActive) {
     const state = await page.evaluate(() => ({
       view: document.getElementById('view-indicator')?.textContent || '',
       perspective: document.getElementById('perspective')?.value || '',
@@ -129,9 +128,14 @@ try {
     await captureViewport(page);
     throw new Error('TPP camera did not activate: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
-  await page.waitForTimeout(1800);
-  const view = (await page.locator('#view-indicator').textContent()) || '';
-  if (!view.includes('TPP')) throw new Error('Third-person camera was not active: ' + view);
+  const view = cameraState.view;
+  const debug = cameraState.debug;
+  if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
+  if (!(debug.orbit?.distance >= 2.2)) throw new Error('TPP camera is too close to the operator: ' + JSON.stringify(debug.orbit));
+  if (!(debug.model?.metrics?.scale > 0 && debug.model?.metrics?.unscaledHeight > 0)) {
+    throw new Error('Operator scale metrics are invalid: ' + JSON.stringify(debug.model?.metrics));
+  }
+  await page.waitForTimeout(500);
   await mkdir('artifacts', { recursive: true });
   await captureViewport(page);
   const fatal = [...errors, ...pageErrors].filter(message =>
@@ -147,6 +151,7 @@ try {
     actions: detail.actions,
     palette: detail.palette,
     camera: view,
+    cameraDebug: debug,
     screenshot: 'artifacts/kinetic-human-operator-tpp.png',
   }, null, 2));
 } finally {

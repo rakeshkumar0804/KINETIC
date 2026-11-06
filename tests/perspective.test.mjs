@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {thirdPersonPosition} from '../dist/perspective.js';
+import {thirdPersonPosition,thirdPersonLookTarget} from '../dist/perspective.js';
 import {keyCode} from '../dist/input.js';
 test('third-person camera stays behind and right of the player',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);assert(p.z>2.8);assert(p.x>.5);assert(p.y>1.64);});
 test('wall clearance retracts camera before obstruction',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,()=>.7);assert(Math.abs(p.distance-.48)<1e-9);});
@@ -27,3 +27,24 @@ test('extreme looking pitches keep orbit finite and clear of direct overhead fli
  for(const pitch of [-Math.PI/2,Math.PI/2]){const p=thirdPersonPosition(origin,0,pitch,open);assert(Object.values(p).every(Number.isFinite));assert(p.z>1);}
 });
 test('shoulder swap has physical and fallback key support',()=>{assert.equal(keyCode({key:'z'}),'KeyZ');assert.equal(keyCode({code:'KeyZ'}),'KeyZ');});
+
+
+test('neutral TPP look target frames the operator chest instead of the horizon',()=>{
+ const player={x:0,y:0,z:0,yaw:0,pitch:0};
+ const target=thirdPersonLookTarget(player);
+ assert.equal(target.x,0);
+ assert.equal(target.y,.95);
+ assert(target.z<0,'target must stay in front of the operator');
+ assert(target.y<1.64,'neutral TPP framing must look below eye height');
+});
+test('TPP look target follows yaw and pitch and stays finite',()=>{
+ const player={x:4,y:1,z:-3,yaw:Math.PI/2,pitch:-.2};
+ const target=thirdPersonLookTarget(player);
+ assert(target.x<player.x,'yaw must move the target along the player forward axis');
+ assert(target.y<player.y+.95,'downward pitch must lower the look target');
+ assert(Object.values(target).every(Number.isFinite));
+});
+test('neutral shoulder camera leaves room for the full operator silhouette',()=>{
+ const camera=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);
+ assert(camera.distance>=4.2,'camera must not crowd the operator at neutral aim');
+});

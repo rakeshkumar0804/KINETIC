@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
     steps:
       - name: Check out KINETIC
         uses: actions/checkout@v4
@@ -27,6 +28,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.64.1
           npx playwright install --with-deps chromium
       - name: Verify the complete human operator in a real TPP session
+        timeout-minutes: 8
         run: node scripts/verify-operator-runtime.mjs
       - name: Upload TPP verification screenshot
         if: always()
