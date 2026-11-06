@@ -46,14 +46,34 @@ try {
       '--use-gl=angle',
       '--use-angle=swiftshader',
       '--disable-dev-shm-usage',
+      '--disable-audio-output',
+      '--disable-audio-input',
+      '--mute-audio',
     ],
   });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1 });
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.addInitScript(() => {
+    // CI runners have no usable audio device. Disable WebAudio entirely here:
+    // muted gain values alone still create thousands of scheduled audio nodes.
+    try {
+      const stored = JSON.parse(localStorage.getItem('kinetic-combat-settings') || '{}');
+      localStorage.setItem('kinetic-combat-settings', JSON.stringify({
+        ...stored,
+        sound: false,
+        music: 0,
+        effects: 0,
+        quality: 'low',
+        adaptiveResolution: false,
+        performance: false,
+        reducedMotion: true,
+      }));
+    } catch {}
+    try { Object.defineProperty(window, 'AudioContext', { value: undefined, configurable: true }); } catch {}
+    try { Object.defineProperty(window, 'webkitAudioContext', { value: undefined, configurable: true }); } catch {}
     window.__kineticDebugEnabled = true;
     window.__kineticOperatorResult = new Promise(resolve => {
       let settled = false;
