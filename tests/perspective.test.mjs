@@ -48,3 +48,11 @@ test('neutral shoulder camera leaves room for the full operator silhouette',()=>
  const camera=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);
  assert(camera.distance>=4.2,'camera must not crowd the operator at neutral aim');
 });
+
+test('looking upward never drives the shoulder camera into the ground',()=>{
+ for(const pitch of [.3,.8,1.35]){
+  const p=thirdPersonPosition({x:0,y:1.64,z:0},0,pitch,open);
+  assert(p.y>.9,'camera must stay above ground when aiming upward: '+JSON.stringify(p));
+  assert(p.distance>=4.1,'upward aim must not collapse the camera boom: '+JSON.stringify(p));
+ }
+});

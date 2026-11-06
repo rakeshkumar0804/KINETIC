@@ -172,7 +172,14 @@ try {
   const view = cameraState.view;
   const debug = cameraState.debug;
   if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
-  if (!(debug.orbit?.distance >= 2.2)) throw new Error('TPP camera is too close to the operator: ' + JSON.stringify(debug.orbit));
+  if (!(debug.orbit?.distance >= 2.2)) {
+    await captureViewport(page);
+    throw new Error('TPP camera is too close to the operator: ' + JSON.stringify(debug));
+  }
+  if (!(debug.camera?.y > .8)) {
+    await captureViewport(page);
+    throw new Error('TPP camera is below the usable shoulder height: ' + JSON.stringify(debug));
+  }
   if (!(debug.model?.metrics?.scale > 0 && debug.model?.metrics?.unscaledHeight > 0)) {
     throw new Error('Operator scale metrics are invalid: ' + JSON.stringify(debug.model?.metrics));
   }

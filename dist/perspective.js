@@ -1,7 +1,7 @@
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 // Near-plane probes keep the full camera clear, not just its centre ray.
 export function thirdPersonPosition(eye,yaw,pitch,distanceToWorld,{shoulder=1,aim=0,sprint=0,distance=Infinity}={}){
- const orbitPitch=clamp(pitch,-.65,.8),cp=Math.cos(orbitPitch),boom=4.2-aim*1.35+sprint*.3,side=shoulder*(.72-aim*.16);
+ const orbitPitch=clamp(pitch,-.65,.25),cp=Math.cos(orbitPitch),boom=4.2-aim*1.35+sprint*.3,side=shoulder*(.72-aim*.16);
  const offset={x:Math.sin(yaw)*cp*boom+Math.cos(yaw)*side,y:-Math.sin(orbitPitch)*boom+.38-aim*.16,z:Math.cos(yaw)*cp*boom-Math.sin(yaw)*side};
  const length=Math.hypot(offset.x,offset.y,offset.z),dir={x:offset.x/length,y:offset.y/length,z:offset.z/length};
  let safe=length;
