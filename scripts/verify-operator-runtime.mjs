@@ -127,61 +127,70 @@ try {
     await captureViewport(page);
     throw new Error('Match did not start: ' + JSON.stringify({ state, consoleErrors: errors, pageErrors }));
   }
-  // Campaign mode uses the standard pause panel. Escape exits pointer lock,
-  // then the visible pause-menu Settings button can be clicked normally.
-  await page.keyboard.press('Escape');
-  await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
-  await page.locator('#pause-settings').click();
-  await page.locator('#settings-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
-  const perspectiveControl=page.locator('#perspective');
-  await perspectiveControl.selectOption('tpp');
-  await perspectiveControl.dispatchEvent('change');
-  const settingState=await perspectiveControl.evaluate(el=>{
-    let saved=null;
-    try{saved=JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}').perspective||null;}catch{}
-    return{value:el.value,handler:typeof el.onchange,saved,history:window.__kineticPerspectiveChanges||[]};
-  });
-  if(settingState.saved!=='tpp'||settingState.handler!=='function'){
-    await captureViewport(page);
-    throw new Error('Settings control did not update the game preference: '+JSON.stringify(settingState));
+  // Verify the same live N-key transition the player uses: FPP -> TPP -> FPP -> TPP.
+  await page.waitForFunction(
+    () => window.__kineticCameraDebug?.mode === 'play' && window.__kineticCameraDebug?.perspective === 'fpp',
+    null,
+    { timeout: 8000 }
+  );
+  const switchTimes=[];
+  async function togglePerspective(expected){
+    const started=Date.now();
+    await page.keyboard.press('n');
+    try {
+      await page.waitForFunction(
+        value => window.__kineticCameraDebug?.perspective === value &&
+          window.__kineticCameraDebug?.thirdPersonActive === (value === 'tpp'),
+        expected,
+        { timeout: 12000 }
+      );
+    } catch(error){
+      const diagnostic=await page.evaluate(()=>({
+        camera:window.__kineticCameraDebug||null,
+        framePerf:window.__kineticTPPFramePerf||null,
+        longTasks:window.__kineticLongTasks||[],
+      }));
+      await captureViewport(page);
+      throw new Error('Live N-key perspective switch failed: '+JSON.stringify({expected,elapsedMs:Date.now()-started,diagnostic,error:error.message}));
+    }
+    const elapsed=Date.now()-started;
+    switchTimes.push({to:expected,ms:elapsed});
+    if(elapsed>1800){
+      const diagnostic=await page.evaluate(()=>({
+        camera:window.__kineticCameraDebug||null,
+        framePerf:window.__kineticTPPFramePerf||null,
+        longTasks:window.__kineticLongTasks||[],
+        memory:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize}:null
+      }));
+      await captureViewport(page);
+      throw new Error('Live FPP/TPP switch stalled: '+JSON.stringify({switchTimes,diagnostic}));
+    }
   }
-  await page.locator('#close-settings').click();
-  await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
-  const switchStarted=Date.now();
-  const resumeClickStarted=Date.now();
-  await page.locator('#resume').click();
-  const resumeClickMs=Date.now()-resumeClickStarted;
-  // CI debug mode deliberately skips pointer lock, so this measures the real
-  // FPP->TPP render transition without cursor-recentering noise.
-  const pointerLockState=await page.evaluate(()=>document.pointerLockElement===null);
-  if(!pointerLockState) throw new Error('CI debug mode unexpectedly acquired pointer lock');
-  const renderWaitStarted=Date.now();
-  try {
-    await page.waitForFunction(()=>window.__kineticCameraDebug?.thirdPersonActive===true,null,{timeout:35000});
-  } catch (error) {
-    const diagnostic=await page.evaluate(()=>({
-      camera:window.__kineticCameraDebug||null,
-      framePerf:window.__kineticTPPFramePerf||null,
-      longTasks:window.__kineticLongTasks||[],
-    }));
+  await togglePerspective('tpp');
+  await page.evaluate(() => window.__kineticSetLook?.(0,0));
+  await page.waitForFunction(
+    () => Math.abs(window.__kineticCameraDebug?.player?.yaw||0)<.02 &&
+      Math.abs(window.__kineticCameraDebug?.player?.pitch||0)<.02,
+    null,
+    { timeout: 2500 }
+  );
+  // Exercise the running gait, not just a stationary pose.
+  await page.keyboard.down('w');
+  await page.keyboard.down('Shift');
+  await page.waitForTimeout(850);
+  const gaitState=await page.evaluate(()=>window.__kineticCameraDebug?.model?.motion||null);
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('w');
+  if(!gaitState || gaitState.speed<1 || !(
+    (gaitState.weights?.run||0)>.1 || (gaitState.weights?.sprint||0)>.1
+  )){
     await captureViewport(page);
-    throw new Error('TPP frame did not complete after Resume: '+JSON.stringify({resumeClickMs,diagnostic,error:error.message}));
+    throw new Error('Operator did not enter a running gait: '+JSON.stringify(gaitState));
   }
-  const renderWaitMs=Date.now()-renderWaitStarted;
-  const perspectiveSwitchMs=Date.now()-switchStarted;
-  if(perspectiveSwitchMs>1800){
-    const diagnostic=await page.evaluate(()=>({
-      camera:window.__kineticCameraDebug||null,
-      framePerf:window.__kineticTPPFramePerf||null,
-      longTasks:window.__kineticLongTasks||[],
-      memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize}:null
-    }));
-    await captureViewport(page);
-    throw new Error('FPP-to-TPP switch stalled: '+JSON.stringify({perspectiveSwitchMs,resumeClickMs,renderWaitMs,diagnostic}));
-  }
-  await page.evaluate(() => window.__kineticSetLook?.(0, 0));
-  await page.waitForFunction(()=>Math.abs(window.__kineticCameraDebug?.player?.yaw||0)<.02&&Math.abs(window.__kineticCameraDebug?.player?.pitch||0)<.02,null,{timeout:1200});
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(120);
+  await togglePerspective('fpp');
+  await togglePerspective('tpp');
+  await page.evaluate(() => window.__kineticSetLook?.(0,0));
   const cameraState = await page.evaluate(() => ({
     view: document.getElementById('view-indicator')?.textContent || '',
     savedPerspective: (() => {
@@ -212,6 +221,7 @@ try {
   }
   const view = cameraState.view;
   const debug = cameraState.debug;
+  if(!cameraState.view.includes('TPP')) throw new Error('Camera did not finish in TPP');
   if(debug.model?.ready!==true) throw new Error('Operator rig was not ready in TPP: '+JSON.stringify(debug.model));
   if(debug.model?.handDriven!==true) throw new Error('Operator weapon is not attached to both hands');
   if(detail.animationSource!=='charactercreator-native') throw new Error('CharacterCreator native animation set was not selected: '+detail.animationSource);
@@ -245,9 +255,8 @@ try {
     actions: detail.actions,
     palette: detail.palette,
     camera: view,
-    perspectiveSwitchMs,
-    resumeClickMs,
-    renderWaitMs,
+    switchTimes,
+    gaitState,
     cameraDebug: debug,
     screenshot: 'artifacts/kinetic-human-operator-tpp.png',
   }, null, 2));

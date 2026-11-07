@@ -524,6 +524,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
    bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
    metrics:rigged.debugMetrics,handDriven:rigged.handDriven,
+   motion:rigged.currentMotion?{speed:rigged.currentMotion.speed,forward:rigged.currentMotion.forward,lateral:rigged.currentMotion.lateral,weights:{...rigged.currentMotion.weights}}:null,
    leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
    rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
   };},
@@ -539,7 +540,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
      rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
     }
-    const motion=riggedMotionWeights(p),blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
+    const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
     for(const [name,action]of Object.entries(rigged.lowerActions))targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
     for(const [action,current]of rigged.actionWeights){
      const target=action===rigged.upperAction?1:(targets.get(action)||0),next=current+(target-current)*blend;
