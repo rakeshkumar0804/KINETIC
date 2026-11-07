@@ -30,11 +30,11 @@ jobs:
       - name: Verify the complete human operator in a real TPP session
         timeout-minutes: 8
         run: node scripts/verify-operator-runtime.mjs
-      - name: Upload TPP verification screenshot
+      - name: Upload TPP verification screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kinetic-human-operator-tpp
-          path: artifacts/kinetic-human-operator-tpp.png
+          path: artifacts/
           if-no-files-found: ignore
           retention-days: 7

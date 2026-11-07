@@ -9,7 +9,7 @@ let browser;
 const errors = [];
 const pageErrors = [];
 
-async function captureViewport(page) {
+async function captureViewport(page, file = 'artifacts/kinetic-human-operator-tpp.png') {
   await mkdir('artifacts', { recursive: true });
   const session = await page.context().newCDPSession(page);
   try {
@@ -18,7 +18,7 @@ async function captureViewport(page) {
       fromSurface: true,
       captureBeyondViewport: false,
     });
-    await writeFile('artifacts/kinetic-human-operator-tpp.png', Buffer.from(data, 'base64'));
+    await writeFile(file, Buffer.from(data, 'base64'));
   } finally {
     await session.detach();
   }
@@ -174,13 +174,34 @@ try {
     null,
     { timeout: 2500 }
   );
-  // The mission begins in a short ready/countdown phase. Wait for live combat
-  // before judging the movement blend; movement is intentionally locked during ready.
-  await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:8000});
-  // Exercise the running gait, not just a stationary pose.
+  // Leaving the ready pad requires 1.5 m of movement. Move out, let the
+  // countdown finish, then validate a sustained sprint in live combat.
   await page.keyboard.down('w');
   await page.keyboard.down('Shift');
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(360);
+  await page.keyboard.up('Shift');
+  await page.keyboard.up('w');
+  try {
+    await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:8000});
+  } catch(error) {
+    const state=await page.evaluate(()=>({
+      phase:window.__kineticCameraDebug?.phase,
+      player:window.__kineticCameraDebug?.player,
+      motion:window.__kineticCameraDebug?.model?.motion
+    }));
+    await captureViewport(page);
+    throw new Error('Mission did not leave the ready pad: '+JSON.stringify({state,error:error.message}));
+  }
+  // Capture three points in the live sprint cycle so the gait is reviewed as motion,
+  // not just inferred from a mode label.
+  await page.keyboard.down('w');
+  await page.keyboard.down('Shift');
+  await page.waitForTimeout(260);
+  await captureViewport(page,'artifacts/kinetic-running-01.png');
+  await page.waitForTimeout(260);
+  await captureViewport(page,'artifacts/kinetic-running-02.png');
+  await page.waitForTimeout(260);
+  await captureViewport(page,'artifacts/kinetic-running-03.png');
   const gaitState=await page.evaluate(()=>({
     motion:window.__kineticCameraDebug?.model?.motion||null,
     player:window.__kineticCameraDebug?.player||null,
