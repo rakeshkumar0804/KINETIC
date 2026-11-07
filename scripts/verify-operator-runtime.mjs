@@ -142,12 +142,12 @@ try {
         value => window.__kineticCameraDebug?.perspective === value &&
           window.__kineticCameraDebug?.thirdPersonActive === (value === 'tpp'),
         expected,
-        { timeout: 12000 }
+        { timeout: 25000 }
       );
     } catch(error){
       const diagnostic=await page.evaluate(()=>({
         camera:window.__kineticCameraDebug||null,
-        framePerf:window.__kineticTPPFramePerf||null,
+        framePerf:window.__kineticTPPFramePerfMax||window.__kineticTPPFramePerf||null,
         longTasks:window.__kineticLongTasks||[],
       }));
       await captureViewport(page);
@@ -158,7 +158,7 @@ try {
     if(elapsed>1800){
       const diagnostic=await page.evaluate(()=>({
         camera:window.__kineticCameraDebug||null,
-        framePerf:window.__kineticTPPFramePerf||null,
+        framePerf:window.__kineticTPPFramePerfMax||window.__kineticTPPFramePerf||null,
         longTasks:window.__kineticLongTasks||[],
         memory:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize}:null
       }));

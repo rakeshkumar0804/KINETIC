@@ -365,13 +365,13 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();$('error').hidden=false;$('error-message').textContent='The graphics context was interrupted. Reload to restore the arena. Your best score is saved.';});
 setQuality(settings.quality);
 function frame(){
- requestAnimationFrame(frame);const debugFrameStart=typeof window!=='undefined'&&window.__kineticDebugEnabled?performance.now():0;const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
+ requestAnimationFrame(frame);const debugFrameStart=typeof window!=='undefined'&&window.__kineticDebugEnabled?performance.now():0;const debugPhaseTimes={};let debugPerfCursor=debugFrameStart;const stampDebugPhase=name=>{if(debugFrameStart){const at=performance.now();debugPhaseTimes[name]=at-debugPerfCursor;debugPerfCursor=at;}};const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
  // The lobby uses one captured arena image. Do not render the hidden world every frame.
  if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
  if(mode==='play'){
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
    if(keys.has('ShiftLeft')||keys.has('ShiftRight'))peekToggle=0;
-   step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}
+   step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const view=eye(p);thirdPersonActive=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
@@ -383,7 +383,7 @@ function frame(){
   const playerViewStarted=debugFrameStart?performance.now():0;
   playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0});
   const playerViewMs=debugFrameStart?performance.now()-playerViewStarted:0;
-  if(debugFrameStart)window.__kineticTPPFramePerf={cameraProbeMs,playerViewMs,renderMs:null,frameMs:null};
+  stampDebugPhase('cameraAndRig');if(debugFrameStart)window.__kineticTPPLastPhaseTimes={cameraProbeMs,playerViewMs};
   $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'?'TPP · SCOPE':'FPP')+' · N';
   let tppLookTarget=null;
   if(thirdPersonActive){
@@ -410,14 +410,14 @@ function frame(){
   const model=weaponModels.get(w.id);model.animateBolt(p.fire>0?Math.max(0,1-(w.interval-p.fire)/.07):0);model.animateReload(p,w,reloadT);if(model.handguard){const cycle=w.interval-p.fire;model.handguard.position.z=w.id==='shotgun'&&!p.reload&&p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;}recoil*=Math.exp(-dt*(20/Math.sqrt(weight)));
   if(moving>1.5&&p.grounded){footsteps+=dt;if(footsteps>(moving>6?.29:.42)){sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});footsteps=0;}}
   ballistics.update(dt);
-  if(endAt&&time>=endAt)endGame(game.phase==='won');
+  if(endAt&&time>=endAt)endGame(game.phase==='won');stampDebugPhase('weaponAndBallistics');
  }else if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&panelFrom==='menu'){
   playerView.hide();const view=MAP.camera;camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
  }
  if(mode!=='play'){medModel.visible=false;playerView.hide();}$('scope-overlay').hidden=!(mode==='play'&&!thirdPersonActive&&game.player.weapon==='marksman'&&aimBlend>.9&&!game.player.healing);
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'));
- explosionView.update(mode==='play'?dt:0,camera);
+ explosionView.update(mode==='play'?dt:0,camera);stampDebugPhase('worldAndAgentSync');
  muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzle.getWorldPosition(muzzleLight.position);camera.worldToLocal(muzzleLight.position);}
  const hit=mode==='play'?traceShot(game,eye(game.player),direction(game.player.yaw+(game.player.recoilYaw||0),game.player.pitch+(game.player.recoilPitch||0))):null;
  const visibleTarget=!!hit?.enemy&&!smokeObscures(game.smokes,eye(game.player),hit.point);
@@ -431,13 +431,15 @@ function frame(){
  $('heal-flash').style.opacity=time<healUntil?'.4':'0';
  $('smoke-cover').style.opacity=mode==='play'?String(smokeExposure(game.smokes,camera.position)*.98):'0';
  $('performance-meter').hidden=!settings.performance;$('performance-meter').textContent=frameMeter.text()+(settings.adaptiveResolution?' · RES '+Math.round(resolution.scale*100)+'%':'');
- localLighting.update(camera.position,dt,time);
+ localLighting.update(camera.position,dt,time);stampDebugPhase('hudAndLighting');
  renderer.shadowMap.needsUpdate=shadowBudget.update(now,renderProfile(settings.quality).shadowHz,mode==='play');
  const renderStarted=debugFrameStart?performance.now():0;
  sound.update(mode==='play'&&!endAt);renderer.render(scene,camera);
  if(debugFrameStart){
-  const renderMs=performance.now()-renderStarted;
-  window.__kineticTPPFramePerf={...(window.__kineticTPPFramePerf||{}),renderMs,frameMs:performance.now()-debugFrameStart};
+  const renderMs=performance.now()-renderStarted;stampDebugPhase('render');
+  const frameDiagnostic={phases:{...debugPhaseTimes},renderMs,frameMs:performance.now()-debugFrameStart};
+  window.__kineticTPPFramePerfLatest=frameDiagnostic;window.__kineticTPPFramePerf=frameDiagnostic;
+  const previous=window.__kineticTPPFramePerfMax;if(!previous||frameDiagnostic.frameMs>previous.frameMs)window.__kineticTPPFramePerfMax=frameDiagnostic;
  }
 }
 renderMapPicker();renderMenu();captureLobbyMap();opening.auto(MAP.training||MAP.combatTraining);
