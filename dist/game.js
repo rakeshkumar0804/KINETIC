@@ -124,7 +124,7 @@ mat('gun','#4d5f53',.42,.4);mat('grip','#121b16',.1,.9);mat('glove','#485344',.0
 const weaponFill=new THREE.PointLight('#e4e8ed',2.2,2.3,2);weaponFill.position.set(-.25,.25,-.05);camera.add(weaponFill);
 const muzzleMat=new THREE.MeshBasicMaterial({color:'#ffdf9b',transparent:true,opacity:.9,depthWrite:false});
 const weaponModels=buildWeaponModels({THREE,camera,muzzleMat});
-const playerView=buildPlayerView({THREE,scene,agents:agentModels,muzzleMat});
+const playerView=buildPlayerView({THREE,scene,agents:agentModels,muzzleMat,renderer,camera});
 const initialModel=weaponModels.get('rifle');
 let rifle=initialModel.root,magazine=initialModel.magazine,muzzle=initialModel.muzzle,muzzleMesh=initialModel.flash,muzzleLight=initialModel.light,muzzleUntil=0;
 function equipView(id){for(const model of weaponModels.values()){model.root.visible=false;model.muzzle.visible=false;model.light.intensity=0;model.setExtended(game.player.extendedMags);}const model=weaponModels.get(id)||initialModel;rifle=model.root;magazine=model.magazine;muzzle=model.muzzle;muzzleMesh=model.flash;muzzleLight=model.light;muzzleUntil=0;recoil=0;aimBlend=0;rifle.visible=mode==='play';}

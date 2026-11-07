@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
-import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart} from '../dist/player-view.js';
+import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart,chooseOperatorAnimationClips,splitRigClip} from '../dist/player-view.js';
 globalThis.THREE=THREE;
 
 test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and boots',()=>{
@@ -37,9 +37,9 @@ test('KINETIC ships the complete CC0 operator body, hair, jacket, trousers and b
 test('rigged locomotion chooses idle, walk, run, sprint, crouch and jump states',()=>{
  const states=[
   [{grounded:true},{idle:1}],
-  [{grounded:true,vx:2},{walk:1}],
-  [{grounded:true,vx:6},{run:1}],
-  [{grounded:true,vx:9,sprinting:true},{sprint:1}],
+  [{grounded:true,vx:0,vz:-2,yaw:0},{walk:1}],
+  [{grounded:true,vx:0,vz:-6,yaw:0},{run:1}],
+  [{grounded:true,vx:0,vz:-9,yaw:0,sprinting:true},{sprint:1}],
   [{grounded:false,vy:2},{jump:1}],
   [{grounded:true,crouching:true,vx:0},{crouchIdle:1}],
   [{grounded:true,crouching:true,vx:3.2},{crouchWalk:1}]
@@ -149,4 +149,49 @@ test('outfit skeleton mismatch fails closed rather than using detached bones',()
  const mesh=new THREE.SkinnedMesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
  accessoryRoot.add(mesh);mesh.bind(new THREE.Skeleton([sourceRoot,missing],[new THREE.Matrix4(),new THREE.Matrix4()]),new THREE.Matrix4());
  assert.throws(()=>rebindSkinnedPart(THREE,body,mesh),/does not match body/);
+});
+
+
+test('native CharacterCreator locomotion wins over retargeted clips when it contains all core states',()=>{
+ const native=['idle','walk','run','jump','walk_back','strafe_left','strafe_right'].map(name=>({name,tracks:[]}));
+ const retargeted=['idle','walk','run','jump'].map(name=>({name,tracks:[]}));
+ const selected=chooseOperatorAnimationClips(native,retargeted);
+ assert.equal(selected.source,'charactercreator-native');
+ assert.equal(selected.clips,native);
+});
+test('Mixamo retarget is used only when native locomotion is incomplete',()=>{
+ const native=[{name:'idle'},{name:'walk'}],retargeted=['idle','walk','run','jump'].map(name=>({name,tracks:[]}));
+ const selected=chooseOperatorAnimationClips(native,retargeted);
+ assert.equal(selected.source,'mixamo-retarget');
+ assert.equal(selected.clips,retargeted);
+});
+test('incomplete animation libraries fail closed instead of silently binding partial gait',()=>{
+ assert.throws(()=>chooseOperatorAnimationClips([{name:'idle'}],[{name:'walk'}]),/required idle\/walk\/run\/jump/);
+});
+test('split locomotion clips remove root translation to prevent double movement',()=>{
+ const clip=new THREE.AnimationClip('run',1,[
+  new THREE.VectorKeyframeTrack('Root.position',[0,1],[0,0,0,0,0,.5]),
+  new THREE.QuaternionKeyframeTrack('pelvis.quaternion',[0,1],[0,0,0,1,0,.1,0,.995]),
+  new THREE.QuaternionKeyframeTrack('thigh_l.quaternion',[0,1],[0,0,0,1,0,.1,0,.995]),
+  new THREE.QuaternionKeyframeTrack('spine_01.quaternion',[0,1],[0,0,0,1,0,.1,0,.995])
+ ]);
+ const lower=splitRigClip(clip,false),upper=splitRigClip(clip,true);
+ assert(!lower.tracks.some(track=>track.name==='Root.position'));
+ assert(!upper.tracks.some(track=>track.name==='Root.position'));
+ assert(lower.tracks.some(track=>track.name==='thigh_l.quaternion'));
+ assert(!lower.tracks.some(track=>track.name==='spine_01.quaternion'));
+ assert(upper.tracks.some(track=>track.name==='spine_01.quaternion'));
+});
+test('sideways movement selects matching left/right strafe clips',()=>{
+ const left=riggedMotionWeights({grounded:true,vx:-3,vz:0,yaw:0}).weights;
+ const right=riggedMotionWeights({grounded:true,vx:3,vz:0,yaw:0}).weights;
+ assert(left.strafeLeft>left.walk);
+ assert(right.strafeRight>right.walk);
+ assert.equal(left.strafeRight,0);
+ assert.equal(right.strafeLeft,0);
+});
+test('backward movement uses a backward gait instead of a forward walk/run cycle',()=>{
+ const back=riggedMotionWeights({grounded:true,vx:0,vz:3,yaw:0}).weights;
+ assert.equal(back.walkBack,1);
+ assert.equal(back.run,0);
 });

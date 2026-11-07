@@ -139,13 +139,18 @@ try {
   }
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
+  const switchStarted=Date.now();
   await page.locator('#resume').click();
-  // Pointer-lock recentering can emit a synthetic large mouse delta in headless Chromium.
-  // Neutralize only that test input so the captured frame measures normal TPP framing.
+  // CI debug mode deliberately skips pointer lock, so this measures the real
+  // FPP->TPP render transition without cursor-recentering noise.
   const pointerLockState=await page.evaluate(()=>document.pointerLockElement===null);
   if(!pointerLockState) throw new Error('CI debug mode unexpectedly acquired pointer lock');
+  await page.waitForFunction(()=>window.__kineticCameraDebug?.thirdPersonActive===true,null,{timeout:2500});
+  const perspectiveSwitchMs=Date.now()-switchStarted;
+  if(perspectiveSwitchMs>1800) throw new Error('FPP-to-TPP switch stalled: '+perspectiveSwitchMs+'ms');
   await page.evaluate(() => window.__kineticSetLook?.(0, 0));
-  await page.waitForTimeout(900);
+  await page.waitForFunction(()=>Math.abs(window.__kineticCameraDebug?.player?.yaw||0)<.02&&Math.abs(window.__kineticCameraDebug?.player?.pitch||0)<.02,null,{timeout:1200});
+  await page.waitForTimeout(150);
   const cameraState = await page.evaluate(() => ({
     view: document.getElementById('view-indicator')?.textContent || '',
     savedPerspective: (() => {
@@ -176,8 +181,12 @@ try {
   }
   const view = cameraState.view;
   const debug = cameraState.debug;
+  if(debug.model?.ready!==true) throw new Error('Operator rig was not ready in TPP: '+JSON.stringify(debug.model));
+  if(debug.model?.handDriven!==true) throw new Error('Operator weapon is not attached to both hands');
+  if(detail.animationSource!=='charactercreator-native') throw new Error('CharacterCreator native animation set was not selected: '+detail.animationSource);
   if(Math.abs(debug.player.yaw)>.02||Math.abs(debug.player.pitch)>.02) throw new Error('TPP visual capture did not reach neutral aim: '+JSON.stringify(debug.player));
   if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
+  if(debug.model?.metrics?.scale>1.3) throw new Error('Operator body scale is unexpectedly large: '+JSON.stringify(debug.model.metrics));
   if (!(debug.orbit?.distance >= 2.2)) {
     await captureViewport(page);
     throw new Error('TPP camera is too close to the operator: ' + JSON.stringify(debug));
@@ -205,6 +214,7 @@ try {
     actions: detail.actions,
     palette: detail.palette,
     camera: view,
+    perspectiveSwitchMs,
     cameraDebug: debug,
     screenshot: 'artifacts/kinetic-human-operator-tpp.png',
   }, null, 2));

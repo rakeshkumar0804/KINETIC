@@ -5,9 +5,13 @@ import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
-function splitRigClip(clip,upper){
+export function splitRigClip(clip,upper){
  const tracks=clip.tracks.filter(track=>{
-  const bone=track.name.split('.')[0];
+  const dot=track.name.lastIndexOf('.');
+  const bone=track.name.slice(0,dot),property=track.name.slice(dot+1);
+  // KINETIC physics owns player translation. Root-motion translation from a
+  // baked animation double-translates the mesh and creates sliding/puppet gait.
+  if(/^root$/i.test(bone)&&property==='position')return false;
   if(bone.includes('Hips')||bone.toLowerCase().includes('pelvis'))return !upper;
   return upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone);
  });
@@ -75,17 +79,33 @@ export function retargetRigClips(clips,sourceRoot,targetRoot){
   return new THREE.AnimationClip(clip.name,clip.duration,tracks);
  });
 }
+export function chooseOperatorAnimationClips(nativeClips=[],retargetedClips=[]){
+ const required=['idle','walk','run','jump'];
+ const supports=clips=>required.every(name=>clips.some(clip=>clip.name===name));
+ if(supports(nativeClips))return{clips:nativeClips,source:'charactercreator-native'};
+ if(supports(retargetedClips))return{clips:retargetedClips,source:'mixamo-retarget'};
+ throw new Error('No animation set contains the required idle/walk/run/jump locomotion clips');
+}
+
 export function riggedMotionWeights(player={}){
- const speed=Math.hypot(Number(player.vx)||0,Number(player.vz)||0);
- const weights={idle:0,walk:0,run:0,sprint:0,crouchIdle:0,crouchWalk:0,jump:0};
+ const vx=Number(player.vx)||0,vz=Number(player.vz)||0;
+ const speed=Math.hypot(vx,vz),yaw=Number(player.yaw)||0;
+ // KINETIC's forward axis is -Z at yaw 0; right is +X.
+ const forward=vx*Math.sin(yaw)-vz*Math.cos(yaw);
+ const lateral=vx*Math.cos(yaw)+vz*Math.sin(yaw);
+ const weights={idle:0,walk:0,run:0,sprint:0,crouchIdle:0,crouchWalk:0,jump:0,walkBack:0,strafeLeft:0,strafeRight:0};
  if(player.grounded===false)weights.jump=1;
  else if(player.crouching||Number(player.eye||1.64)<1.40){
   const moving=Math.max(0,Math.min(1,speed/3.2));weights.crouchIdle=1-moving;weights.crouchWalk=moving;
- }else if(player.sprinting)weights.sprint=1;
- else if(speed<.28)weights.idle=1;
- else if(speed<4.4)weights.walk=1;
- else weights.run=1;
- return{speed,weights};
+ }else if(speed<.28)weights.idle=1;
+ else if(forward<-.58*speed)weights.walkBack=1;
+ else{
+  const base=player.sprinting?'sprint':speed<4.4?'walk':'run';
+  const strafe=Math.min(.62,Math.abs(lateral)/Math.max(speed,.001)*.78);
+  weights[base]=1-strafe;
+  if(strafe>.001)weights[lateral<0?'strafeLeft':'strafeRight']=strafe;
+ }
+ return{speed,forward,lateral,weights};
 }
 
 // Give the imported operator the same restrained charcoal / field-ivory palette as
@@ -236,7 +256,7 @@ function addOperatorPlateCarrier(THREE,bodyScene){
 }
 
 // Player-only human rig. The imported tactical soldier is preferred; the procedural rig remains a fallback.
-export function buildPlayerView({THREE,scene,agents,muzzleMat}){
+export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  const agent=agents.create({role:'rifleman',yaw:0});
  agent.root.name='player-agent';agent.root.visible=false;
 
@@ -389,6 +409,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    sprint:pick('aim_sprint','sprint','aim_run','run'),
    crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
    crouchWalk:pick('aim_crouch_walk','crouch_walk','aim_walk','walk'),
+   walkBack:pick('aim_walk_back','walk_back','walk'),
+   strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
+   strafeRight:pick('aim_strafe_right','strafe_right','walk'),
    jump:pick('jump_loop','jump','aim_idle','idle')
   };
   const mixer=new THREE.AnimationMixer(body),lowerActions={},upperClip=pick('aim_idle','idle');
@@ -417,9 +440,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
    const character=await loader.loadAsync(new URL('charactercreator-body.glb',assetRoot).href);
    bodyScene=character.scene;
    const retargeted=retargetRigClips(source.animations,source.scene,bodyScene);
-   const hasRetargetedClips=retargeted.some(clip=>clip.tracks.length);
-   let clips=hasRetargetedClips?retargeted:character.animations;
-   rigged.animationSource=hasRetargetedClips?'mixamo-retarget':'charactercreator-native';
+   const animationSelection=chooseOperatorAnimationClips(character.animations,retargeted);
+   const clips=animationSelection.clips;
+   rigged.animationSource=animationSelection.source;
    const parts=[
     'charactercreator-hair-short.glb',
     'charactercreator-jacket.glb',
@@ -458,7 +481,15 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
-   rigged.ready=true;rigged.root.visible=false;agent.root.visible=false;
+   // Compile the imported operator's shader variants in the background, before
+   // the first FPP->TPP switch makes the model visible.
+   rigged.root.visible=true;
+   try{
+    if(renderer&&camera&&typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,camera);
+    else if(renderer&&camera&&typeof renderer.compile==='function')renderer.compile(scene,camera);
+   }catch(error){console.warn('KINETIC operator shader prewarm skipped; first visible frame may compile lazily.',error);}
+   rigged.root.visible=false;
+   rigged.ready=true;agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
     parts:rigged.parts.slice(),handDriven:rigged.handDriven,animationSource:rigged.animationSource,
     actions:Object.keys(rigged.lowerActions),palette:rigged.palette
@@ -504,7 +535,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     const scaleTime=(name,denominator,min,max)=>{
      const action=rigged.lowerActions[name];if(action&&motion.weights[name]>0)action.timeScale=Math.max(min,Math.min(max,motion.speed/denominator));
     };
-    scaleTime('walk',1.8,.75,1.8);scaleTime('run',4.8,.75,1.65);scaleTime('sprint',6.2,.8,1.7);scaleTime('crouchWalk',1.6,.8,1.8);
+    scaleTime('walk',1.8,.78,1.35);scaleTime('run',4.8,.82,1.35);scaleTime('sprint',6.2,.85,1.35);scaleTime('crouchWalk',1.6,.82,1.35);scaleTime('walkBack',2.0,.82,1.3);scaleTime('strafeLeft',2.7,.82,1.3);scaleTime('strafeRight',2.7,.82,1.3);
     rigged.mixer.update(dt);
     if(rigged.handDriven&&!updateRiggedWeaponMount(THREE,rigged.weaponMount,rigged.root,rigged.leftHand,rigged.rightHand,p)){
      rigged.handDriven=false;
