@@ -162,6 +162,7 @@ try {
   if(perspectiveSwitchMs>1800){
     const diagnostic=await page.evaluate(()=>({
       camera:window.__kineticCameraDebug||null,
+      framePerf:window.__kineticTPPFramePerf||null,
       longTasks:window.__kineticLongTasks||[],
       memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize}:null
     }));

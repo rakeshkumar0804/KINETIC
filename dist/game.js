@@ -365,7 +365,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();$('error').hidden=false;$('error-message').textContent='The graphics context was interrupted. Reload to restore the arena. Your best score is saved.';});
 setQuality(settings.quality);
 function frame(){
- requestAnimationFrame(frame);const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
+ requestAnimationFrame(frame);const debugFrameStart=typeof window!=='undefined'&&window.__kineticDebugEnabled?performance.now():0;const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
  // The lobby uses one captured arena image. Do not render the hidden world every frame.
  if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
  if(mode==='play'){
@@ -375,10 +375,15 @@ function frame(){
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const view=eye(p);thirdPersonActive=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
+  const cameraProbeStarted=debugFrameStart?performance.now():0;
   const orbit=thirdPersonActive?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
+  const cameraProbeMs=debugFrameStart?performance.now()-cameraProbeStarted:0;
   if(!thirdPersonActive)shoulderCamera.reset();
   camera.position.set(orbit?.x??view.x,orbit?.y??(view.y+bob),orbit?.z??view.z);
+  const playerViewStarted=debugFrameStart?performance.now():0;
   playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0});
+  const playerViewMs=debugFrameStart?performance.now()-playerViewStarted:0;
+  if(debugFrameStart)window.__kineticTPPFramePerf={cameraProbeMs,playerViewMs,renderMs:null,frameMs:null};
   $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'?'TPP · SCOPE':'FPP')+' · N';
   let tppLookTarget=null;
   if(thirdPersonActive){
@@ -428,7 +433,12 @@ function frame(){
  $('performance-meter').hidden=!settings.performance;$('performance-meter').textContent=frameMeter.text()+(settings.adaptiveResolution?' · RES '+Math.round(resolution.scale*100)+'%':'');
  localLighting.update(camera.position,dt,time);
  renderer.shadowMap.needsUpdate=shadowBudget.update(now,renderProfile(settings.quality).shadowHz,mode==='play');
+ const renderStarted=debugFrameStart?performance.now():0;
  sound.update(mode==='play'&&!endAt);renderer.render(scene,camera);
+ if(debugFrameStart){
+  const renderMs=performance.now()-renderStarted;
+  window.__kineticTPPFramePerf={...(window.__kineticTPPFramePerf||{}),renderMs,frameMs:performance.now()-debugFrameStart};
+ }
 }
 renderMapPicker();renderMenu();captureLobbyMap();opening.auto(MAP.training||MAP.combatTraining);
 Promise.allSettled([agentModels.prepare(renderer,camera),explosionView.prepare(renderer,camera),ballistics.prepare(renderer,camera),trainingTargets?.prepare(renderer,camera)]);
