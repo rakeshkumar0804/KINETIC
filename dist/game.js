@@ -154,7 +154,15 @@ function showPanel(id){$('lobby-navigation').inert=true;$('overlay').hidden=fals
 function hidePanels(){$('lobby-navigation').inert=false;$('overlay').hidden=true;for(const n of $('overlay').children)n.hidden=true;}
 function clearInput(){keys.clear();peekToggle=0;fireHeld=aimHeld=lookDragging=false;}
 function unlock(){if(document.pointerLockElement)document.exitPointerLock();lockWasActive=false;}
-function lock(){if(mode!=='play')return;canvas.focus({preventScroll:true});try{const promise=canvas.requestPointerLock?.();promise?.catch?.(()=>{$('pointer-hint').hidden=false;});}catch{$('pointer-hint').hidden=false;}}
+function lock(){
+ if(mode!=='play')return;
+ canvas.focus({preventScroll:true});
+ // The automated visual test must not request pointer lock: Chromium recentres
+ // the cursor when locking and generates synthetic mouse deltas. Real gameplay
+ // still uses pointer lock; only the opt-in CI debug harness skips it.
+ if(typeof window!=='undefined'&&window.__kineticDebugEnabled){$('pointer-hint').hidden=true;return;}
+ try{const promise=canvas.requestPointerLock?.();promise?.catch?.(()=>{$('pointer-hint').hidden=false;});}catch{$('pointer-hint').hidden=false;}
+}
 function pause(){if(mode!=='play')return;if(game.story){openStory();return;}if(game.frontline){openFrontline();return;}if(game.combat){openCombat();return;}mode='pause';clearInput();unlock();showPanel('pause-panel');$('resume').focus();}
 function resume(){if(game.combat?.result||game.frontline?.result||game.story?.result)return;lastFrameTime=performance.now();mode='play';hidePanels();clearInput();sound.start();lock();}
 function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}

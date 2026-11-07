@@ -142,6 +142,8 @@ try {
   await page.locator('#resume').click();
   // Pointer-lock recentering can emit a synthetic large mouse delta in headless Chromium.
   // Neutralize only that test input so the captured frame measures normal TPP framing.
+  const pointerLockState=await page.evaluate(()=>document.pointerLockElement===null);
+  if(!pointerLockState) throw new Error('CI debug mode unexpectedly acquired pointer lock');
   await page.evaluate(() => window.__kineticSetLook?.(0, 0));
   await page.waitForTimeout(900);
   const cameraState = await page.evaluate(() => ({
