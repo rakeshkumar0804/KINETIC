@@ -156,7 +156,17 @@ try {
   const pointerLockState=await page.evaluate(()=>document.pointerLockElement===null);
   if(!pointerLockState) throw new Error('CI debug mode unexpectedly acquired pointer lock');
   const renderWaitStarted=Date.now();
-  await page.waitForFunction(()=>window.__kineticCameraDebug?.thirdPersonActive===true,null,{timeout:2500});
+  try {
+    await page.waitForFunction(()=>window.__kineticCameraDebug?.thirdPersonActive===true,null,{timeout:35000});
+  } catch (error) {
+    const diagnostic=await page.evaluate(()=>({
+      camera:window.__kineticCameraDebug||null,
+      framePerf:window.__kineticTPPFramePerf||null,
+      longTasks:window.__kineticLongTasks||[],
+    }));
+    await captureViewport(page);
+    throw new Error('TPP frame did not complete after Resume: '+JSON.stringify({resumeClickMs,diagnostic,error:error.message}));
+  }
   const renderWaitMs=Date.now()-renderWaitStarted;
   const perspectiveSwitchMs=Date.now()-switchStarted;
   if(perspectiveSwitchMs>1800){
