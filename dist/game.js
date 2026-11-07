@@ -394,8 +394,8 @@ function frame(){
    camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
   }
   if(typeof window!=='undefined'&&window.__kineticDebugEnabled)window.__kineticCameraDebug={
-   perspective:settings.perspective,mode,thirdPersonActive,
-   player:{x:p.x,y:p.y,z:p.z,eye:p.eye,yaw:p.yaw,pitch:p.pitch},
+   perspective:settings.perspective,mode,phase:game.phase,thirdPersonActive,
+   player:{x:p.x,y:p.y,z:p.z,eye:p.eye,yaw:p.yaw,pitch:p.pitch,vx:p.vx,vz:p.vz,grounded:p.grounded},
    orbit:orbit?{x:orbit.x,y:orbit.y,z:orbit.z,distance:orbit.distance}:null,
    camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z,rotation:camera.rotation.toArray()},
    lookTarget:tppLookTarget,

@@ -174,15 +174,22 @@ try {
     null,
     { timeout: 2500 }
   );
+  // The mission begins in a short ready/countdown phase. Wait for live combat
+  // before judging the movement blend; movement is intentionally locked during ready.
+  await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:8000});
   // Exercise the running gait, not just a stationary pose.
   await page.keyboard.down('w');
   await page.keyboard.down('Shift');
-  await page.waitForTimeout(850);
-  const gaitState=await page.evaluate(()=>window.__kineticCameraDebug?.model?.motion||null);
+  await page.waitForTimeout(1000);
+  const gaitState=await page.evaluate(()=>({
+    motion:window.__kineticCameraDebug?.model?.motion||null,
+    player:window.__kineticCameraDebug?.player||null,
+    phase:window.__kineticCameraDebug?.phase||null
+  }));
   await page.keyboard.up('Shift');
   await page.keyboard.up('w');
-  if(!gaitState || gaitState.speed<1 || !(
-    (gaitState.weights?.run||0)>.1 || (gaitState.weights?.sprint||0)>.1
+  if(!gaitState.motion || gaitState.motion.speed<1 || !(
+    (gaitState.motion.weights?.run||0)>.1 || (gaitState.motion.weights?.sprint||0)>.1
   )){
     await captureViewport(page);
     throw new Error('Operator did not enter a running gait: '+JSON.stringify(gaitState));
