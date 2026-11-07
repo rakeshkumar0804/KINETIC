@@ -75,6 +75,14 @@ try {
     try { Object.defineProperty(window, 'AudioContext', { value: undefined, configurable: true }); } catch {}
     try { Object.defineProperty(window, 'webkitAudioContext', { value: undefined, configurable: true }); } catch {}
     window.__kineticDebugEnabled = true;
+    window.__kineticLongTasks = [];
+    try {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          window.__kineticLongTasks.push({ start: entry.startTime, duration: entry.duration, name: entry.name });
+        }
+      }).observe({ type: 'longtask', buffered: true });
+    } catch {}
     window.__kineticOperatorResult = new Promise(resolve => {
       let settled = false;
       const finish = value => {
@@ -140,14 +148,26 @@ try {
   await page.locator('#close-settings').click();
   await page.locator('#pause-panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
   const switchStarted=Date.now();
+  const resumeClickStarted=Date.now();
   await page.locator('#resume').click();
+  const resumeClickMs=Date.now()-resumeClickStarted;
   // CI debug mode deliberately skips pointer lock, so this measures the real
   // FPP->TPP render transition without cursor-recentering noise.
   const pointerLockState=await page.evaluate(()=>document.pointerLockElement===null);
   if(!pointerLockState) throw new Error('CI debug mode unexpectedly acquired pointer lock');
+  const renderWaitStarted=Date.now();
   await page.waitForFunction(()=>window.__kineticCameraDebug?.thirdPersonActive===true,null,{timeout:2500});
+  const renderWaitMs=Date.now()-renderWaitStarted;
   const perspectiveSwitchMs=Date.now()-switchStarted;
-  if(perspectiveSwitchMs>1800) throw new Error('FPP-to-TPP switch stalled: '+perspectiveSwitchMs+'ms');
+  if(perspectiveSwitchMs>1800){
+    const diagnostic=await page.evaluate(()=>({
+      camera:window.__kineticCameraDebug||null,
+      longTasks:window.__kineticLongTasks||[],
+      memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize}:null
+    }));
+    await captureViewport(page);
+    throw new Error('FPP-to-TPP switch stalled: '+JSON.stringify({perspectiveSwitchMs,resumeClickMs,renderWaitMs,diagnostic}));
+  }
   await page.evaluate(() => window.__kineticSetLook?.(0, 0));
   await page.waitForFunction(()=>Math.abs(window.__kineticCameraDebug?.player?.yaw||0)<.02&&Math.abs(window.__kineticCameraDebug?.player?.pitch||0)<.02,null,{timeout:1200});
   await page.waitForTimeout(150);
@@ -215,6 +235,8 @@ try {
     palette: detail.palette,
     camera: view,
     perspectiveSwitchMs,
+    resumeClickMs,
+    renderWaitMs,
     cameraDebug: debug,
     screenshot: 'artifacts/kinetic-human-operator-tpp.png',
   }, null, 2));

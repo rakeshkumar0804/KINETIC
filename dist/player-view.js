@@ -464,7 +464,16 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    const size=bounds.getSize(new THREE.Vector3());
    rigged.debugMetrics={unscaledHeight:height,scale,bounds:{x:size.x,y:size.y,z:size.z},minY,maxY};
    bodyScene.scale.setScalar(scale);bodyScene.position.y=-minY*scale;bodyScene.rotation.y=Math.PI;
-   bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
+   bodyScene.traverse(o=>{
+    if(!o.isMesh)return;
+    // The assembled operator contains multiple skinned outfit meshes. Let only
+    // the main body cast/receive the dynamic shadow; separate hair/eyes/clothing
+    // shadow passes are disproportionately expensive on first TPP visibility.
+    const mainBody=/^(base|Body)$/i.test(o.name||'');
+    o.castShadow=mainBody;
+    o.receiveShadow=mainBody;
+    if(o.isSkinnedMesh)o.frustumCulled=false;
+   });
    rigged.body=bodyScene;rigged.root.add(bodyScene);
    rigged.palette=applyOperatorPalette(bodyScene);
    rigged.leftHand=findRigBone(bodyScene,'hand_l','LeftHand','LeftHandIndex1');
@@ -472,6 +481,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
    if(!rigged.handDriven)throw new Error('Human operator requires both animated hand bones');
    createRiggedActions(bodyScene,clips);
+   // Force Three.js to create all property bindings while the character is
+   // still loading, not during the first FPP->TPP frame.
+   rigged.mixer.update(1/60);
+   rigged.mixer.setTime(0);
    const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
    if(missingActions.length)throw new Error('Human operator is missing locomotion clips: '+missingActions.join(', '));
    rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
