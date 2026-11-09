@@ -530,7 +530,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
    metrics:rigged.debugMetrics,handDriven:rigged.handDriven,
    motion:rigged.currentMotion?{speed:rigged.currentMotion.speed,forward:rigged.currentMotion.forward,lateral:rigged.currentMotion.lateral,weights:{...rigged.currentMotion.weights}}:null,
-   upperActions:Object.keys(rigged.upperActions),upperWeights:Object.fromEntries(Object.entries(rigged.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])),
+   lowerActions:Object.keys(rigged.lowerActions),lowerWeights:Object.fromEntries(Object.entries(rigged.lowerActions).map(([name,action])=>[name,action.getEffectiveWeight()])),upperActions:Object.keys(rigged.upperActions),upperWeights:Object.fromEntries(Object.entries(rigged.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])),
    leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
    rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
   };},

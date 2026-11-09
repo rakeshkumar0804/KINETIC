@@ -175,8 +175,9 @@ try {
     null,
     { timeout: 2500 }
   );
-  // Leave the ready pad and capture as soon as the game confirms real sprint
-  // movement. The countdown phase is already a valid live movement phase.
+  // The north edge has cover shortly ahead of spawn. Turn west for a clear,
+  // unobstructed sprint lane so the three gait frames don't sample a collision stop.
+  await page.evaluate(() => window.__kineticSetLook?.(Math.PI/2,0));
   await page.keyboard.down('w');
   await page.keyboard.down('Shift');
   let gaitState;
@@ -185,26 +186,28 @@ try {
       const debug=window.__kineticCameraDebug;
       const motion=debug?.model?.motion;
       return ['countdown','active'].includes(debug?.phase) &&
-        motion?.speed>1 &&
-        ((motion.weights?.run||0)>.1||(motion.weights?.sprint||0)>.1);
+        motion?.speed>1 && (motion.weights?.sprint||0)>.1;
     },null,{timeout:10000});
-    await page.waitForTimeout(120);
-    await captureViewport(page,'artifacts/kinetic-running-01.png');
-    await page.waitForTimeout(260);
-    await captureViewport(page,'artifacts/kinetic-running-02.png');
-    await page.waitForTimeout(260);
-    await captureViewport(page,'artifacts/kinetic-running-03.png');
+    // Snapshot the live animation weights immediately; don't sample after the
+    // character has travelled into cover and physics has brought it to a stop.
     gaitState=await page.evaluate(()=>({
       motion:window.__kineticCameraDebug?.model?.motion||null,
+      lowerWeights:window.__kineticCameraDebug?.model?.lowerWeights||null,
       upperWeights:window.__kineticCameraDebug?.model?.upperWeights||null,
       player:window.__kineticCameraDebug?.player||null,
       phase:window.__kineticCameraDebug?.phase||null
     }));
+    await captureViewport(page,'artifacts/kinetic-running-01.png');
+    await page.waitForTimeout(120);
+    await captureViewport(page,'artifacts/kinetic-running-02.png');
+    await page.waitForTimeout(120);
+    await captureViewport(page,'artifacts/kinetic-running-03.png');
   } catch(error) {
     const state=await page.evaluate(()=>({
       phase:window.__kineticCameraDebug?.phase,
       player:window.__kineticCameraDebug?.player,
       motion:window.__kineticCameraDebug?.model?.motion,
+      lowerWeights:window.__kineticCameraDebug?.model?.lowerWeights,
       upperWeights:window.__kineticCameraDebug?.model?.upperWeights
     }));
     await captureViewport(page);
@@ -212,15 +215,16 @@ try {
   } finally {
     await page.keyboard.up('Shift');
     await page.keyboard.up('w');
+    await page.evaluate(() => window.__kineticSetLook?.(0,0));
   }
-  const activeGait=gaitState?.motion?.weights?.sprint>.1?'sprint':'run';
-  if(!gaitState?.motion||gaitState.motion.speed<1||!(gaitState.motion.weights?.[activeGait]>.1)){
+  const activeGait='sprint';
+  if(!gaitState?.motion||gaitState.motion.speed<1||!(gaitState.motion.weights?.sprint>.1)){
     await captureViewport(page);
-    throw new Error('Operator did not enter a running gait: '+JSON.stringify(gaitState));
+    throw new Error('Operator did not enter a sprint gait: '+JSON.stringify(gaitState));
   }
-  if(!(gaitState.upperWeights?.[activeGait]>.1)){
+  if(!(gaitState.lowerWeights?.sprint>.1)||!(gaitState.upperWeights?.sprint>.1)){
     await captureViewport(page);
-    throw new Error('Upper body did not blend into the active '+activeGait+' animation: '+JSON.stringify(gaitState));
+    throw new Error('Lower and upper body are not blending the sprint animation together: '+JSON.stringify(gaitState));
   }
   await page.waitForTimeout(120);
   await togglePerspective('fpp');
