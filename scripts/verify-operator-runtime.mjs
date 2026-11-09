@@ -175,47 +175,52 @@ try {
     null,
     { timeout: 2500 }
   );
-  // Leaving the ready pad requires 1.5 m of movement. Move out, let the
-  // countdown finish, then validate a sustained sprint in live combat.
+  // Leave the ready pad and capture as soon as the game confirms real sprint
+  // movement. The countdown phase is already a valid live movement phase.
   await page.keyboard.down('w');
   await page.keyboard.down('Shift');
+  let gaitState;
   try {
-    // Hold movement until the ready pad has accumulated its required 1.5 m travel.
-    await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:10000});
+    await page.waitForFunction(()=>{
+      const debug=window.__kineticCameraDebug;
+      const motion=debug?.model?.motion;
+      return ['countdown','active'].includes(debug?.phase) &&
+        motion?.speed>1 &&
+        ((motion.weights?.run||0)>.1||(motion.weights?.sprint||0)>.1);
+    },null,{timeout:10000});
+    await page.waitForTimeout(120);
+    await captureViewport(page,'artifacts/kinetic-running-01.png');
+    await page.waitForTimeout(260);
+    await captureViewport(page,'artifacts/kinetic-running-02.png');
+    await page.waitForTimeout(260);
+    await captureViewport(page,'artifacts/kinetic-running-03.png');
+    gaitState=await page.evaluate(()=>({
+      motion:window.__kineticCameraDebug?.model?.motion||null,
+      upperWeights:window.__kineticCameraDebug?.model?.upperWeights||null,
+      player:window.__kineticCameraDebug?.player||null,
+      phase:window.__kineticCameraDebug?.phase||null
+    }));
   } catch(error) {
     const state=await page.evaluate(()=>({
       phase:window.__kineticCameraDebug?.phase,
       player:window.__kineticCameraDebug?.player,
-      motion:window.__kineticCameraDebug?.model?.motion
+      motion:window.__kineticCameraDebug?.model?.motion,
+      upperWeights:window.__kineticCameraDebug?.model?.upperWeights
     }));
     await captureViewport(page);
-    throw new Error('Mission did not leave the ready pad: '+JSON.stringify({state,error:error.message}));
+    throw new Error('Operator sprint capture did not start: '+JSON.stringify({state,error:error.message}));
   } finally {
     await page.keyboard.up('Shift');
     await page.keyboard.up('w');
   }
-  // Capture three points in the live sprint cycle so the gait is reviewed as motion,
-  // not just inferred from a mode label.
-  await page.keyboard.down('w');
-  await page.keyboard.down('Shift');
-  await page.waitForTimeout(260);
-  await captureViewport(page,'artifacts/kinetic-running-01.png');
-  await page.waitForTimeout(260);
-  await captureViewport(page,'artifacts/kinetic-running-02.png');
-  await page.waitForTimeout(260);
-  await captureViewport(page,'artifacts/kinetic-running-03.png');
-  const gaitState=await page.evaluate(()=>({
-    motion:window.__kineticCameraDebug?.model?.motion||null,
-    player:window.__kineticCameraDebug?.player||null,
-    phase:window.__kineticCameraDebug?.phase||null
-  }));
-  await page.keyboard.up('Shift');
-  await page.keyboard.up('w');
-  if(!gaitState.motion || gaitState.motion.speed<1 || !(
-    (gaitState.motion.weights?.run||0)>.1 || (gaitState.motion.weights?.sprint||0)>.1
-  )){
+  const activeGait=gaitState?.motion?.weights?.sprint>.1?'sprint':'run';
+  if(!gaitState?.motion||gaitState.motion.speed<1||!(gaitState.motion.weights?.[activeGait]>.1)){
     await captureViewport(page);
     throw new Error('Operator did not enter a running gait: '+JSON.stringify(gaitState));
+  }
+  if(!(gaitState.upperWeights?.[activeGait]>.1)){
+    await captureViewport(page);
+    throw new Error('Upper body did not blend into the active '+activeGait+' animation: '+JSON.stringify(gaitState));
   }
   await page.waitForTimeout(120);
   await togglePerspective('fpp');
