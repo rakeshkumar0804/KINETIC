@@ -394,7 +394,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
+ const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -499,17 +499,52 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
-   // Compile the imported operator's shader variants in the background, before
-   // the first FPP->TPP switch makes the model visible.
+   // Precompile and draw the skinned operator once while still in the lobby.
+   // compileAsync alone does not force all geometry/textures through the first
+   // visible WebGL draw, which caused a 1.9 s hitch on the first FPP -> TPP frame.
+   const warmStarted=performance.now();
    rigged.root.visible=true;
+   const hiddenMeshes=[];
+   const isOperatorMesh=object=>rigged.root.getObjectById(object.id)===object;
    try{
-    if(renderer&&camera&&typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,camera);
-    else if(renderer&&camera&&typeof renderer.compile==='function')renderer.compile(scene,camera);
-   }catch(error){console.warn('KINETIC operator shader prewarm skipped; first visible frame may compile lazily.',error);}
-   rigged.root.visible=false;
+    scene.traverse(object=>{
+     if(object.isMesh&&!isOperatorMesh(object)){
+      hiddenMeshes.push([object,object.visible]);object.visible=false;
+     }
+    });
+    const warmCamera=camera.clone();
+    warmCamera.position.set(rigged.root.position.x+.72,rigged.root.position.y+2.02,rigged.root.position.z+4.2);
+    warmCamera.lookAt(rigged.root.position.x,rigged.root.position.y+.95,rigged.root.position.z);
+    warmCamera.updateMatrixWorld(true);
+    if(renderer&&typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,warmCamera);
+    else if(renderer&&typeof renderer.compile==='function')renderer.compile(scene,warmCamera);
+    if(renderer){
+     const target=new THREE.WebGLRenderTarget(16,16,{depthBuffer:true,stencilBuffer:false});
+     const previousTarget=renderer.getRenderTarget();
+     const previousAutoClear=renderer.autoClear;
+     const shadowMap=renderer.shadowMap;
+     const previousShadowAuto=shadowMap?.autoUpdate;
+     const previousShadowNeeds=shadowMap?.needsUpdate;
+     try{
+      renderer.setRenderTarget(target);renderer.autoClear=true;
+      if(shadowMap?.enabled){shadowMap.autoUpdate=true;shadowMap.needsUpdate=true;}
+      renderer.render(scene,warmCamera);
+     }finally{
+      renderer.setRenderTarget(previousTarget);renderer.autoClear=previousAutoClear;
+      if(shadowMap){shadowMap.autoUpdate=previousShadowAuto;shadowMap.needsUpdate=previousShadowNeeds;}
+      target.dispose();
+     }
+    }
+    rigged.prewarmed=!!renderer;
+   }finally{
+    for(const [object,visible]of hiddenMeshes)object.visible=visible;
+    rigged.root.visible=false;
+   }
+   rigged.prewarmMs=performance.now()-warmStarted;
+   if(!rigged.prewarmed)throw new Error('Operator renderer warm-up could not be completed');
    rigged.ready=true;agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
-    parts:rigged.parts.slice(),handDriven:rigged.handDriven,animationSource:rigged.animationSource,
+    parts:rigged.parts.slice(),handDriven:rigged.handDriven,animationSource:rigged.animationSource,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,
     actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions),palette:rigged.palette
    }}));
    if(bodyScene!==source.scene)source.scene.traverse(o=>{
@@ -524,8 +559,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  loadRiggedOperator();
  return{
   agent,
+  isAvailable(){return rigged.ready||!!rigged.loadError;},
+  isOperatorReady(){return rigged.ready&&rigged.prewarmed;},
   debugState(){return{
-   ready:rigged.ready,rootVisible:rigged.root.visible,
+   ready:rigged.ready,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,rootVisible:rigged.root.visible,
    rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
    bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
    metrics:rigged.debugMetrics,handDriven:rigged.handDriven,

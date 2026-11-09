@@ -104,6 +104,7 @@ try {
   }
   const detail = load.detail || {};
   if (detail.handDriven !== true) throw new Error('Operator is not using animated hand-driven weapon attachment');
+  if (detail.prewarmed !== true) throw new Error('Operator WebGL prewarm did not complete: '+JSON.stringify(detail));
   for (const part of ['body', 'short hair', 'jacket', 'trousers', 'boots', 'plate carrier']) {
     if (!detail.parts?.includes(part)) throw new Error('Missing operator part: ' + part);
   }
@@ -293,6 +294,7 @@ try {
     animationSource: detail.animationSource,
     actions: detail.actions,
     palette: detail.palette,
+    prewarmMs: detail.prewarmMs,
     camera: view,
     switchTimes,
     gaitState,
