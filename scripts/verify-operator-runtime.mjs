@@ -108,7 +108,8 @@ try {
     if (!detail.parts?.includes(part)) throw new Error('Missing operator part: ' + part);
   }
   for (const action of ['idle', 'walk', 'run', 'jump']) {
-    if (!detail.actions?.includes(action)) throw new Error('Missing retargeted animation: ' + action);
+    if (!detail.actions?.includes(action)) throw new Error('Missing lower-body animation: ' + action);
+    if (!detail.upperActions?.includes(action)) throw new Error('Missing matching upper-body animation: ' + action);
   }
   if ((detail.palette?.recoloured || 0) < 4) throw new Error('Operator palette did not match the outfit materials');
   const opening = page.locator('#opening');
@@ -178,11 +179,9 @@ try {
   // countdown finish, then validate a sustained sprint in live combat.
   await page.keyboard.down('w');
   await page.keyboard.down('Shift');
-  await page.waitForTimeout(360);
-  await page.keyboard.up('Shift');
-  await page.keyboard.up('w');
   try {
-    await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:8000});
+    // Hold movement until the ready pad has accumulated its required 1.5 m travel.
+    await page.waitForFunction(()=>window.__kineticCameraDebug?.phase==='active',null,{timeout:10000});
   } catch(error) {
     const state=await page.evaluate(()=>({
       phase:window.__kineticCameraDebug?.phase,
@@ -191,6 +190,9 @@ try {
     }));
     await captureViewport(page);
     throw new Error('Mission did not leave the ready pad: '+JSON.stringify({state,error:error.message}));
+  } finally {
+    await page.keyboard.up('Shift');
+    await page.keyboard.up('w');
   }
   // Capture three points in the live sprint cycle so the gait is reviewed as motion,
   // not just inferred from a mode label.

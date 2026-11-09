@@ -394,7 +394,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
+ const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -414,24 +414,29 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    strafeRight:pick('aim_strafe_right','strafe_right','walk'),
    jump:pick('jump_loop','jump','aim_idle','idle')
   };
-  const mixer=new THREE.AnimationMixer(body),lowerActions={},upperClip=pick('aim_idle','idle');
-  const unique=new Map();
+  const mixer=new THREE.AnimationMixer(body),lowerActions={},upperActions={};
+  const uniqueLower=new Map(),uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const split=splitRigClip(clip,false);if(!split.tracks.length)continue;
-   const key=clip.name+'_lower';
-   let action=unique.get(key);
-   if(!action){action=mixer.clipAction(split);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);unique.set(key,action);}
-   lowerActions[name]=action;
-  }
-  let upperAction=null;
-  if(upperClip){
-   const upper=splitRigClip(upperClip,true);
-   if(upper.tracks.length){upperAction=mixer.clipAction(upper);upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);}
+   const lower=splitRigClip(clip,false);
+   if(lower.tracks.length){
+    const key=clip.name+'_lower';
+    let action=uniqueLower.get(key);
+    if(!action){action=mixer.clipAction(lower);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);uniqueLower.set(key,action);}
+    lowerActions[name]=action;
+   }
+   const upper=splitRigClip(clip,true);
+   if(upper.tracks.length){
+    const key=clip.name+'_upper';
+    let action=uniqueUpper.get(key);
+    if(!action){action=mixer.clipAction(upper);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);uniqueUpper.set(key,action);}
+    upperActions[name]=action;
+   }
   }
   if(lowerActions.idle)lowerActions.idle.setEffectiveWeight(1);
-  rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperAction=upperAction;
-  for(const action of new Set([...Object.values(lowerActions),...(upperAction?[upperAction]:[])]))rigged.actionWeights.set(action,action.getEffectiveWeight());
+  if(upperActions.idle)upperActions.idle.setEffectiveWeight(1);
+  rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperActions=upperActions;
+  for(const action of new Set([...Object.values(lowerActions),...Object.values(upperActions)]))rigged.actionWeights.set(action,action.getEffectiveWeight());
  }
  async function loadRiggedOperator(){
   let source=null,bodyScene=null;
@@ -505,7 +510,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rigged.ready=true;agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
     parts:rigged.parts.slice(),handDriven:rigged.handDriven,animationSource:rigged.animationSource,
-    actions:Object.keys(rigged.lowerActions),palette:rigged.palette
+    actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions),palette:rigged.palette
    }}));
    if(bodyScene!==source.scene)source.scene.traverse(o=>{
     if(o.isMesh){o.geometry?.dispose?.();for(const material of(Array.isArray(o.material)?o.material:[o.material])){for(const value of Object.values(material||{}))if(value?.isTexture)value.dispose();material?.dispose?.();}}
@@ -525,6 +530,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
    metrics:rigged.debugMetrics,handDriven:rigged.handDriven,
    motion:rigged.currentMotion?{speed:rigged.currentMotion.speed,forward:rigged.currentMotion.forward,lateral:rigged.currentMotion.lateral,weights:{...rigged.currentMotion.weights}}:null,
+   upperActions:Object.keys(rigged.upperActions),upperWeights:Object.fromEntries(Object.entries(rigged.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])),
    leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
    rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
   };},
@@ -541,15 +547,25 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
     }
     const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
-    for(const [name,action]of Object.entries(rigged.lowerActions))targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+    for(const [name,action]of Object.entries(rigged.lowerActions)){
+     targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+    }
+    for(const [name,action]of Object.entries(rigged.upperActions)){
+     // Aiming keeps the weapon-ready upper pose; ordinary locomotion animates
+     // the torso and arms in sync with the matching lower-body gait.
+     const weight=p.ads?(name==='idle'?1:0):(motion.weights[name]||0);
+     targets.set(action,Math.max(targets.get(action)||0,weight));
+    }
     for(const [action,current]of rigged.actionWeights){
-     const target=action===rigged.upperAction?1:(targets.get(action)||0),next=current+(target-current)*blend;
+     const next=current+((targets.get(action)||0)-current)*blend;
      action.setEffectiveWeight(next);rigged.actionWeights.set(action,next);
     }
     const scaleTime=(name,denominator,min,max)=>{
-     const action=rigged.lowerActions[name];if(action&&motion.weights[name]>0)action.timeScale=Math.max(min,Math.min(max,motion.speed/denominator));
+     if(motion.weights[name]<=0)return;
+     const value=Math.max(min,Math.min(max,motion.speed/denominator));
+     for(const action of [rigged.lowerActions[name],rigged.upperActions[name]])if(action)action.timeScale=value;
     };
-    scaleTime('walk',1.8,.78,1.35);scaleTime('run',4.8,.82,1.35);scaleTime('sprint',6.2,.85,1.35);scaleTime('crouchWalk',1.6,.82,1.35);scaleTime('walkBack',2.0,.82,1.3);scaleTime('strafeLeft',2.7,.82,1.3);scaleTime('strafeRight',2.7,.82,1.3);
+    scaleTime('walk',1.8,.78,1.25);scaleTime('run',4.8,.82,1.22);scaleTime('sprint',6.2,.85,1.22);scaleTime('crouchWalk',1.6,.82,1.25);scaleTime('walkBack',2.0,.82,1.22);scaleTime('strafeLeft',2.7,.82,1.22);scaleTime('strafeRight',2.7,.82,1.22);
     rigged.mixer.update(dt);
     if(rigged.handDriven&&!updateRiggedWeaponMount(THREE,rigged.weaponMount,rigged.root,rigged.leftHand,rigged.rightHand,p)){
      rigged.handDriven=false;

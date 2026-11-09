@@ -195,3 +195,17 @@ test('backward movement uses a backward gait instead of a forward walk/run cycle
  assert.equal(back.walkBack,1);
  assert.equal(back.run,0);
 });
+
+test('forward sprint uses a straight locomotion gait rather than an accidental strafe blend',()=>{
+ const motion=riggedMotionWeights({grounded:true,vx:0,vz:-6.5,yaw:0,sprinting:true});
+ assert.equal(motion.weights.sprint,1);
+ assert.equal(motion.weights.strafeLeft,0);
+ assert.equal(motion.weights.strafeRight,0);
+ assert.equal(motion.weights.run,0);
+});
+test('forward run selects the run state and keeps lateral weights at zero',()=>{
+ const motion=riggedMotionWeights({grounded:true,vx:0,vz:-6.5,yaw:0,sprinting:false});
+ assert.equal(motion.weights.run,1);
+ assert.equal(motion.weights.strafeLeft,0);
+ assert.equal(motion.weights.strafeRight,0);
+});
