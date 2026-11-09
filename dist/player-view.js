@@ -90,9 +90,10 @@ export function chooseOperatorAnimationClips(nativeClips=[],retargetedClips=[]){
 export function riggedMotionWeights(player={}){
  const vx=Number(player.vx)||0,vz=Number(player.vz)||0;
  const speed=Math.hypot(vx,vz),yaw=Number(player.yaw)||0;
- // KINETIC's forward axis is -Z at yaw 0; right is +X.
- const forward=vx*Math.sin(yaw)-vz*Math.cos(yaw);
- const lateral=vx*Math.cos(yaw)+vz*Math.sin(yaw);
+ // Project world velocity onto the player's local basis.
+ // Forward is (-sin(yaw), -cos(yaw)); right is (cos(yaw), -sin(yaw)).
+ const forward=-vx*Math.sin(yaw)-vz*Math.cos(yaw);
+ const lateral=vx*Math.cos(yaw)-vz*Math.sin(yaw);
  const weights={idle:0,walk:0,run:0,sprint:0,crouchIdle:0,crouchWalk:0,jump:0,walkBack:0,strafeLeft:0,strafeRight:0};
  if(player.grounded===false)weights.jump=1;
  else if(player.crouching||Number(player.eye||1.64)<1.40){

@@ -209,3 +209,26 @@ test('forward run selects the run state and keeps lateral weights at zero',()=>{
  assert.equal(motion.weights.strafeLeft,0);
  assert.equal(motion.weights.strafeRight,0);
 });
+
+test('forward sprint stays a forward gait after a 90-degree turn',()=>{
+ const motion=riggedMotionWeights({grounded:true,vx:-9.3,vz:0,yaw:Math.PI/2,sprinting:true});
+ assert(Math.abs(motion.forward-9.3)<1e-9);
+ assert(Math.abs(motion.lateral)<1e-9);
+ assert.equal(motion.weights.sprint,1);
+ assert.equal(motion.weights.walkBack,0);
+ assert.equal(motion.weights.strafeLeft,0);
+ assert.equal(motion.weights.strafeRight,0);
+});
+test('right strafe direction rotates with player yaw',()=>{
+ const motion=riggedMotionWeights({grounded:true,vx:0,vz:-3,yaw:Math.PI/2,sprinting:false});
+ assert(Math.abs(motion.forward)<1e-9);
+ assert(Math.abs(motion.lateral-3)<1e-9);
+ assert(motion.weights.strafeRight>0);
+ assert.equal(motion.weights.strafeLeft,0);
+});
+test('backward gait remains backward at a 90-degree heading',()=>{
+ const motion=riggedMotionWeights({grounded:true,vx:9.3,vz:0,yaw:Math.PI/2,sprinting:false});
+ assert(Math.abs(motion.forward+9.3)<1e-9);
+ assert.equal(motion.weights.walkBack,1);
+ assert.equal(motion.weights.run,0);
+});
