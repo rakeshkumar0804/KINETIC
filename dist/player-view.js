@@ -87,6 +87,15 @@ export function chooseOperatorAnimationClips(nativeClips=[],retargetedClips=[]){
  throw new Error('No animation set contains the required idle/walk/run/jump locomotion clips');
 }
 
+// Jump is optional for the imported soldier. Prefer a real jump/fall loop;
+// if the asset has none, keep the loaded rig and use its safe weapon-ready pose
+// while airborne instead of rejecting the entire character.
+export function chooseNativeJumpClip(clips=[]){
+ const byName=new Map(clips.map(clip=>[clip.name,clip]));
+ return ['jump_loop','jump','fall_loop','fall','JumpLoop','Jump','Fall','aim_idle','idle']
+  .map(name=>byName.get(name)).find(Boolean)||null;
+}
+
 export function riggedMotionWeights(player={}){
  const vx=Number(player.vx)||0,vz=Number(player.vz)||0;
  const speed=Math.hypot(vx,vz),yaw=Number(player.yaw)||0;
@@ -411,7 +420,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    walkBack:pick('aim_walk_back','walk_back','walk'),
    strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
    strafeRight:pick('aim_strafe_right','strafe_right','walk'),
-   jump:pick('jump_loop','jump','aim_idle','idle')
+   jump:chooseNativeJumpClip(clips)
   };
   const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
   for(const [name,clip]of Object.entries(full)){
@@ -442,9 +451,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    source=await loader.loadAsync(new URL('soldier.glb',assetRoot).href);
    bodyScene=source.scene;
    const clips=source.animations;
-   const required=['idle','walk','run','jump'];
-   const missing=required.filter(name=>!clips.some(clip=>clip.name===name));
-   if(missing.length)throw new Error('Soldier model is missing locomotion clips: '+missing.join(', '));
+   const hasAny=(...names)=>names.some(name=>clips.some(clip=>clip.name===name));
+   if(!hasAny('aim_idle','idle'))throw new Error('Soldier model is missing a weapon-ready idle pose');
+   if(!hasAny('aim_walk','walk'))throw new Error('Soldier model is missing a walking clip');
    rigged.animationSource='soldier-native';
    rigged.parts=['soldier character'];
    bodyScene.updateMatrixWorld(true);

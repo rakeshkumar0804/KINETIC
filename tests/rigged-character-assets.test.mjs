@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {readFileSync,statSync} from 'node:fs';
-import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart,chooseOperatorAnimationClips,splitRigClip} from '../dist/player-view.js';
+import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart,chooseOperatorAnimationClips,chooseNativeJumpClip,splitRigClip} from '../dist/player-view.js';
 globalThis.THREE=THREE;
 
 test('KINETIC uses one cohesive tactical soldier model and retains both asset attributions',()=>{
@@ -214,4 +214,13 @@ test('backward gait remains backward at a 90-degree heading',()=>{
  assert(Math.abs(motion.forward+9.3)<1e-9);
  assert.equal(motion.weights.walkBack,1);
  assert.equal(motion.weights.run,0);
+});
+
+test('native soldier jump clip is optional and falls back without rejecting the character',()=>{
+ const clip=name=>({name});
+ assert.equal(chooseNativeJumpClip([clip('walk'),clip('aim_idle')]).name,'aim_idle');
+ assert.equal(chooseNativeJumpClip([clip('walk'),clip('fall')]).name,'fall');
+ assert.equal(chooseNativeJumpClip([clip('walk'),clip('jump')]).name,'jump');
+ assert.equal(chooseNativeJumpClip([clip('jump_loop'),clip('jump')]).name,'jump_loop');
+ assert.equal(chooseNativeJumpClip([]),null);
 });
