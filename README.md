@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.28.0 · unified 53-bone human operator · hand-driven TPP weapons · tap-to-select armory · 4 combat maps · Solo PvE**
+**Version 0.28.1 · cohesive tactical soldier · stable weapon-ready TPP pose · lower-body locomotion · tap-to-select armory · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -21,7 +21,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 ### Core features
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
-- **Human operator:** assembles a CC0 body, short hair, jacket, jeans, and boots on one shared 53-bone skeleton. A chest-following plate carrier completes the tactical silhouette. KINETIC retargets its Mixamo aim / locomotion clips onto the human rig and mounts the selected weapon between the animated hands in TPP. The charcoal, warm-skin, and field-ivory palette changes only named materials. Existing soldier and procedural models remain as loading fallbacks.
+- **Tactical operator:** uses one cohesive tactical-soldier model rather than layering a separate skin body under jacket/jeans meshes. Retargeted lower-body clips drive walking, running, sprinting, and jumping while the upper body keeps the rifle-ready aim pose; the TPP weapon stays on a stable shoulder/torso mount instead of chasing swinging hands.
 - **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
@@ -32,7 +32,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 ### Character asset credits
 
-The human base, short hairstyle, and clothing components are CC0 assets exported from [CharacterCreator](https://github.com/kblood/CharacterCreator). KINETIC's source filenames and provenance are recorded in `dist/assets/characters/CC0-SOURCES.txt`; the Mixamo-compatible animation source and its CC BY 4.0 credits remain in `dist/assets/characters/SOURCES.txt`.
+The tactical character uses “Military tactical suit (LowPolyGameReady)” by DanlyVostok, licensed CC BY 4.0. “FREE [Military Soldier] RIGGED” by BAMEN supplies the retargeted animation source. Full attribution is recorded in `dist/assets/characters/SOURCES.txt`.
 
 ## Quick start
 

@@ -103,16 +103,13 @@ try {
     throw new Error('Human operator did not load: ' + JSON.stringify(load));
   }
   const detail = load.detail || {};
-  if (detail.handDriven !== true) throw new Error('Operator is not using animated hand-driven weapon attachment');
+  if (detail.weaponReadyPose !== 'aim_idle') throw new Error('Tactical operator did not load aim_idle weapon-ready pose: '+JSON.stringify(detail));
   if (detail.prewarmed !== true) throw new Error('Operator WebGL prewarm did not complete: '+JSON.stringify(detail));
-  for (const part of ['body', 'short hair', 'jacket', 'trousers', 'boots', 'plate carrier']) {
-    if (!detail.parts?.includes(part)) throw new Error('Missing operator part: ' + part);
-  }
+  if (!detail.parts?.includes('tactical soldier')) throw new Error('Cohesive tactical soldier model is missing');
+  if (!detail.upperActions?.includes('weaponReady')) throw new Error('Stable upper-body weapon-ready pose is missing');
   for (const action of ['idle', 'walk', 'run', 'jump']) {
     if (!detail.actions?.includes(action)) throw new Error('Missing lower-body animation: ' + action);
-    if (!detail.upperActions?.includes(action)) throw new Error('Missing matching upper-body animation: ' + action);
   }
-  if ((detail.palette?.recoloured || 0) < 4) throw new Error('Operator palette did not match the outfit materials');
   const opening = page.locator('#opening');
   if (await opening.isVisible()) await page.locator('#opening-skip').click();
   await page.locator('#start:not([disabled])').waitFor({ state: 'visible', timeout: 20000 });
@@ -223,9 +220,9 @@ try {
     await captureViewport(page);
     throw new Error('Operator did not enter a sprint gait: '+JSON.stringify(gaitState));
   }
-  if(!(gaitState.lowerWeights?.sprint>.1)||!(gaitState.upperWeights?.sprint>.1)){
+  if(!(gaitState.lowerWeights?.sprint>.1)||Math.abs((gaitState.upperWeights?.weaponReady||0)-1)>.01){
     await captureViewport(page);
-    throw new Error('Lower and upper body are not blending the sprint animation together: '+JSON.stringify(gaitState));
+    throw new Error('Sprint must animate legs while upper body holds the weapon-ready pose: '+JSON.stringify(gaitState));
   }
   await page.waitForTimeout(120);
   await togglePerspective('fpp');
@@ -263,8 +260,8 @@ try {
   const debug = cameraState.debug;
   if(!cameraState.view.includes('TPP')) throw new Error('Camera did not finish in TPP');
   if(debug.model?.ready!==true) throw new Error('Operator rig was not ready in TPP: '+JSON.stringify(debug.model));
-  if(debug.model?.handDriven!==true) throw new Error('Operator weapon is not attached to both hands');
-  if(detail.animationSource!=='charactercreator-native') throw new Error('CharacterCreator native animation set was not selected: '+detail.animationSource);
+  if(debug.model?.weaponReadyPose!=='aim_idle') throw new Error('Operator is not holding the aim_idle weapon pose: '+JSON.stringify(debug.model));
+  if(detail.animationSource!=='mixamo-retarget') throw new Error('Tactical soldier animation retarget was not selected: '+detail.animationSource);
   if(Math.abs(debug.player.yaw)>.02||Math.abs(debug.player.pitch)>.02) throw new Error('TPP visual capture did not reach neutral aim: '+JSON.stringify(debug.player));
   if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
   if(debug.model?.metrics?.scale>1.3) throw new Error('Operator body scale is unexpectedly large: '+JSON.stringify(debug.model.metrics));
@@ -290,10 +287,9 @@ try {
   console.log(JSON.stringify({
     status: 'passed',
     parts: detail.parts,
-    handDriven: detail.handDriven,
+    weaponReadyPose: detail.weaponReadyPose,
     animationSource: detail.animationSource,
     actions: detail.actions,
-    palette: detail.palette,
     prewarmMs: detail.prewarmMs,
     camera: view,
     switchTimes,
