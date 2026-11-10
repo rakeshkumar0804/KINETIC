@@ -32,7 +32,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 ### Character asset credits
 
-The tactical character uses “Military tactical suit (LowPolyGameReady)” by DanlyVostok, licensed CC BY 4.0. “FREE [Military Soldier] RIGGED” by BAMEN supplies the retargeted animation source. Full attribution is recorded in `dist/assets/characters/SOURCES.txt`.
+The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0. The separate tactical-suit source by DanlyVostok is retained with attribution but is not used in the current player build. Full provenance is recorded in `dist/assets/characters/SOURCES.txt`.
 
 ## Quick start
 

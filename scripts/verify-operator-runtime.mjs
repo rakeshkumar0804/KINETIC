@@ -105,7 +105,7 @@ try {
   const detail = load.detail || {};
   if (detail.weaponReadyPose !== 'aim_idle') throw new Error('Tactical operator did not load aim_idle weapon-ready pose: '+JSON.stringify(detail));
   if (detail.prewarmed !== true) throw new Error('Operator WebGL prewarm did not complete: '+JSON.stringify(detail));
-  if (!detail.parts?.includes('tactical soldier')) throw new Error('Cohesive tactical soldier model is missing');
+  if (!detail.parts?.includes('soldier character')) throw new Error('Native soldier character is missing');
   if (!detail.upperActions?.includes('weaponReady')) throw new Error('Stable upper-body weapon-ready pose is missing');
   for (const action of ['idle', 'walk', 'run', 'jump']) {
     if (!detail.actions?.includes(action)) throw new Error('Missing lower-body animation: ' + action);
@@ -261,7 +261,7 @@ try {
   if(!cameraState.view.includes('TPP')) throw new Error('Camera did not finish in TPP');
   if(debug.model?.ready!==true) throw new Error('Operator rig was not ready in TPP: '+JSON.stringify(debug.model));
   if(debug.model?.weaponReadyPose!=='aim_idle') throw new Error('Operator is not holding the aim_idle weapon pose: '+JSON.stringify(debug.model));
-  if(detail.animationSource!=='mixamo-retarget') throw new Error('Tactical soldier animation retarget was not selected: '+detail.animationSource);
+  if(detail.animationSource!=='soldier-native') throw new Error('Native soldier animation set was not selected: '+detail.animationSource);
   if(Math.abs(debug.player.yaw)>.02||Math.abs(debug.player.pitch)>.02) throw new Error('TPP visual capture did not reach neutral aim: '+JSON.stringify(debug.player));
   if (!debug?.model?.rootVisible) throw new Error('Rigged operator is not visible in TPP: ' + JSON.stringify(debug));
   if(debug.model?.metrics?.scale>1.3) throw new Error('Operator body scale is unexpectedly large: '+JSON.stringify(debug.model.metrics));

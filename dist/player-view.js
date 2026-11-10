@@ -437,38 +437,47 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  async function loadRiggedOperator(){
   let source=null,bodyScene=null;
   try{
+   // Use the complete soldier with its own native animation rig. The separate
+   // tactical-suit GLB has an incompatible skeleton and is not retargeted.
    source=await loader.loadAsync(new URL('soldier.glb',assetRoot).href);
-   const tactical=await loader.loadAsync(new URL('soldier_tac.glb',assetRoot).href);
-   bodyScene=tactical.scene;
-   const clips=retargetRigClips(source.animations,source.scene,bodyScene);
+   bodyScene=source.scene;
+   const clips=source.animations;
    const required=['idle','walk','run','jump'];
    const missing=required.filter(name=>!clips.some(clip=>clip.name===name));
-   if(missing.length)throw new Error('Tactical soldier is missing locomotion clips: '+missing.join(', '));
-   rigged.animationSource='mixamo-retarget';
-   rigged.parts=['tactical soldier'];
+   if(missing.length)throw new Error('Soldier model is missing locomotion clips: '+missing.join(', '));
+   rigged.animationSource='soldier-native';
+   rigged.parts=['soldier character'];
    bodyScene.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(bodyScene);
    let minY=bounds.min.y,maxY=bounds.max.y;
    bodyScene.traverse(o=>{
     if(o.isBone&&rigBoneKey(o.name)==='HeadTop_End'){
-     const y=o.getWorldPosition(new THREE.Vector3()).y;if(Number.isFinite(y))maxY=Math.max(maxY,y);
+     const y=o.getWorldPosition(new THREE.Vector3()).y;
+     if(Number.isFinite(y))maxY=Math.max(maxY,y);
     }
    });
    const height=Math.max(.1,maxY-minY),scale=1.8/height;
    const size=bounds.getSize(new THREE.Vector3());
    rigged.debugMetrics={unscaledHeight:height,scale,bounds:{x:size.x,y:size.y,z:size.z},minY,maxY};
-   bodyScene.scale.setScalar(scale);bodyScene.position.y=-minY*scale;bodyScene.rotation.y=Math.PI;
+   bodyScene.scale.setScalar(scale);
+   bodyScene.position.y=-minY*scale;
+   bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
-   rigged.body=bodyScene;rigged.root.add(bodyScene);
+   rigged.body=bodyScene;
+   rigged.root.add(bodyScene);
    rigged.handDriven=false;
    createRiggedActions(bodyScene,clips);
-   rigged.mixer.update(1/60);rigged.mixer.setTime(0);
+   rigged.mixer.update(1/60);
+   rigged.mixer.setTime(0);
    const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
-   if(missingActions.length)throw new Error('Tactical soldier is missing required locomotion clips: '+missingActions.join(', '));
-   rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
-   rigged.weaponMount.position.set(0,1.30,0);rigged.root.add(rigged.weaponMount);
+   if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
+   rigged.weaponMount=new THREE.Group();
+   rigged.weaponMount.name='operator-weapon-mount';
+   rigged.weaponMount.position.set(0,1.30,0);
+   rigged.root.add(rigged.weaponMount);
    for(const model of guns.values()){
-    model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.72);
+    model.root.position.set(.16,.02,-.23);
+    model.root.scale.setScalar(.72);
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
@@ -505,14 +514,12 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    }
    rigged.prewarmMs=performance.now()-warmStarted;
    if(!rigged.prewarmed)throw new Error('Operator renderer warm-up could not be completed');
-   rigged.ready=true;agent.root.visible=false;
+   rigged.ready=true;
+   agent.root.visible=false;
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
-    parts:rigged.parts.slice(),weaponReadyPose:rigged.weaponReadyPose,animationSource:rigged.animationSource,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,
-    actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions)
+    parts:rigged.parts.slice(),weaponReadyPose:rigged.weaponReadyPose,animationSource:rigged.animationSource,
+    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions)
    }}));
-   if(bodyScene!==source.scene)source.scene.traverse(o=>{
-    if(o.isMesh){o.geometry?.dispose?.();for(const material of(Array.isArray(o.material)?o.material:[o.material])){for(const value of Object.values(material||{}))if(value?.isTexture)value.dispose();material?.dispose?.();}}
-   });
   }catch(error){
    rigged.loadError=String(error);
    console.error('KINETIC human operator failed to load; keeping the complete procedural fallback.',error);
