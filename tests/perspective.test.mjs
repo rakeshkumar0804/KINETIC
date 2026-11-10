@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {thirdPersonPosition,thirdPersonLookTarget} from '../dist/perspective.js';
+import {thirdPersonPosition,thirdPersonLookTarget,thirdPersonClearanceSafe} from '../dist/perspective.js';
 import {keyCode} from '../dist/input.js';
 test('third-person camera stays behind and right of the player',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,(_o,_d,max)=>max);assert(p.z>2.8);assert(p.x>.5);assert(p.y>1.64);});
 test('wall clearance retracts camera before obstruction',()=>{const p=thirdPersonPosition({x:0,y:1.64,z:0},0,0,()=>.7);assert(Math.abs(p.distance-.48)<1e-9);});
@@ -55,4 +55,13 @@ test('looking upward never drives the shoulder camera into the ground',()=>{
   assert(p.y>.9,'camera must stay above ground when aiming upward: '+JSON.stringify(p));
   assert(p.distance>=4.1,'upward aim must not collapse the camera boom: '+JSON.stringify(p));
  }
+});
+
+test('blocked TPP camera falls back safely and uses hysteresis before restoring the operator view',()=>{
+ assert.equal(thirdPersonClearanceSafe(.72),false,'camera clearance that currently hides the model must use FPP');
+ assert.equal(thirdPersonClearanceSafe(1.04),false);
+ assert.equal(thirdPersonClearanceSafe(1.05),true);
+ assert.equal(thirdPersonClearanceSafe(1.20,true),false,'recovery requires extra clearance to avoid flicker');
+ assert.equal(thirdPersonClearanceSafe(1.35,true),true);
+ assert.equal(thirdPersonClearanceSafe(NaN),false);
 });

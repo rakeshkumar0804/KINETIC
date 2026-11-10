@@ -1,5 +1,5 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=26.1';
-import {ShoulderCamera,thirdPersonLookTarget} from './perspective.js?v=26.2';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=26.3';
 import {buildPlayerView} from './player-view.js?v=26.2';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
@@ -111,7 +111,7 @@ const smokeView=buildSmokeView({THREE,scene,camera});
 const explosionView=buildExplosionView({THREE,scene,floorHeight});
 const agentModels=buildAgentModels({THREE,scene});
 const shoulderCamera=new ShoulderCamera();
-let thirdPersonActive=false,blastKick=0;
+let thirdPersonActive=false,thirdPersonAutoFallback=false,blastKick=0;
 const originalLights=new Set();scene.traverse(o=>{if(o.isLight)originalLights.add(o);});
 const {sun,dust,environment}=buildLevel({THREE,scene,box,cylinder,ring,label,mat,materials,rotors,hazardMat});
 const authoredLights=[];scene.traverse(o=>{if(o.isPointLight&&!originalLights.has(o))authoredLights.push(o);});
@@ -166,7 +166,7 @@ function lock(){
 function pause(){if(mode!=='play')return;if(game.story){openStory();return;}if(game.frontline){openFrontline();return;}if(game.combat){openCombat();return;}mode='pause';clearInput();unlock();showPanel('pause-panel');$('resume').focus();}
 function resume(){if(game.combat?.result||game.frontline?.result||game.story?.result)return;lastFrameTime=performance.now();mode='play';hidePanels();clearInput();sound.start();lock();}
 function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}
-function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}shoulderCamera.reset();lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
+function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
 function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume').focus();}
 function openFrontline(){if(!game.frontline||!['play','pause','frontline'].includes(mode))return;mode='frontline';clearInput();unlock();frontlineUI.show();showPanel('frontline-session-panel');$(game.frontline.result?'frontline-retry':'frontline-resume').focus();}
 function openCombat(){if(!game.combat||!['play','pause','combat'].includes(mode))return;mode='combat';clearInput();unlock();combatUI.show();showPanel('combat-session-panel');$(game.combat.result?'combat-retry':'combat-resume').focus();}
@@ -319,7 +319,7 @@ for(const button of document.querySelectorAll('.difficulty')){button.classList.t
 const perspectiveSelect=$('perspective');perspectiveSelect.value=settings.perspective;
 function setPerspective(value,source='unknown'){
  const normalized=value==='tpp'?'tpp':'fpp';
- shoulderCamera.reset();settings.perspective=normalized;perspectiveSelect.value=normalized;saveSettings();
+ shoulderCamera.reset();thirdPersonAutoFallback=false;settings.perspective=normalized;perspectiveSelect.value=normalized;saveSettings();
  if(typeof window!=='undefined'&&window.__kineticDebugEnabled){
   const history=window.__kineticPerspectiveChanges||[];
   history.push({source,value:normalized,mode,at:Math.round(performance.now())});
@@ -373,18 +373,20 @@ function frame(){
    if(keys.has('ShiftLeft')||keys.has('ShiftRight'))peekToggle=0;
    step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
-  const view=eye(p);thirdPersonActive=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
+  const view=eye(p),wantsThirdPerson=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};
   const cameraProbeStarted=debugFrameStart?performance.now():0;
-  const orbit=thirdPersonActive?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
+  const orbit=wantsThirdPerson?shoulderCamera.update(view,p.yaw,p.pitch,traceCamera,{dt,shoulder:settings.shoulder,aim:aimHeld,sprint:p.sprinting,reducedMotion:settings.reducedMotion}):null;
   const cameraProbeMs=debugFrameStart?performance.now()-cameraProbeStarted:0;
+  thirdPersonActive=!!(wantsThirdPerson&&orbit&&thirdPersonClearanceSafe(orbit.distance,thirdPersonAutoFallback));
+  thirdPersonAutoFallback=!!(wantsThirdPerson&&!thirdPersonActive);
   if(!thirdPersonActive)shoulderCamera.reset();
-  camera.position.set(orbit?.x??view.x,orbit?.y??(view.y+bob),orbit?.z??view.z);
+  camera.position.set(thirdPersonActive?orbit.x:view.x,thirdPersonActive?orbit.y:view.y+bob,thirdPersonActive?orbit.z:view.z);
   const playerViewStarted=debugFrameStart?performance.now():0;
-  playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:orbit?.distance||0});
+  playerView.update(p,w,{dt,time,camera,reducedMotion:settings.reducedMotion,visible:thirdPersonActive,distance:thirdPersonActive?orbit.distance:0});
   const playerViewMs=debugFrameStart?performance.now()-playerViewStarted:0;
   stampDebugPhase('cameraAndRig');if(debugFrameStart)window.__kineticTPPLastPhaseTimes={cameraProbeMs,playerViewMs};
-  $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'?'TPP · SCOPE':'FPP')+' · N';
+  $('view-indicator').textContent=(thirdPersonActive?`TPP · ${settings.shoulder<0?'LEFT':'RIGHT'}${aimHeld?' · AIM':''} · Z SWAP`:settings.perspective==='tpp'&&aimHeld&&w.id==='marksman'?'TPP · SCOPE':thirdPersonAutoFallback?'FPP · COVER':'FPP')+' · N';
   let tppLookTarget=null;
   if(thirdPersonActive){
    tppLookTarget=thirdPersonLookTarget(p,{yaw:p.yaw+(p.recoilYaw||0),pitch:p.pitch+(p.recoilPitch||0)});
@@ -394,7 +396,7 @@ function frame(){
    camera.rotation.set(p.pitch+(p.recoilPitch||0),p.yaw+(p.recoilYaw||0),-p.lean*.10,'YXZ');
   }
   if(typeof window!=='undefined'&&window.__kineticDebugEnabled)window.__kineticCameraDebug={
-   perspective:settings.perspective,mode,phase:game.phase,thirdPersonActive,
+   perspective:settings.perspective,mode,phase:game.phase,thirdPersonActive,requestedThirdPerson:wantsThirdPerson,autoFallback:thirdPersonAutoFallback,
    player:{x:p.x,y:p.y,z:p.z,eye:p.eye,yaw:p.yaw,pitch:p.pitch,vx:p.vx,vz:p.vz,grounded:p.grounded},
    orbit:orbit?{x:orbit.x,y:orbit.y,z:orbit.z,distance:orbit.distance}:null,
    camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z,rotation:camera.rotation.toArray()},

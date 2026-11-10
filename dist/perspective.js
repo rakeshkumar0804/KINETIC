@@ -42,3 +42,9 @@ export function thirdPersonLookTarget(player,{distance=8.5,height=.95,yaw=player
   z:player.z-Math.cos(yaw)*cp*distance
  };
 }
+// Keep the operator outside the camera near plane. When cover squeezes the
+// shoulder boom, switch to first-person until there is enough room to recover.
+export function thirdPersonClearanceSafe(distance, recovering=false){
+ const minimum=recovering?1.35:1.05;
+ return Number.isFinite(distance)&&distance>=minimum;
+}
