@@ -30,3 +30,11 @@ test('Invalid and wrong-difficulty saves fail closed; story data uses a separate
 test('The full chapter is playable with real navigation, aiming, damage, healing and extraction',()=>{
  for(const difficulty of ['recruit','standard','veteran']){const result=execFileSync(process.execPath,['scripts/verify-story.mjs',difficulty],{encoding:'utf8',timeout:60000});assert.match(result,/"result":"extracted"/);}
 });
+test('Chapter 02 (Dry Dock) has separate checkpoints and is playable end-to-end',()=>{
+ assert.equal(S.STORY_ID_CH02,'black-signal-02');assert.equal(S.STORY_SAVE_KEY_CH02,'kinetic-black-signal-ch02-v1');
+ const ch2=S.storyChapter('harbor');assert.equal(ch2.stages.length,4);
+ const cp2=S.cleanCheckpoint({chapter:S.STORY_ID_CH02,stage:2,difficulty:'standard',elapsed:40,seed:99,stats:{kills:4}},S.STORY_ID_CH02);
+ assert.equal(cp2.stage,2);assert.equal(S.cleanCheckpoint(cp2,S.STORY_ID),null);
+ const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','harbor'],{encoding:'utf8',timeout:60000});
+ assert.match(result,/"map":"harbor".*"result":"extracted"/);
+});

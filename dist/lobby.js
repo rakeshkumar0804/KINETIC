@@ -53,16 +53,16 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
   $('lobby-combat-link').href=trainingDestination('combat',returnMap);
   $('drawer-training-range').href=trainingDestination('range',returnMap);$('drawer-training-combat').href=trainingDestination('combat',returnMap);
   $('training-link').classList.toggle('selected',!!map.training);$('lobby-combat-link').classList.toggle('selected',!!map.combatTraining);
-  $('lobby-selection-tag').textContent=training?'TRAINING':story?'CHAPTER 01':frontline?'NO KILL LIMIT':$('campaign-progress').textContent;
-  $('lobby-selection-name').textContent=training?(map.training?'Choose a drill':'Live combat practice'):story?'Black Signal':frontline?'Endless combat':$('deployment-name').textContent.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
-  $('lobby-selection-detail').textContent=training?(map.training?'Practice with unlimited ammo. No incoming damage.':'Armed enemies, automatic respawns. Leave whenever you want.'):story?'Follow the signal through District 09. Checkpoints save your progress.':frontline?'One life. Hold zones, earn supplies, beat your best score.':$('deployment-detail').textContent;
+  $('lobby-selection-tag').textContent=training?'TRAINING':story?(map.id==='harbor'?'CHAPTER 02':'CHAPTER 01'):frontline?'NO KILL LIMIT':$('campaign-progress').textContent;
+  $('lobby-selection-name').textContent=training?(map.training?'Choose a drill':'Live combat practice'):story?(map.id==='harbor'?'Unlisted Cargo':'Black Signal'):frontline?'Endless combat':$('deployment-name').textContent.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  $('lobby-selection-detail').textContent=training?(map.training?'Practice with unlimited ammo. No incoming damage.':'Armed enemies, automatic respawns. Leave whenever you want.'):story?`Follow the signal through ${map.name}. Checkpoints save your progress.`:frontline?'One life. Hold zones, earn supplies, beat your best score.':$('deployment-detail').textContent;
   $('lobby-explore-map').hidden=!!training;
   $('lobby-run-slot').hidden=!frontline;$('lobby-mission-row').hidden=!missions;$('lobby-drill-slot').hidden=!map.training;
   $('lobby-mission-select').replaceChildren(...[...$('mission-list').querySelectorAll('button')].map(b=>{
    const o=document.createElement('option');o.value=b.dataset.mission;o.textContent=String(+b.dataset.mission+1).padStart(2,'0')+' · '+b.querySelector('strong').textContent+(b.classList.contains('locked')?' — locked':b.classList.contains('cleared')?' ✓':'');o.disabled=b.classList.contains('locked');o.selected=b.getAttribute('aria-pressed')==='true';return o;
   }));
   for(const link of $('map-options').querySelectorAll('a')){const id=new URL(link.href).searchParams.get('map');link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true');}
-  $('lobby-map-note').textContent=story?'Story takes place in District 09. Choose another map to play Endless.':training?'Choose any battlefield above to return to the game.':'Every map supports Endless and Missions.';
+  $('lobby-map-note').textContent=story?'Story runs on District 09 (Ch. 01) and Dry Dock (Ch. 02). Choose another map to play Endless.':training?'Choose any battlefield above to return to the game.':'Every map supports Endless and Missions.';
   $('lobby-configure-label').textContent=training?'Training guide':story?'Chapter details & checkpoint':frontline?'Rules & personal records':'Mission briefing & objectives';
   $('lobby-deployment-note').textContent=story?$('story-save-status').textContent:'';
   const start=$('start').querySelector('span');
