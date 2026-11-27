@@ -1,24 +1,47 @@
+import * as THREE from './vendor/three.module.js';
 import {buildWeaponModels} from './weapons-view.js?v=22.4';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=26.1';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
-const RIG_UPPER=/Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky/;
-function splitRigClip(clip,upper){
+const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
+export function splitRigClip(clip,upper){
  const tracks=clip.tracks.filter(track=>{
-  const bone=track.name.split('.')[0];
-  if(bone.includes('Hips'))return !upper;
+  const dot=track.name.lastIndexOf('.');
+  const bone=track.name.slice(0,dot),property=track.name.slice(dot+1);
+  // KINETIC physics owns player translation. Root-motion translation from a
+  // baked animation double-translates the mesh and creates sliding/puppet gait.
+  if(/^root$/i.test(bone)&&property==='position')return false;
+  if(bone.includes('Hips')||bone.toLowerCase().includes('pelvis'))return !upper;
   return upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone);
  });
  return new THREE.AnimationClip(clip.name+(upper?'_up':'_lo'),clip.duration,tracks);
 }
-function retargetRigClips(clips,sourceRoot,targetRoot){
+export function retargetRigClips(clips,sourceRoot,targetRoot){
  sourceRoot.updateMatrixWorld(true);targetRoot.updateMatrixWorld(true);
  const source=new Map(),target=new Map();
+ const targetToSource={
+  pelvis:'Hips',spine_01:'Spine',spine_02:'Spine1',spine_03:'Spine2',
+  neck_01:'Neck',head:'Head',
+  clavicle_l:'LeftShoulder',upperarm_l:'LeftArm',lowerarm_l:'LeftForeArm',hand_l:'LeftHand',
+  thumb_01_l:'LeftHandThumb1',thumb_02_l:'LeftHandThumb2',thumb_03_l:'LeftHandThumb3',
+  index_01_l:'LeftHandIndex1',index_02_l:'LeftHandIndex2',index_03_l:'LeftHandIndex3',
+  middle_01_l:'LeftHandMiddle1',middle_02_l:'LeftHandMiddle2',middle_03_l:'LeftHandMiddle3',
+  ring_01_l:'LeftHandRing1',ring_02_l:'LeftHandRing2',ring_03_l:'LeftHandRing3',
+  pinky_01_l:'LeftHandPinky1',pinky_02_l:'LeftHandPinky2',pinky_03_l:'LeftHandPinky3',
+  clavicle_r:'RightShoulder',upperarm_r:'RightArm',lowerarm_r:'RightForeArm',hand_r:'RightHand',
+  thumb_01_r:'RightHandThumb1',thumb_02_r:'RightHandThumb2',thumb_03_r:'RightHandThumb3',
+  index_01_r:'RightHandIndex1',index_02_r:'RightHandIndex2',index_03_r:'RightHandIndex3',
+  middle_01_r:'RightHandMiddle1',middle_02_r:'RightHandMiddle2',middle_03_r:'RightHandMiddle3',
+  ring_01_r:'RightHandRing1',ring_02_r:'RightHandRing2',ring_03_r:'RightHandRing3',
+  pinky_01_r:'RightHandPinky1',pinky_02_r:'RightHandPinky2',pinky_03_r:'RightHandPinky3',
+  thigh_l:'LeftUpLeg',calf_l:'LeftLeg',foot_l:'LeftFoot',ball_l:'LeftToeBase',
+  thigh_r:'RightUpLeg',calf_r:'RightLeg',foot_r:'RightFoot',ball_r:'RightToeBase'
+ };
  sourceRoot.traverse(o=>{if(o.isBone&&!source.has(rigBoneKey(o.name)))source.set(rigBoneKey(o.name),o);});
- targetRoot.traverse(o=>{if(o.isBone&&!target.has(rigBoneKey(o.name)))target.set(rigBoneKey(o.name),o);});
+ targetRoot.traverse(o=>{if(o.isBone){const key=targetToSource[rigBoneKey(o.name)]||rigBoneKey(o.name);if(!target.has(key))target.set(key,o);}});
  const sh=source.get('Hips'),dh=target.get('Hips'),sf=source.get('LeftFoot'),df=target.get('LeftFoot');
- if(!sh?.parent||!dh?.parent||!sf||!df)throw new Error('Mixamo rig requires Hips and LeftFoot bones');
+ if(!sh?.parent||!dh?.parent||!sf||!df)throw new Error('Source and target rigs require Hips/pelvis and LeftFoot/foot_l bones');
  const world=o=>o.getWorldPosition(new THREE.Vector3());
  const sourceLeg=world(sh).y-world(sf).y,targetLeg=world(dh).y-world(df).y;
  if(!(sourceLeg>.1&&targetLeg>.1))throw new Error('Could not measure soldier rig proportions');
@@ -33,8 +56,19 @@ function retargetRigClips(clips,sourceRoot,targetRoot){
    const dot=track.name.lastIndexOf('.'),node=track.name.slice(0,dot),property=track.name.slice(dot+1);
    const destination=target.get(rigBoneKey(node));if(!destination)continue;
    if(property==='quaternion'){
-    const values=track.values.slice();
-    if(rigBoneKey(node)==='Hips')for(let i=0;i<values.length;i+=4)q.fromArray(values,i).premultiply(convertQ).toArray(values,i);
+    const values=track.values.slice(),sourceBone=source.get(rigBoneKey(node));
+    if(!sourceBone?.parent||!destination.parent)continue;
+    const sourceParentQ=sourceBone.parent.getWorldQuaternion(new THREE.Quaternion());
+    const targetParentQ=destination.parent.getWorldQuaternion(new THREE.Quaternion());
+    const sourceRestWorld=sourceParentQ.clone().multiply(sourceBone.quaternion).normalize();
+    const targetRestWorld=targetParentQ.clone().multiply(destination.quaternion).normalize();
+    const inverseSourceRest=sourceRestWorld.clone().invert(),inverseTargetParent=targetParentQ.clone().invert();
+    for(let i=0;i<values.length;i+=4){
+     const sourceAnimatedWorld=sourceParentQ.clone().multiply(q.fromArray(values,i)).normalize();
+     const deltaWorld=inverseSourceRest.clone().multiply(sourceAnimatedWorld).normalize();
+     const targetAnimatedWorld=targetRestWorld.clone().multiply(deltaWorld).normalize();
+     inverseTargetParent.clone().multiply(targetAnimatedWorld).normalize().toArray(values,i);
+    }
     tracks.push(new THREE.QuaternionKeyframeTrack(destination.name+'.quaternion',track.times.slice(),values));
    }else if(property==='position'&&rigBoneKey(node)==='Hips'){
     const values=track.values.slice();
@@ -45,20 +79,194 @@ function retargetRigClips(clips,sourceRoot,targetRoot){
   return new THREE.AnimationClip(clip.name,clip.duration,tracks);
  });
 }
+export function chooseOperatorAnimationClips(nativeClips=[],retargetedClips=[]){
+ const required=['idle','walk','run','jump'];
+ const supports=clips=>required.every(name=>clips.some(clip=>clip.name===name));
+ if(supports(nativeClips))return{clips:nativeClips,source:'charactercreator-native'};
+ if(supports(retargetedClips))return{clips:retargetedClips,source:'mixamo-retarget'};
+ throw new Error('No animation set contains the required idle/walk/run/jump locomotion clips');
+}
+
+// Jump is optional for the imported soldier. Prefer a real jump/fall loop;
+// if the asset has none, keep the loaded rig and use its safe weapon-ready pose
+// while airborne instead of rejecting the entire character.
+export function chooseNativeJumpClip(clips=[]){
+ const byName=new Map(clips.map(clip=>[clip.name,clip]));
+ return ['jump_loop','jump','fall_loop','fall','JumpLoop','Jump','Fall','aim_idle','idle']
+  .map(name=>byName.get(name)).find(Boolean)||null;
+}
+
 export function riggedMotionWeights(player={}){
- const speed=Math.hypot(Number(player.vx)||0,Number(player.vz)||0);
- const weights={idle:0,walk:0,run:0,sprint:0,crouchIdle:0,crouchWalk:0,jump:0};
+ const vx=Number(player.vx)||0,vz=Number(player.vz)||0;
+ const speed=Math.hypot(vx,vz),yaw=Number(player.yaw)||0;
+ // Project world velocity onto the player's local basis.
+ // Forward is (-sin(yaw), -cos(yaw)); right is (cos(yaw), -sin(yaw)).
+ const forward=-vx*Math.sin(yaw)-vz*Math.cos(yaw);
+ const lateral=vx*Math.cos(yaw)-vz*Math.sin(yaw);
+ const weights={idle:0,walk:0,run:0,sprint:0,crouchIdle:0,crouchWalk:0,jump:0,walkBack:0,strafeLeft:0,strafeRight:0};
  if(player.grounded===false)weights.jump=1;
  else if(player.crouching||Number(player.eye||1.64)<1.40){
   const moving=Math.max(0,Math.min(1,speed/3.2));weights.crouchIdle=1-moving;weights.crouchWalk=moving;
- }else if(player.sprinting)weights.sprint=1;
- else if(speed<.28)weights.idle=1;
- else if(speed<4.4)weights.walk=1;
- else weights.run=1;
- return{speed,weights};
+ }else if(speed<.28)weights.idle=1;
+ else if(forward<-.58*speed)weights.walkBack=1;
+ else{
+  const base=player.sprinting?'sprint':speed<4.4?'walk':'run';
+  const strafe=Math.min(.62,Math.abs(lateral)/Math.max(speed,.001)*.78);
+  weights[base]=1-strafe;
+  if(strafe>.001)weights[lateral<0?'strafeLeft':'strafeRight']=strafe;
+ }
+ return{speed,forward,lateral,weights};
 }
+
+// Give the imported operator the same restrained charcoal / field-ivory palette as
+// KINETIC's lobby artwork. Only semantically named parts are recoloured; unknown
+// materials are deliberately left untouched.
+export function applyOperatorPalette(bodyScene){
+ const rules=[
+  {pattern:/patch|insignia|shoulder.?mark/i,color:'#bd704b',roughness:.88,metalness:.02},
+  {pattern:/plate.?carrier|tactical.?vest|armor|armour|vest|chest.?rig|pouch/i,color:'#c8c5b6',roughness:.90,metalness:.02},
+  {pattern:/hair|brow/i,color:'#252321',roughness:.92,metalness:0},
+  {pattern:/skin|body/i,color:'#a56f51',roughness:.94,metalness:0},
+  {pattern:/jacket|shirt|sleeve|uniform|coat|outerwear|fabric|cloth/i,color:'#343c3b',roughness:.94,metalness:0},
+  {pattern:/trouser|pants|jeans|denim|combat.?pant|boot|shoe|glove|strap|belt|holster|pack|bag/i,color:'#242c2a',roughness:.96,metalness:0}
+ ];
+ const cache=new Map();let recoloured=0,hidden=0;
+ bodyScene.traverse(object=>{
+  if(!object.isMesh)return;
+  const objectName=String(object.name||'');
+  if(/helmet|headwear|balaclava|face.?cover|mask/i.test(objectName)){
+   object.visible=false;hidden++;return;
+  }
+  const wasArray=Array.isArray(object.material);
+  const materials=wasArray?object.material:[object.material];
+  const labels=[objectName,...materials.map(material=>String(material?.name||''))].join(' ');
+  const rule=rules.find(candidate=>candidate.pattern.test(labels));
+  if(!rule)return;
+  const styledMaterials=materials.map(material=>{
+   if(!material)return material;
+   const key=material.uuid+':'+rule.color;
+   if(cache.has(key))return cache.get(key);
+   const styled=material.clone();
+   if(styled.color)styled.color.set(rule.color);
+   if('roughness'in styled)styled.roughness=rule.roughness;
+   if('metalness'in styled)styled.metalness=rule.metalness;
+   styled.needsUpdate=true;cache.set(key,styled);return styled;
+  });
+  object.material=wasArray?styledMaterials:styledMaterials[0];
+  recoloured++;
+ });
+ return{recoloured,hidden};
+}
+
+const clampRange=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
+
+// The rifle now follows the animated two-hand pose instead of floating at a
+// hard-coded chest position. Coordinates are resolved in operator-root space,
+// so turning the player does not introduce a world-space offset.
+export function updateRiggedWeaponMount(THREE,mount,root,leftHand,rightHand,pose={}){
+ if(!mount||!root||!leftHand||!rightHand)return false;
+ root.updateMatrixWorld(true);
+ const left=root.worldToLocal(leftHand.getWorldPosition(new THREE.Vector3()));
+ const right=root.worldToLocal(rightHand.getWorldPosition(new THREE.Vector3()));
+ const across=right.clone().sub(left);
+ if(across.lengthSq()<1e-4)return false;
+ const xAxis=across.normalize();
+ const yAxis=new THREE.Vector3(0,1,0).addScaledVector(xAxis,-xAxis.y);
+ if(yAxis.lengthSq()<1e-4)return false;
+ yAxis.normalize();
+ let zAxis=xAxis.clone().cross(yAxis).normalize();
+ if(zAxis.z<0){xAxis.negate();zAxis.copy(xAxis).cross(yAxis).normalize();}
+ yAxis.crossVectors(zAxis,xAxis).normalize();
+ const frame=new THREE.Matrix4().makeBasis(xAxis,yAxis,zAxis);
+ const base=new THREE.Quaternion().setFromRotationMatrix(frame);
+ const pitch=new THREE.Quaternion().setFromAxisAngle(
+  new THREE.Vector3(1,0,0),clampRange(pose.pitch,-1.15,1.15)
+ );
+ const lean=new THREE.Quaternion().setFromAxisAngle(
+  new THREE.Vector3(0,0,1),clampRange(pose.lean,-1,1)*-.10
+ );
+ mount.position.copy(left.add(right).multiplyScalar(.5));
+ mount.position.x+=clampRange(pose.peek,-1,1)*.06;
+ mount.quaternion.copy(base).multiply(pitch).multiply(lean);
+ return mount.position.toArray().every(Number.isFinite)&&
+  mount.quaternion.toArray().every(Number.isFinite);
+}
+
+function findRigBone(root,...names){
+ const wanted=new Set(names.map(rigBoneKey));let found=null;
+ root.traverse(object=>{
+  if(!found&&object.isBone&&wanted.has(rigBoneKey(object.name)))found=object;
+ });
+ return found;
+}
+
+
+export function rebindSkinnedPart(THREE,bodyScene,mesh){
+ bodyScene.updateWorldMatrix(true,true);
+ mesh.updateWorldMatrix(true,false);
+ const targetBones=new Map();
+ bodyScene.traverse(object=>{if(object.isBone&&!targetBones.has(object.name))targetBones.set(object.name,object);});
+ const original=mesh.skeleton;
+ const bones=original.bones.map(bone=>targetBones.get(bone.name));
+ if(bones.some(bone=>!bone))throw new Error('Character part rig does not match body');
+ const skeleton=new THREE.Skeleton(bones,original.boneInverses.map(matrix=>matrix.clone()));
+ mesh.bind(skeleton,mesh.bindMatrix.clone());
+ bodyScene.attach(mesh);
+ mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+ return{bones:skeleton.bones.length,skeleton};
+}
+
+async function attachSharedRigPart(THREE,loader,bodyScene,url){
+ const asset=await loader.loadAsync(url),partScene=asset.scene;
+ bodyScene.updateWorldMatrix(true,true);partScene.updateWorldMatrix(true,true);
+ let attached=0;
+ const meshes=[];
+ partScene.traverse(object=>{if(object.isSkinnedMesh)meshes.push(object);});
+ if(!meshes.length)throw new Error('Character part has no skinned mesh: '+url);
+ for(const mesh of meshes){
+  try{rebindSkinnedPart(THREE,bodyScene,mesh);attached++;}
+  catch(error){throw new Error('Could not bind character part '+url+': '+error.message);}
+ }
+ return attached;
+}
+
+function addOperatorPlateCarrier(THREE,bodyScene){
+ const chest=bodyScene.getObjectByName('spine_03');
+ if(!chest)return false;
+ const group=new THREE.Group();group.name='kinetic-operator-plate-carrier';
+ const ivory=new THREE.MeshStandardMaterial({color:'#c8c5b6',roughness:.90,metalness:.02});
+ const dark=new THREE.MeshStandardMaterial({color:'#242c2a',roughness:.94});
+ const edge=new THREE.MeshStandardMaterial({color:'#a9a798',roughness:.88});
+ const orange=new THREE.MeshStandardMaterial({color:'#bd704b',roughness:.88});
+ const add=(name,geometry,material,position,scale)=>{
+  const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.set(...position);mesh.scale.set(...scale);
+  mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+ };
+ const box=new THREE.BoxGeometry(1,1,1);
+ const capsule=new THREE.CapsuleGeometry(.5,.25,4,10);
+ // spine_03 is the upper chest joint; the carrier follows torso breathing and aim motion.
+ group.position.set(0,-.015,.035);
+ add('operator-front-plate',box,ivory,[0,-.005,.078],[.43,.43,.095]);
+ add('operator-back-plate',box,dark,[0,-.005,-.075],[.39,.39,.075]);
+ for(const x of [-.155,.155]){
+  const strap=add(x<0?'operator-left-shoulder-strap':'operator-right-shoulder-strap',capsule,dark,[x,.18,.015],[.052,.19,.045]);
+  strap.rotation.z=x<0?-.13:.13;
+  add(x<0?'operator-left-side-cummerbund':'operator-right-side-cummerbund',box,dark,[x*1.43,-.07,0],[.105,.22,.13]);
+ }
+ for(const [i,x]of [-.145,0,.145].entries()){
+  const pouch=add('operator-magazine-pouch-'+(i+1),box,edge,[x,-.125,.135],[.112,.145,.06]);
+  pouch.rotation.x=-.04;
+  add('operator-magazine-pouch-flap-'+(i+1),box,ivory,[x,-.06,.169],[.10,.035,.012]);
+ }
+ add('operator-shoulder-identification-patch',box,orange,[-.205,.155,.065],[.055,.055,.012]);
+ // A shallow utility belt bridges the lower carrier to the jacket and trousers.
+ add('operator-carrier-belt',box,dark,[0,-.255,.035],[.43,.055,.11]);
+ chest.add(group);
+ return true;
+}
+
 // Player-only human rig. The imported tactical soldier is preferred; the procedural rig remains a fallback.
-export function buildPlayerView({THREE,scene,agents,muzzleMat}){
+export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  const agent=agents.create({role:'rifleman',yaw:0});
  agent.root.name='player-agent';agent.root.visible=false;
 
@@ -86,7 +294,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  const vest=new THREE.MeshStandardMaterial({color:'#2c3931',roughness:.94});
  const vestEdge=new THREE.MeshStandardMaterial({color:'#52604b',roughness:.9});
  const straps=new THREE.MeshStandardMaterial({color:'#495647',roughness:.96});
- const skin=new THREE.MeshStandardMaterial({color:'#b47f61',roughness:.96});
+ const skin=new THREE.MeshStandardMaterial({color:'#a56f51',roughness:.94});
  const helmetMat=new THREE.MeshStandardMaterial({color:'#52624a',roughness:.82,metalness:.025});
  const trim=new THREE.MeshStandardMaterial({color:'#26332d',roughness:.82});
  const lens=new THREE.MeshStandardMaterial({color:'#345451',roughness:.28,metalness:.18});
@@ -196,7 +404,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
  medkit.visible=false;
 
  let active=guns.get('rifle'),fireUntil=0;
- const rigged={root:new THREE.Group(),ready:false,mixer:null,lowerActions:{},upperAction:null,actionWeights:new Map(),weaponMount:null,body:null};
+ const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
@@ -205,78 +413,143 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
   const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
   const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
   const full={
-   idle:pick('aim_idle','idle'),
-   walk:pick('aim_walk','walk'),
-   run:pick('aim_run','run','aim_walk','walk'),
-   sprint:pick('aim_sprint','sprint','aim_run','run'),
+   idle:pick('aim_idle','idle'),walk:pick('aim_walk','walk'),
+   run:pick('aim_run','run','aim_walk','walk'),sprint:pick('aim_sprint','sprint','aim_run','run'),
    crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
    crouchWalk:pick('aim_crouch_walk','crouch_walk','aim_walk','walk'),
-   jump:pick('jump_loop','jump','aim_idle','idle')
+   walkBack:pick('aim_walk_back','walk_back','walk'),
+   strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
+   strafeRight:pick('aim_strafe_right','strafe_right','walk'),
+   jump:chooseNativeJumpClip(clips)
   };
-  const mixer=new THREE.AnimationMixer(body),lowerActions={},upperClip=pick('aim_idle','idle');
-  const unique=new Map();
+  const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const split=splitRigClip(clip,false);if(!split.tracks.length)continue;
+   const lower=splitRigClip(clip,false);if(!lower.tracks.length)continue;
    const key=clip.name+'_lower';
-   let action=unique.get(key);
-   if(!action){action=mixer.clipAction(split);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);unique.set(key,action);}
+   let action=uniqueLower.get(key);
+   if(!action){action=mixer.clipAction(lower);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);uniqueLower.set(key,action);}
    lowerActions[name]=action;
   }
-  let upperAction=null;
-  if(upperClip){
-   const upper=splitRigClip(upperClip,true);
-   if(upper.tracks.length){upperAction=mixer.clipAction(upper);upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);}
-  }
+  // Never blend a second run cycle into the arms: keep the rifle-ready pose active.
+  const weaponReadyClip=pick('aim_idle');
+  if(!weaponReadyClip)throw new Error('Tactical soldier animation library is missing aim_idle weapon-ready pose');
+  const upper=splitRigClip(weaponReadyClip,true);
+  if(!upper.tracks.length)throw new Error('Tactical soldier aim_idle clip has no upper-body tracks');
+  const upperAction=mixer.clipAction(upper);
+  upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);
   if(lowerActions.idle)lowerActions.idle.setEffectiveWeight(1);
-  rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperAction=upperAction;
-  for(const action of new Set([...Object.values(lowerActions),...(upperAction?[upperAction]:[])]))rigged.actionWeights.set(action,action.getEffectiveWeight());
+  rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperActions={weaponReady:upperAction};
+  rigged.upperAction=upperAction;rigged.weaponReadyPose=weaponReadyClip.name;
+  for(const action of new Set([...Object.values(lowerActions),upperAction]))rigged.actionWeights.set(action,action.getEffectiveWeight());
  }
  async function loadRiggedOperator(){
   let source=null,bodyScene=null;
   try{
+   // Use the complete soldier with its own native animation rig. The separate
+   // tactical-suit GLB has an incompatible skeleton and is not retargeted.
    source=await loader.loadAsync(new URL('soldier.glb',assetRoot).href);
-   bodyScene=source.scene;let clips=source.animations;
-   try{
-    const tactical=await loader.loadAsync(new URL('soldier_tac.glb',assetRoot).href);
-    const retargeted=retargetRigClips(source.animations,source.scene,tactical.scene);
-    if(retargeted.some(clip=>clip.tracks.length)){
-     bodyScene=tactical.scene;clips=retargeted;
-    }
-   }catch(error){
-    console.warn('KINETIC tactical body retarget unavailable; using the rigged base soldier.',error);
-   }
+   bodyScene=source.scene;
+   const clips=source.animations;
+   const hasAny=(...names)=>names.some(name=>clips.some(clip=>clip.name===name));
+   if(!hasAny('aim_idle','idle'))throw new Error('Soldier model is missing a weapon-ready idle pose');
+   if(!hasAny('aim_walk','walk'))throw new Error('Soldier model is missing a walking clip');
+   rigged.animationSource='soldier-native';
+   rigged.parts=['soldier character'];
    bodyScene.updateMatrixWorld(true);
    const bounds=new THREE.Box3().setFromObject(bodyScene);
    let minY=bounds.min.y,maxY=bounds.max.y;
    bodyScene.traverse(o=>{
     if(o.isBone&&rigBoneKey(o.name)==='HeadTop_End'){
-     const y=o.getWorldPosition(new THREE.Vector3()).y;if(Number.isFinite(y))maxY=Math.max(maxY,y);
+     const y=o.getWorldPosition(new THREE.Vector3()).y;
+     if(Number.isFinite(y))maxY=Math.max(maxY,y);
     }
    });
    const height=Math.max(.1,maxY-minY),scale=1.8/height;
-   bodyScene.scale.setScalar(scale);bodyScene.position.y=-minY*scale;bodyScene.rotation.y=Math.PI;
+   const size=bounds.getSize(new THREE.Vector3());
+   rigged.debugMetrics={unscaledHeight:height,scale,bounds:{x:size.x,y:size.y,z:size.z},minY,maxY};
+   bodyScene.scale.setScalar(scale);
+   bodyScene.position.y=-minY*scale;
+   bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
-   rigged.body=bodyScene;rigged.root.add(bodyScene);
+   rigged.body=bodyScene;
+   rigged.root.add(bodyScene);
+   rigged.handDriven=false;
    createRiggedActions(bodyScene,clips);
-   rigged.weaponMount=new THREE.Group();rigged.weaponMount.name='operator-weapon-mount';
-   rigged.weaponMount.position.set(0,1.30,0);rigged.root.add(rigged.weaponMount);
+   rigged.mixer.update(1/60);
+   rigged.mixer.setTime(0);
+   const missingActions=['idle','walk','run','jump'].filter(name=>!rigged.lowerActions[name]);
+   if(missingActions.length)throw new Error('Soldier model is missing required locomotion clips: '+missingActions.join(', '));
+   rigged.weaponMount=new THREE.Group();
+   rigged.weaponMount.name='operator-weapon-mount';
+   rigged.weaponMount.position.set(0,1.30,0);
+   rigged.root.add(rigged.weaponMount);
    for(const model of guns.values()){
-    model.root.position.set(.16,.02,-.23);model.root.scale.setScalar(.72);
+    model.root.position.set(.16,.02,-.23);
+    model.root.scale.setScalar(.72);
     model.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     rigged.weaponMount.add(model.root);
    }
-   rigged.ready=true;rigged.root.visible=false;agent.root.visible=false;
-   if(bodyScene!==source.scene)source.scene.traverse(o=>{
-    if(o.isMesh){o.geometry?.dispose?.();for(const material of(Array.isArray(o.material)?o.material:[o.material])){for(const value of Object.values(material||{}))if(value?.isTexture)value.dispose();material?.dispose?.();}}
-   });
+   const warmStarted=performance.now();
+   rigged.root.visible=true;
+   const hiddenMeshes=[];
+   const isOperatorMesh=object=>rigged.root.getObjectById(object.id)===object;
+   try{
+    scene.traverse(object=>{if(object.isMesh&&!isOperatorMesh(object)){hiddenMeshes.push([object,object.visible]);object.visible=false;}});
+    const warmCamera=camera.clone();
+    warmCamera.position.set(rigged.root.position.x+.72,rigged.root.position.y+2.02,rigged.root.position.z+4.2);
+    warmCamera.lookAt(rigged.root.position.x,rigged.root.position.y+.95,rigged.root.position.z);
+    warmCamera.updateMatrixWorld(true);
+    if(renderer&&typeof renderer.compileAsync==='function')await renderer.compileAsync(scene,warmCamera);
+    else if(renderer&&typeof renderer.compile==='function')renderer.compile(scene,warmCamera);
+    if(renderer){
+     const target=new THREE.WebGLRenderTarget(16,16,{depthBuffer:true,stencilBuffer:false});
+     const previousTarget=renderer.getRenderTarget(),previousAutoClear=renderer.autoClear;
+     const shadowMap=renderer.shadowMap,previousShadowAuto=shadowMap?.autoUpdate,previousShadowNeeds=shadowMap?.needsUpdate;
+     try{
+      renderer.setRenderTarget(target);renderer.autoClear=true;
+      if(shadowMap?.enabled){shadowMap.autoUpdate=true;shadowMap.needsUpdate=true;}
+      renderer.render(scene,warmCamera);
+     }finally{
+      renderer.setRenderTarget(previousTarget);renderer.autoClear=previousAutoClear;
+      if(shadowMap){shadowMap.autoUpdate=previousShadowAuto;shadowMap.needsUpdate=previousShadowNeeds;}
+      target.dispose();
+     }
+    }
+    rigged.prewarmed=!!renderer;
+   }finally{
+    for(const [object,visible]of hiddenMeshes)object.visible=visible;
+    rigged.root.visible=false;
+   }
+   rigged.prewarmMs=performance.now()-warmStarted;
+   if(!rigged.prewarmed)throw new Error('Operator renderer warm-up could not be completed');
+   rigged.ready=true;
+   agent.root.visible=false;
+   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-ready',{detail:{
+    parts:rigged.parts.slice(),weaponReadyPose:rigged.weaponReadyPose,animationSource:rigged.animationSource,
+    prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,actions:Object.keys(rigged.lowerActions),upperActions:Object.keys(rigged.upperActions)
+   }}));
   }catch(error){
-   console.error('KINETIC rigged operator failed to load; keeping the procedural fallback.',error);
+   rigged.loadError=String(error);
+   console.error('KINETIC human operator failed to load; keeping the complete procedural fallback.',error);
+   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-fallback',{detail:{reason:rigged.loadError}}));
   }
  }
  loadRiggedOperator();
  return{
   agent,
+  isAvailable(){return rigged.ready||!!rigged.loadError;},
+  isOperatorReady(){return rigged.ready&&rigged.prewarmed;},
+  debugState(){return{
+   ready:rigged.ready,prewarmed:rigged.prewarmed,prewarmMs:rigged.prewarmMs,rootVisible:rigged.root.visible,
+   rootPosition:rigged.root.position.toArray(),rootRotationY:rigged.root.rotation.y,
+   bodyScale:rigged.body?.scale.toArray()||null,bodyPosition:rigged.body?.position.toArray()||null,
+   metrics:rigged.debugMetrics,weaponReadyPose:rigged.weaponReadyPose,
+   motion:rigged.currentMotion?{speed:rigged.currentMotion.speed,forward:rigged.currentMotion.forward,lateral:rigged.currentMotion.lateral,weights:{...rigged.currentMotion.weights}}:null,
+   lowerActions:Object.keys(rigged.lowerActions),lowerWeights:Object.fromEntries(Object.entries(rigged.lowerActions).map(([name,action])=>[name,action.getEffectiveWeight()])),upperActions:Object.keys(rigged.upperActions),upperWeights:Object.fromEntries(Object.entries(rigged.upperActions).map(([name,action])=>[name,action.getEffectiveWeight()])),
+   leftHand:rigged.leftHand?.getWorldPosition(new THREE.Vector3()).toArray()||null,
+   rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
+  };},
   muzzlePosition(out){(rigged.ready?rigged.root:agent.root).updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
   fire(time){fireUntil=time+.055;},
   hide(){agent.root.visible=false;rigged.root.visible=false;},
@@ -287,17 +560,23 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat}){
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
     rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
     rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
-    const motion=riggedMotionWeights(p),blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
-    for(const [name,action]of Object.entries(rigged.lowerActions))targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+    const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*9),targets=new Map();
+    for(const [name,action]of Object.entries(rigged.lowerActions)){
+     targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+    }
+    for(const action of Object.values(rigged.upperActions))targets.set(action,1);
     for(const [action,current]of rigged.actionWeights){
-     const target=action===rigged.upperAction?1:(targets.get(action)||0),next=current+(target-current)*blend;
+     const next=current+((targets.get(action)||0)-current)*blend;
      action.setEffectiveWeight(next);rigged.actionWeights.set(action,next);
     }
     const scaleTime=(name,denominator,min,max)=>{
-     const action=rigged.lowerActions[name];if(action&&motion.weights[name]>0)action.timeScale=Math.max(min,Math.min(max,motion.speed/denominator));
+     if(motion.weights[name]<=0)return;
+     const value=Math.max(min,Math.min(max,motion.speed/denominator));
+     const action=rigged.lowerActions[name];if(action)action.timeScale=value;
     };
-    scaleTime('walk',1.8,.75,1.8);scaleTime('run',4.8,.75,1.65);scaleTime('sprint',6.2,.8,1.7);scaleTime('crouchWalk',1.6,.8,1.8);
+    scaleTime('walk',1.8,.78,1.25);scaleTime('run',4.8,.82,1.22);scaleTime('sprint',6.2,.85,1.22);scaleTime('crouchWalk',1.6,.82,1.25);scaleTime('walkBack',2.0,.82,1.22);scaleTime('strafeLeft',2.7,.82,1.22);scaleTime('strafeRight',2.7,.82,1.22);
     rigged.mixer.update(dt);
+
    }else{
     rigged.root.visible=false;agent.root.visible=true;
     agents.update(agent,{...p,id:0,role:'rifleman',state:'active',stance:Math.max(0,(1.64-p.eye)/.4),reloadTime:p.reload,reloadTotal:p.reloadTotal,aimPitch:p.pitch,hit:0},dt,time,camera,reducedMotion);

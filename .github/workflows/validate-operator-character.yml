@@ -1,0 +1,40 @@
+name: Validate operator character changes
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Check out KINETIC
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate source modules and interface IDs
+        run: npm run check
+      - name: Run automated regression suite
+        run: npm test
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1
+          npx playwright install --with-deps chromium
+      - name: Verify the complete human operator in a real TPP session
+        timeout-minutes: 8
+        run: node scripts/verify-operator-runtime.mjs
+      - name: Upload TPP verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetic-human-operator-tpp
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7

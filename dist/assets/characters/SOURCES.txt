@@ -10,7 +10,7 @@ soldier.glb
   "FREE [Military Soldier] RIGGED" by BAMEN.
   Sketchfab: https://sketchfab.com/3d-models/free-military-soldier-rigged-e9c56308a67d4a3db62e914fafa4d198
   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
-  Used as the source skeleton and animation clip library.
+  Used as the complete in-game soldier character and its native animation library.
 
 Animation data:
   Quaternius Universal Animation Library 1 & 2 (Standard) — CC0.

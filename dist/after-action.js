@@ -27,7 +27,7 @@ export function buildAfterActionReport(input={}){
  if(bestWeapon)notes.push(`${bestWeapon.name} led your loadout with ${bestWeapon.damage.toLocaleString()} damage dealt.`);
  return{mission:String(input.mission||'Operation'),map:String(input.map||'Unknown map'),difficulty:String(input.difficulty||'standard').toUpperCase(),
   seconds:Math.max(0,Number(input.seconds)||0),score:integer(input.score),grade,gradeScore,shots,hits,accuracy,kills,headshots,headshotRate,
-  objectivesCompleted,objectivesTotal,objectiveRate,health,damageTaken:integer(input.damageTaken),damageDealt,
+  objectivesCompleted,objectivesTotal:objectiveTotal,objectiveRate,health,damageTaken:integer(input.damageTaken),damageDealt,
   distance:Math.round(Math.max(0,Number(input.distance)||0)*10)/10,healed:integer(input.healed),barrelKills:integer(input.barrelKills),bestWeapon,weapons,notes:notes.slice(0,4)};
 }
 export function renderAfterActionReport(root,report){

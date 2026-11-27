@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.26.1 · rigged tactical soldier operator · tap-to-select armory · improved jump · 4 combat maps · Solo PvE**
+**Version 0.28.1 · cohesive tactical soldier · stable weapon-ready TPP pose · lower-body locomotion · tap-to-select armory · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
@@ -21,7 +21,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 ### Core features
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
-- **Rigged tactical operator:** loads the included detailed soldier GLB, retargets Mixamo-compatible idle / walk / run / sprint / crouch / jump clips to its body rig, and mounts KINETIC's existing weapons to the third-person operator. The procedural player remains a safe loading fallback.
+- **Tactical operator:** uses one cohesive tactical-soldier model rather than layering a separate skin body under jacket/jeans meshes. Retargeted lower-body clips drive walking, running, sprinting, and jumping while the upper body keeps the rifle-ready aim pose; the TPP weapon stays on a stable shoulder/torso mount instead of chasing swinging hands.
 - **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
@@ -29,6 +29,10 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 - **Replayable modes:** eight missions per map, endless survival, a daily seeded challenge, and safe or live-fire training.
 - **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
 - **Clear match setup:** all four maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
+
+### Character asset credits
+
+The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0. The separate tactical-suit source by DanlyVostok is retained with attribution but is not used in the current player build. Full provenance is recorded in `dist/assets/characters/SOURCES.txt`.
 
 ## Quick start
 
