@@ -241,6 +241,8 @@ function consumeEvents(){
   if(e.type==='frontlineStart'){sound.sound('round');say('FRONTLINE · FOLLOW THE AMBER ZONE · T TO PAUSE',3);}
   if(e.type==='frontlineZone'){sound.sound('round');say(`NEW CONTROL ZONE · ${e.label.toUpperCase()} · ${e.squad.toUpperCase()}`,3.5);}
   if(e.type==='frontlineSecured'){shadowBudget.invalidate();sound.sound('pickup');say('ZONE SECURED · +250 · FIELD SUPPLIES RESTORED',3.5);}
+  if(e.type==='frontlineStreak'){sound.sound('pickup');say(`${e.streak}× STREAK · ${e.reward}`,2.6);}
+  if(e.type==='enemyGrenade'){sound.sound('fragThrow');say('INCOMING FRAG · MOVE',1.8);}
   if(e.type==='frontlinePressure'){sound.sound('round');say(`PRESSURE ${e.tier} · UP TO ${e.cap} HOSTILES`,3);}
   if(e.type==='frontlineComplete'){frontlineUI.completed(e.result);sound.sound(e.result.reason==='defeated'?'lost':'round');openFrontline();}
   if(e.type==='combatStart'){sound.sound('round');say(`ENDLESS TRAINING · UP TO ${e.cap} OPPONENTS · T TO LEAVE`,3);}
@@ -356,7 +358,7 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story')resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-4]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
+ if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-5]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
  if((code==='KeyQ'||code==='KeyE')&&settings.peekMode==='toggle'){const side=code==='KeyQ'?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});

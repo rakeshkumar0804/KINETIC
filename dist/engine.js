@@ -82,8 +82,8 @@ function spawnHostile(g,initial=false){
  const choices=hidden.length?hidden:pool.filter(s=>initial||len(s,p)>34);if(!choices.length)return false;
  choices.sort((a,b)=>(len(a,p)+len(a,m.focus)*.35)-(len(b,p)+len(b,m.focus)*.35));
  const spawn=choices[Math.min(choices.length-1,Math.floor(random(g)*Math.min(3,choices.length)))],n=g.missionSpawned++,slot=g.combat||g.frontline||g.story?n%m.cap:n;
- const role=g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
- const hp={rifleman:100,rusher:90,marksman:100,heavy:200}[role];
+ const role=g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%6===5?'grenadier':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
+ const hp={rifleman:100,rusher:90,marksman:100,heavy:200,grenadier:115}[role];
  const e={id:++g.serial,x:spawn.x,y:floorHeight(spawn.x,spawn.z),z:spawn.z,eye:1.62,hp,maxHp:hp,yaw:0,vx:0,vz:0,state:'patrol',role,alert:0,aim:0,cooldown:initial?.6+slot*.12:.65,deploy:initial?0:1.2,burst:0,shotTimer:0,strife:n%2?1:-1,lastAttackAt:-1,fireReady:false,decision:.3+slot*.2,path:[],pathTimer:0,flank:n%2?1:-1,hit:0,deadFor:0};
  const patrols=[...PATROLS].sort((a,b)=>len(a,spawn)-len(b,spawn));
  Object.assign(e,{lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...patrols[0]},patrolRoute:patrols.slice(0,3),patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
@@ -133,7 +133,7 @@ export function throwFrag(g){
 }
 export function explodeFrag(g,b){
  trainingBlast(g,b);const origin={x:b.x,y:b.y+.12,z:b.z};g.events.push({type:'explosion',...origin});
- for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y+.8-b.y);if(e.hp<=0||d>=FRAG.radius||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;const damage=fragDamage(d);e.hp-=damage;e.hit=.25;e.lastSeen={x:g.player.x,z:g.player.z};e.contactAge=0;e.alert=1;e.stagger=.4;e.aim=0;e.burst=0;g.events.push({type:'hit',head:false,armored:e.role==='heavy',damage,x:e.x,y:e.y+1,z:e.z});if(e.hp<=0)kill(g,e,false);}
+ if(!b.fromEnemy)for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y+.8-b.y);if(e.hp<=0||d>=FRAG.radius||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;const damage=fragDamage(d);e.hp-=damage;e.hit=.25;e.lastSeen={x:g.player.x,z:g.player.z};e.contactAge=0;e.alert=1;e.stagger=.4;e.aim=0;e.burst=0;g.events.push({type:'hit',head:false,armored:e.role==='heavy',damage,x:e.x,y:e.y+1,z:e.z});if(e.hp<=0)kill(g,e,false);}
  const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y+.8-b.y);if(d<FRAG.radius&&lineOfSight(origin,eye(p)))damagePlayer(g,fragDamage(d,true),b);
  for(const barrel of g.barrels)if(barrel.hp>0&&len(barrel,b)<5&&lineOfSight(origin,{x:barrel.x,y:barrel.y+.7,z:barrel.z}))detonate(g,barrel);
 }
@@ -341,6 +341,12 @@ function updateEnemies(g,dt){
   }
   // Rotate firing slots by last engagement, so an early array entry cannot
   // repeatedly jump the queue. Readiness from later agents is at most one tick old.
+  if(e.role==='grenadier'&&canSee&&e.alert>=1&&distance>=9&&distance<=28&&g.time>=(e.grenadeAt??4)&&e.aim===0&&e.cooldown<=0){
+   e.grenadeAt=g.time+(profile.grenadeCooldown||12);e.cooldown=Math.max(e.cooldown,1.1);
+   const o={x:e.x,y:e.y+e.eye-.2,z:e.z},dx=p.x-o.x,dz=p.z-o.z,horiz=Math.max(1,Math.hypot(dx,dz)),speed=Math.min(18,Math.max(8,horiz*1.05));
+   g.grenades.push({id:++g.serial,x:o.x,y:o.y,z:o.z,vx:dx/horiz*speed,vy:Math.max(4.5,horiz*.28+(p.y-o.y)*.5),vz:dz/horiz*speed,fuse:2.6,bounces:0,fromEnemy:true});
+   g.events.push({type:'enemyGrenade',id:e.id,x:e.x,y:e.y+1.4,z:e.z});
+  }
   e.fireReady=canSee&&e.alert>=1&&e.cooldown<=0&&e.aim===0;
   const attackers=g.enemies.filter(ally=>ally!==e&&ally.hp>0&&(ally.burst>0||ally.aim>0)).length;
   const hasPriority=!g.enemies.some(ally=>ally!==e&&ally.hp>0&&ally.fireReady&&((ally.lastAttackAt??-1)<(e.lastAttackAt??-1)||((ally.lastAttackAt??-1)===(e.lastAttackAt??-1)&&ally.id<e.id)));

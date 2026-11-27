@@ -30,9 +30,9 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   barrel(root,.062,.15,-.18,.021,.07,black);part(root,-.055,.145,-.18,.018,.04,.08,black,.004);
   mesh(new THREE.SphereGeometry(.003,8,6),new THREE.MeshBasicMaterial({color:'#ff9d6a',depthTest:false}),root,0,.19,-.181);
  }
- for(const id of ['rifle','smg','shotgun','marksman']){
-  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(.68);root.visible=false;camera.add(root);
-  const finish=dmr?tan:smg?black:steel,end=smg?-.83:shotgun?-1.28:dmr?-1.38:-1.13;
+ for(const id of ['rifle','smg','shotgun','marksman','lmg']){
+  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',lmg=id==='lmg',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(.68);root.visible=false;camera.add(root);
+  const finish=dmr?tan:smg?black:lmg?polymer:steel,end=smg?-.83:shotgun?-1.28:dmr?-1.38:lmg?-1.34:-1.13;
   // Beveled receiver, lower assembly and adjustable shoulder stock.
   part(root,0,.015,-.13,.116,.15,smg?.42:.50,finish,.014);part(root,0,-.08,-.09,.105,.085,.36,black,.01);barrel(root,0,.026,.25,.037,.30,black);
   profile([[-.18,.055],[-.32,.06],[-.46,.03],[-.48,-.15],[-.42,-.18],[-.30,-.10],[-.21,-.10]],.09,shotgun?wood:polymer,root,0,.015,0);
@@ -46,14 +46,14 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   part(root,.075,-.003,-.24,.025,.022,.04,finish,.005);part(root,.068,.045,.075,.055,.025,.035,black,.004);
   for(const z of [-.22,.04])barrel(root,.061,-.056,z,.009,.005,edge).rotation.y=Math.PI/2;
   part(root,.062,-.086,.022,.014,.012,.052,edge,.003).rotation.x=-.5;
-  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':'K-30 / 5.56',.064,-.025,.045);
+  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',.064,-.025,.045);
   // The camera-facing side carries a machined plate, receiver seams and controls.
   part(root,-.061,.022,-.12,.007,.086,.29,finish,.006);
   part(root,-.066,.052,-.12,.004,.008,.27,edge,.002);
   for(const z of [-.235,-.015]){const pin=barrel(root,-.068,.025,z,.007,.008,black);pin.rotation.y=Math.PI/2;}
   part(root,-.064,-.063,.055,.014,.037,.063,black,.004);part(root,-.074,-.063,.055,.006,.009,.043,edge,.002).rotation.x=-.55;
   part(root,-.064,-.057,-.18,.009,.022,.052,edge,.003);part(root,-.065,-.09,-.12,.009,.018,.09,black,.003);
-  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':'K-30 / 5.56',-.067,.008,-.12);
+  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',-.067,.008,-.12);
   rail(root,smg?.06:.09,smg?-.56:-.69);
   // Octagonal handguards, recessed ventilation slots and separate barrel assembly.
   const handguard=new THREE.Group();root.add(handguard);const front=smg?-.48:shotgun?-.65:-.60;
@@ -66,8 +66,8 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   if(!shotgun){part(root,0,.06,barrelStart-.025,.055,.06,.065,black,.006);barrel(root,0,.065,(front+barrelStart)/2,.007,Math.abs(front-barrelStart),edge);}
   // Entire magazine moves during reload, including the extension and baseplate.
   const magazine=new THREE.Group();magazine.position.set(0,-.19,-.14);root.add(magazine);const standardMag=new THREE.Group(),extendedMag=new THREE.Group();magazine.add(standardMag,extendedMag);
-  function makeMagazine(parent,extended){const length=smg?(extended?.37:.29):dmr?(extended?.27:.17):(extended?.36:.26),depth=smg?.105:dmr?.165:.145;
-   profile([[depth/2,.11],[-depth/2,.11],[-depth/2-.012,-length*.55],[-depth/2-.055,-length+.08],[depth/2-.025,-length+.08],[depth/2+.012,-length*.55]],.076,smg?black:dmr?steel:polymer,parent,0,0,0);
+  function makeMagazine(parent,extended){const length=smg?(extended?.37:.29):dmr?(extended?.27:.17):lmg?(extended?.28:.23):(extended?.36:.26),depth=smg?.105:dmr?.165:lmg?.21:.145;
+   profile([[depth/2,.11],[-depth/2,.11],[-depth/2-.012,-length*.55],[-depth/2-.055,-length+.08],[depth/2-.025,-length+.08],[depth/2+.012,-length*.55]],lmg?.135:.076,smg?black:dmr?steel:polymer,parent,0,0,0);
    for(let j=0;j<4;j++)for(const x of [-.041,.041])part(parent,x,-.025-j*length*.19,-.012-j*.008,.004,.01,depth*.72,edge,.002);
    part(parent,0,-length+.075,.025,.087,.024,depth*.95,black,.005).rotation.x=-.13;
    if(extended)part(parent,0,-length+.06,.027,.09,.025,depth,tan,.004).rotation.x=-.13;

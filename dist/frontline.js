@@ -3,7 +3,7 @@ import {PLAYER_SPAWN,floorHeight} from './world.js?v=22.4';
 import {FRONTLINE_ZONES} from './frontline-zones.js?v=22.4';
 export const FRONTLINE_LIMITS=Object.freeze({zoneTime:75,pressureTime:90,hold:15,cache:30,pickups:24,pickupLife:45,maxEnemies:10});
 const BASE_CAP={recruit:4,standard:5,veteran:6};
-const SQUADS=[{name:'Mixed squad',roles:['rifleman','rusher','rifleman','marksman','heavy']},{name:'Assault squad',roles:['rusher','rifleman','rusher','heavy','rifleman']},{name:'Long-range squad',roles:['rifleman','marksman','rifleman','heavy','marksman']}];
+const SQUADS=[{name:'Mixed squad',roles:['rifleman','rusher','rifleman','marksman','heavy']},{name:'Assault squad',roles:['rusher','rifleman','grenadier','heavy','rifleman']},{name:'Long-range squad',roles:['rifleman','marksman','grenadier','heavy','marksman']}];
 export const utcDay=(date=new Date())=>date.toISOString().slice(0,10);
 export function dailySeed(map,difficulty,day=utcDay()){let seed=2166136261;for(const c of `frontline-v1/${map}/${difficulty}/${day}`)seed=Math.imul(seed^c.charCodeAt(0),16777619);return seed>>>0;}
 function random(f){f.seed=(Math.imul(f.seed,1664525)+1013904223)>>>0;return f.seed/4294967296;}
@@ -30,6 +30,10 @@ export function startFrontline(g,{daily=false,day=utcDay(),seed=g.seed}={}){
 export function recordFrontlineKill(g,base){
  const f=g.frontline;if(!f||f.state!=='fighting')return base;
  f.streak++;f.bestStreak=Math.max(f.bestStreak,f.streak);f.streakLeft=10;f.multiplier=f.streak>=10?3:f.streak>=6?2:f.streak>=3?1.5:1;
+ const p=g.player;
+ if(f.streak===3){const w=configuredWeapon(p.weapon,p.extendedMags),a=p.inventory[w.id];a.reserve=Math.min(w.maxReserve,a.reserve+w.magazine);g.events.push({type:'frontlineStreak',streak:3,reward:'AMMO RESUPPLY'});}
+ else if(f.streak===6){p.frags=Math.min(2,p.frags+1);p.smokes=Math.min(2,p.smokes+1);g.events.push({type:'frontlineStreak',streak:6,reward:'ORDNANCE DROP'});}
+ else if(f.streak===10){p.medkits=Math.min(3,p.medkits+1);p.hp=Math.min(100,p.hp+25);g.events.push({type:'frontlineStreak',streak:10,reward:'FIELD MEDKIT'});}
  return Math.round(base*f.multiplier);
 }
 function fieldReward(g){
