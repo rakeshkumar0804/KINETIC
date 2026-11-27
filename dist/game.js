@@ -46,7 +46,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#7e8585');scene.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);camera.rotation.order='YXZ';scene.add(camera);
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
-const settings={adaptiveResolution:true,performance:false,sensitivity:1,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1};
+const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}'));}catch{}
 if(!DIFFICULTIES[settings.difficulty])settings.difficulty='standard';settings.weapon=weaponById(settings.weapon).id;settings.extendedMags=settings.extendedMags!==false;
 settings.perspective=settings.perspective==='tpp'?'tpp':'fpp';settings.shoulder=settings.shoulder===-1?-1:1;
@@ -332,6 +332,11 @@ function setPerspective(value,source='unknown'){
 perspectiveSelect.onchange=e=>setPerspective(e.target.value,'settings-select');
 $('peek-mode').value=settings.peekMode;$('peek-mode').onchange=e=>{settings.peekMode=e.target.value;peekToggle=0;saveSettings();};
 $('sensitivity').value=settings.sensitivity;$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';$('sensitivity').oninput=e=>{settings.sensitivity=Number(e.target.value);$('sensitivity-value').textContent=settings.sensitivity.toFixed(1)+'×';saveSettings();};
+settings.fov=Math.min(100,Math.max(65,Number(settings.fov)||76));
+$('fov').value=settings.fov;$('fov-value').textContent=settings.fov+'°';$('fov').oninput=e=>{settings.fov=Number(e.target.value);$('fov-value').textContent=settings.fov+'°';saveSettings();};
+$('export-saves').onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('kinetic-'))data[k]=localStorage.getItem(k);}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='kinetic-saves.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('import-saves').onclick=()=>$('import-saves-file').click();
+$('import-saves-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());for(const [k,v]of Object.entries(data))if(k.startsWith('kinetic-')&&typeof v==='string')localStorage.setItem(k,v);location.reload();}catch{say('INVALID SAVE FILE',2.5);}e.target.value='';};
 for(const channel of ['music','effects']){$(channel+'-volume').value=settings[channel];$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';$(channel+'-volume').oninput=e=>{settings[channel]=Number(e.target.value);$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';sound.start();sound.levels();saveSettings();};}
 $('adaptive-resolution').checked=settings.adaptiveResolution;$('adaptive-resolution').onchange=e=>{settings.adaptiveResolution=e.target.checked;resolution.reset();applyResolution();saveSettings();};
 $('performance-toggle').checked=settings.performance;$('performance-toggle').onchange=e=>{settings.performance=e.target.checked;saveSettings();};
@@ -405,7 +410,7 @@ function frame(){
    lookTarget:tppLookTarget,
    model:playerView.debugState()
   };
-  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const fov=(thirdPersonActive?64:76)-aimBlend*(thirdPersonActive?5:w.zoom)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));const baseFov=thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76);const fov=baseFov-aimBlend*(thirdPersonActive?5:w.zoom)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
   if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;

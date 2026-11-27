@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createGame,step,shoot,reload,switchWeapon,advanceMission,currentWeapon,resupply,enemyBulletDamage} from '../dist/engine.js';
 import {WEAPONS,MISSIONS} from '../dist/operations.js';
 
-const capacities={rifle:40,smg:50,shotgun:10,marksman:20};
+const capacities={rifle:40,smg:50,shotgun:10,marksman:20,lmg:90};
 const advance=(g,seconds)=>{for(let t=0;t<seconds-1e-7;t+=1/120)step(g,{},1/120);};
 
 test('Extended magazines load, fire and reload at their own capacity without creating ammo',()=>{

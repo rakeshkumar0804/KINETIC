@@ -34,7 +34,7 @@ test('Mesh batching preserves geometry, UVs and animated children',()=>{
 });
 test('All detailed first-person weapons stay below 25 normal mesh draws and keep reload/bolt parts attached',()=>{
  const camera=new THREE.PerspectiveCamera(),models=buildWeaponModels({THREE,camera,muzzleMat:new THREE.MeshBasicMaterial({transparent:true})});let shared=null;
- const expected={rifle:8772,smg:8068,shotgun:7756,marksman:10708};
+ const expected={rifle:8772,smg:8068,shotgun:7756,marksman:10708,lmg:8772};
  for(const[id,m]of models){m.setExtended(true);m.root.visible=true;let count=0,triangles=0;m.root.traverseVisible(o=>{if(o.isMesh){count++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
   assert.ok(count<=25,id+': '+count);assert.equal(triangles,expected[id],'batching retains the original model surface');
   m.animateBolt(1);assert.ok(m.bolt.parent);assert.ok(m.bolt.position.z>-.1);m.animateReload({reload:1,reloadShells:2,shellTimer:.2},{shellTime:.45},.4);assert.ok(m.magazine.parent&&m.handguard.parent);
