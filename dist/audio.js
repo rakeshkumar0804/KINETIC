@@ -32,7 +32,8 @@ export function makeExplosion(sampleRate,seed=71){
 // Original 126 BPM score: drums, syncopated bass, chords and a melodic hook.
 // Every sound is generated locally; there are no external streams or autoplay.
 export class CombatAudio {
- constructor(settings){this.settings=settings;this.ctx=null;this.active=false;this.next=0;this.step=0;this.duckUntil=0;this.ducked=false;}
+ constructor(settings){this.settings=settings;this.ctx=null;this.active=false;this.next=0;this.step=0;this.duckUntil=0;this.ducked=false;this.mapId='district';this.nextAmbient=0;}
+ setMap(mapId){this.mapId=mapId||'district';}
  start(){
   try{
    if(!this.ctx){
@@ -90,6 +91,11 @@ export class CombatAudio {
   const c=this.ctx;if(c.state!=='running')return;if(this.next<c.currentTime-.2)this.next=c.currentTime+.04;
   const duck=c.currentTime<this.duckUntil;if(duck!==this.ducked){this.ducked=duck;this.music.gain.setTargetAtTime(this.settings.music*(active?1:.24)*(duck?.3:1),c.currentTime,duck?.025:.2);}
   if(!active){this.next=c.currentTime+.06;return;}
+  if(this.settings.sound&&this.settings.effects>0&&c.currentTime>=this.nextAmbient){
+   this.nextAmbient=c.currentTime+2.4;
+   const env=this.mapId==='harbor'?[260,'lowpass',.028]:this.mapId==='quarry'?[620,'bandpass',.022]:this.mapId==='citadel'?[380,'bandpass',.024]:[180,'lowpass',.02];
+   this.noise(c.currentTime,2.3,env[2],env[0],this.effects,env[1]);
+  }
   while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/126/4;}
  }
  beat(step,t){

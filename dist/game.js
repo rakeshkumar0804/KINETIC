@@ -29,7 +29,7 @@ import {buildBallistics} from './ballistics-view.js?v=26.1';
 import { CombatAudio,acousticSpace } from './audio.js?v=26.1';
 import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=26.1';
 import { buildWeaponModels } from './weapons-view.js?v=26.1';
-import { MovementInput, keyCode } from './input.js?v=26.1';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=26.1';
 import {MAP,ROOFS} from './world.js?v=26.1';
 import {handlingFor} from './combat-feel.js?v=26.1';
 import {rockOutline} from './rock-shape.js?v=26.1';
@@ -46,15 +46,17 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#7e8585');scene.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);camera.rotation.order='YXZ';scene.add(camera);
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
-const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1};
+const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}'));}catch{}
+settings.binds={...DEFAULT_BINDS,...(settings.binds&&typeof settings.binds==='object'?settings.binds:{})};
+const bind=action=>settings.binds[action]||DEFAULT_BINDS[action];
 if(!DIFFICULTIES[settings.difficulty])settings.difficulty='standard';settings.weapon=weaponById(settings.weapon).id;settings.extendedMags=settings.extendedMags!==false;
 settings.perspective=settings.perspective==='tpp'?'tpp':'fpp';settings.shoulder=settings.shoulder===-1?-1:1;
 const progressKey=progressStorageKey(MAP.id);
 let progress=cleanProgress(null);try{progress=cleanProgress(JSON.parse(localStorage.getItem(progressKey)||'null'));}catch{}
 let selectedMission=unlockedMission(progress,settings.difficulty);
 const saveSettings=()=>{try{localStorage.setItem('kinetic-combat-settings',JSON.stringify(settings));}catch{}};
-const sound=new CombatAudio(settings);
+const sound=new CombatAudio(settings);sound.setMap(MAP.id);
 let game=createGame(),mode='menu',panelFrom='menu',time=0,lastUi=0,toastUntil=0,recoil=0,footsteps=0,lookDragging=false,fireHeld=false,aimHeld=false,aimBlend=0,hitUntil=0,killUntil=0,damageUntil=0,lockWasActive=false,endAt=0,peekToggle=0,healUntil=0,sprintBlend=0,missionTelemetry={weapons:{}};
 if(typeof window!=='undefined'&&window.__kineticDebugEnabled){
  window.__kineticSetLook=(yaw=0,pitch=0)=>{
@@ -337,6 +339,21 @@ $('fov').value=settings.fov;$('fov-value').textContent=settings.fov+'°';$('fov'
 $('export-saves').onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('kinetic-'))data[k]=localStorage.getItem(k);}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='kinetic-saves.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 $('import-saves').onclick=()=>$('import-saves-file').click();
 $('import-saves-file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());for(const [k,v]of Object.entries(data))if(k.startsWith('kinetic-')&&typeof v==='string')localStorage.setItem(k,v);location.reload();}catch{say('INVALID SAVE FILE',2.5);}e.target.value='';};
+let listeningBind=null;
+function renderBinds(){
+ const list=$('keybind-list');list.replaceChildren();
+ const custom=Object.keys(DEFAULT_BINDS).some(k=>bind(k)!==DEFAULT_BINDS[k]);
+ $('binds-summary').textContent=custom?'CUSTOM':'DEFAULT';
+ for(const action of Object.keys(DEFAULT_BINDS)){
+  const label=document.createElement('span');label.textContent=BIND_LABELS[action];
+  const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.style.minWidth='84px';
+  btn.textContent=listeningBind===action?'PRESS KEY...':formatBind(bind(action));
+  btn.onclick=()=>{listeningBind=action;renderBinds();};
+  list.append(label,btn);
+ }
+}
+renderBinds();
+$('reset-binds').onclick=()=>{settings.binds={...DEFAULT_BINDS};listeningBind=null;saveSettings();renderBinds();};
 for(const channel of ['music','effects']){$(channel+'-volume').value=settings[channel];$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';$(channel+'-volume').oninput=e=>{settings[channel]=Number(e.target.value);$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';sound.start();sound.levels();saveSettings();};}
 $('adaptive-resolution').checked=settings.adaptiveResolution;$('adaptive-resolution').onchange=e=>{settings.adaptiveResolution=e.target.checked;resolution.reset();applyResolution();saveSettings();};
 $('performance-toggle').checked=settings.performance;$('performance-toggle').onchange=e=>{settings.performance=e.target.checked;saveSettings();};
@@ -351,7 +368,8 @@ document.addEventListener('pointerlockchange',()=>{const locked=document.pointer
 document.addEventListener('pointerlockerror',()=>{if(mode==='play')$('pointer-hint').hidden=false;});
 // Capture keyboard input before embedding-page shortcuts can consume it.
 window.addEventListener('keydown',e=>{
- const code=keyCode(e);if(!code)return;
+ const code=keyCode(e);if(listeningBind&&mode==='settings'){e.preventDefault();e.stopPropagation();if(code&&code!=='Escape'){settings.binds[listeningBind]=code;saveSettings();}listeningBind=null;renderBinds();return;}
+ if(!code)return;
  if(opening.active){if(code==='Escape'){e.preventDefault();opening.skip();}return;}
  if(lobby.active&&mode==='menu'){if(code==='Escape'){e.preventDefault();lobby.close();}return;}
  if(code==='KeyT'&&game.story){e.preventDefault();if(!e.repeat){if(mode==='story')resume();else if(mode==='play'||mode==='pause')openStory();}return;}
@@ -363,8 +381,8 @@ window.addEventListener('keydown',e=>{
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story')resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;
  e.preventDefault();e.stopPropagation();keys.down(e);
- if(e.repeat)return;if(code==='KeyZ'&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code==='KeyN')setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-5]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code==='KeyR')reload(game);if(code==='KeyX')dash(game,movement());if(code==='KeyH')heal(game);if(code==='KeyG')throwSmoke(game);if(code==='KeyV')throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code==='KeyF'){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
- if((code==='KeyQ'||code==='KeyE')&&settings.peekMode==='toggle'){const side=code==='KeyQ'?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
+ if(e.repeat)return;if(code===bind('shoulder')&&settings.perspective==='tpp'){settings.shoulder*=-1;saveSettings();say(settings.shoulder<0?'LEFT SHOULDER':'RIGHT SHOULDER');}if(code===bind('perspective'))setPerspective(settings.perspective==='fpp'?'tpp':'fpp','KeyN');if(/^Digit[1-5]$/.test(code))switchWeapon(game,WEAPONS[Number(code.slice(-1))-1].id);if(code===bind('reload'))reload(game);if(code===bind('dash'))dash(game,movement());if(code===bind('heal'))heal(game);if(code===bind('smoke'))throwSmoke(game);if(code===bind('frag'))throwFrag(game);if(code==='KeyB'&&game.training)refillTraining(game);if(code==='KeyB'&&game.combat)refillCombatTraining(game);if(code===bind('interact')){if(nearCombatExit(game)){finishCombatTraining(game);consumeEvents();updateHud();return;}const station=nearbyTrainingStation(game);if(station)openRange(station.id);else if(!nearbyObjective(game))resupply(game);}
+ if((code===bind('peekLeft')||code===bind('peekRight'))&&settings.peekMode==='toggle'){const side=code===bind('peekLeft')?-1:1;peekToggle=peekToggle===side?0:side;}consumeEvents();
 },{capture:true});
 window.addEventListener('keyup',e=>{keys.up(e);if(mode==='play'&&keyCode(e)){e.preventDefault();e.stopPropagation();}},{capture:true});
 addEventListener('blur',()=>{if(mode==='play')pause();else clearInput();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();});
@@ -377,8 +395,8 @@ function frame(){
  if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
  if(mode==='play'){
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
-   if(keys.has('ShiftLeft')||keys.has('ShiftRight'))peekToggle=0;
-   step(game,{...movement(),interact:keys.has('KeyF'),peek:settings.peekMode==='hold'?Number(keys.has('KeyE'))-Number(keys.has('KeyQ')):peekToggle,jump:keys.has('Space'),sprint:keys.has('ShiftLeft')||keys.has('ShiftRight'),crouch:keys.has('KeyC')||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
+   if(keys.has(bind('sprint'))||keys.has('ShiftRight'))peekToggle=0;
+   step(game,{...movement(),interact:keys.has(bind('interact')),peek:settings.peekMode==='hold'?Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))):peekToggle,jump:keys.has(bind('jump')),sprint:keys.has(bind('sprint'))||keys.has('ShiftRight'),crouch:keys.has(bind('crouch'))||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const view=eye(p),wantsThirdPerson=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};

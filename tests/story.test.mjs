@@ -38,3 +38,11 @@ test('Chapter 02 (Dry Dock) has separate checkpoints and is playable end-to-end'
  const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','harbor'],{encoding:'utf8',timeout:60000});
  assert.match(result,/"map":"harbor".*"result":"extracted"/);
 });
+test('Chapter 03 (Redstone Quarry) has separate checkpoints and is playable end-to-end',()=>{
+ assert.equal(S.STORY_ID_CH03,'black-signal-03');assert.equal(S.STORY_SAVE_KEY_CH03,'kinetic-black-signal-ch03-v1');
+ const ch3=S.storyChapter('quarry');assert.equal(ch3.stages.length,4);
+ const cp3=S.cleanCheckpoint({chapter:S.STORY_ID_CH03,stage:2,difficulty:'standard',elapsed:40,seed:99,stats:{kills:4}},S.STORY_ID_CH03);
+ assert.equal(cp3.stage,2);assert.equal(S.cleanCheckpoint(cp3,S.STORY_ID_CH02),null);
+ const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','quarry'],{encoding:'utf8',timeout:60000});
+ assert.match(result,/"map":"quarry".*"result":"extracted"/);
+});

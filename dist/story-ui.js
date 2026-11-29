@@ -27,7 +27,9 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
   show(){const g=getGame(),s=g.story,r=s.result,won=r?.reason==='extracted';
    $('story-panel-eyebrow').textContent=won?chapter.completeEyebrow:r?'BLACK SIGNAL / SIGNAL LOST':'BLACK SIGNAL / OPERATION PAUSED';$('story-panel-title').textContent=won?chapter.completeTitle:r?'Pick up the signal.':'The city can wait.';
    $('story-panel-copy').textContent=won?chapter.completeCopy:r?`Retry “${stages[s.checkpoint.stage].name}” with full health and supplies. Your earlier checkpoints are safe.`:'Your checkpoint is saved. Resume the fight, retry this checkpoint with fresh supplies, or return to the lobby.';
-   $('story-next').hidden=!won||map.id!=='district';$('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
+   $('story-next').hidden=!won||map.id==='quarry';
+   if(won&&map.id==='harbor'){const next=$('story-next');next.querySelector('h3').textContent='03 / Dustline';next.querySelector('p').textContent='Redstone Quarry. The inland relay. The story continues in Chapter 03.';const link=next.querySelector('a');if(link){link.href='?map=quarry&mode=story';link.textContent='PLAY CHAPTER 03: REDSTONE QUARRY →';}}
+   $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
    $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;
   },
