@@ -424,9 +424,9 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    run:pick('run','ready_run','aim_run','walk'),sprint:pick('sprint','ready_sprint','run','aim_sprint'),
    crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
    crouchWalk:pick('crouch_walk','aim_crouch_walk','walk'),
-   walkBack:pick('aim_walk_back','walk_back','walk'),
-   strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
-   strafeRight:pick('aim_strafe_right','strafe_right','walk'),
+   walkBack:pick('mocap_walk_B@0.7285','aim_walk_back','walk_back','walk'),
+   strafeLeft:pick('mocap_walk_L@0.7455','aim_strafe_left','strafe_left','walk'),
+   strafeRight:pick('mocap_walk_R@0.7148','aim_strafe_right','strafe_right','walk'),
    jump:chooseNativeJumpClip(clips)
   };
   const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
@@ -601,7 +601,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      const lower=rigged.lowerActions[name];if(lower)lower.timeScale=value;
      const upper=rigged.upperActions[name];if(upper)upper.timeScale=value;
     };
-    scaleTime('walk',2.4,.75,1.25);scaleTime('run',5.0,.82,1.22);scaleTime('sprint',6.8,.85,1.22);scaleTime('crouchWalk',1.8,.82,1.25);scaleTime('walkBack',2.2,.82,1.22);scaleTime('strafeLeft',3.0,.82,1.22);scaleTime('strafeRight',3.0,.82,1.22);
+    scaleTime('walk',2.4,.75,1.25);scaleTime('run',5.0,.82,1.22);scaleTime('sprint',6.8,.85,1.22);scaleTime('crouchWalk',1.8,.82,1.25);scaleTime('walkBack',2.8,.82,1.25);scaleTime('strafeLeft',4.5,.85,1.35);scaleTime('strafeRight',4.5,.85,1.35);
     rigged.mixer.update(dt);
     if(rigged.handDriven){
      rigged.root.updateMatrixWorld(true);
