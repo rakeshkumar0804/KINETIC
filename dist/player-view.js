@@ -6,15 +6,28 @@ import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
 export function splitRigClip(clip,upper){
- const tracks=clip.tracks.filter(track=>{
+ const tracks=[];
+ for(const track of clip.tracks){
   const dot=track.name.lastIndexOf('.');
   const bone=track.name.slice(0,dot),property=track.name.slice(dot+1);
   // KINETIC physics owns player translation. Root-motion translation from a
   // baked animation double-translates the mesh and creates sliding/puppet gait.
-  if(/^root$/i.test(bone)&&property==='position')return false;
-  if(bone.includes('Hips')||bone.toLowerCase().includes('pelvis'))return !upper;
-  return upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone);
- });
+  if(/^root$/i.test(bone)&&property==='position')continue;
+  const isHips=bone.includes('Hips')||bone.toLowerCase().includes('pelvis');
+  if(isHips){
+   if(upper)continue;
+   if(property==='position'&&track.values.length>=3){
+    const values=track.values.slice(),y0=values[1],z0=values[2];
+    for(let i=0;i<values.length;i+=3){
+     values[i]=0;values[i+1]=y0;values[i+2]=Math.max(z0-3,Math.min(z0+3,values[i+2]));
+    }
+    tracks.push(new THREE.VectorKeyframeTrack(track.name,track.times.slice(),values));
+    continue;
+   }
+   tracks.push(track);continue;
+  }
+  if(upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone))tracks.push(track);
+ }
  return new THREE.AnimationClip(clip.name+(upper?'_up':'_lo'),clip.duration,tracks);
 }
 export function retargetRigClips(clips,sourceRoot,targetRoot){
@@ -441,7 +454,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('ready_sprint','sprint','aim_sprint','aim_run'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='idle'?pick('aim_idle','idle'):clip;
+   const uClip=name==='sprint'?pick('ready_sprint','sprint','aim_sprint','aim_run'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','aim_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','aim_walk'):pick('aim_idle','idle');
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
@@ -610,12 +623,14 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      const dir=left.clone().sub(right);
      if(dir.lengthSq()>1e-4){
       dir.normalize();
-      rigged.weaponMount.position.copy(left.clone().lerp(right,.35));
-      rigged.weaponMount.position.x+=(p.peek||0)*.06;
+      const targetPos=left.clone().lerp(right,.35);targetPos.x+=(p.peek||0)*.06;
       const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),dir);
       const pitchQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),clampRange(p.pitch,-.7,1.1)*.5);
       const leanQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-(p.lean||0)*.10);
-      rigged.weaponMount.quaternion.copy(q).multiply(pitchQ).multiply(leanQ);
+      const targetQuat=q.multiply(pitchQ).multiply(leanQ);
+      const damp=1-Math.exp(-Math.max(0,dt)*24);
+      if(rigged.weaponMount.position.lengthSq()<.01){rigged.weaponMount.position.copy(targetPos);rigged.weaponMount.quaternion.copy(targetQuat);}
+      else{rigged.weaponMount.position.lerp(targetPos,damp);rigged.weaponMount.quaternion.slerp(targetQuat,damp);}
      }
     }else{
      rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
