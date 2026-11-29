@@ -404,11 +404,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.43,pos:[0,.015,0]},
-  smg:{scale:.45,pos:[0,.015,0]},
-  shotgun:{scale:.43,pos:[0,.015,0]},
-  marksman:{scale:.42,pos:[0,.015,0]},
-  lmg:{scale:.38,pos:[0,.005,0]}
+  rifle:{scale:.42,pos:[0,.01,-.16]},
+  smg:{scale:.44,pos:[0,.01,-.14]},
+  shotgun:{scale:.39,pos:[0,.01,-.16]},
+  marksman:{scale:.39,pos:[0,.01,-.17]},
+  lmg:{scale:.37,pos:[0,0,-.17]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
@@ -420,13 +420,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
   const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
   const full={
-   idle:pick('aim_idle','idle'),walk:pick('aim_walk','walk'),
-   run:pick('aim_run','run','aim_walk','walk'),sprint:pick('aim_sprint','sprint','aim_run','run'),
+   idle:pick('aim_idle','idle'),walk:pick('mocap_walk_F@1.1733','walk','aim_walk'),
+   run:pick('mocap_jog_F@1.7529','run','aim_run','walk'),sprint:pick('mocap_run_F@2.8652','sprint','run','aim_sprint'),
    crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
-   crouchWalk:pick('aim_crouch_walk','crouch_walk','aim_walk','walk'),
-   walkBack:pick('aim_walk_back','walk_back','walk'),
-   strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
-   strafeRight:pick('aim_strafe_right','strafe_right','walk'),
+   crouchWalk:pick('mocap_crouch_F@0.6906','aim_crouch_walk','crouch_walk','aim_walk','walk'),
+   walkBack:pick('mocap_walk_B@0.7285','walk_back','aim_walk_back','walk'),
+   strafeLeft:pick('mocap_walk_L@0.7455','strafe_left','aim_strafe_left','walk'),
+   strafeRight:pick('mocap_walk_R@0.7148','strafe_right','aim_strafe_right','walk'),
    jump:chooseNativeJumpClip(clips)
   };
   const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
@@ -441,7 +441,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('aim_sprint','ready_sprint','sprint','aim_run'):clip;
+   const uClip=name==='sprint'?pick('ready_sprint','sprint','aim_sprint','aim_run'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='idle'?pick('aim_idle','idle'):clip;
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
