@@ -3,6 +3,7 @@ import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './p
 import {buildPlayerView} from './player-view.js?v=26.5';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
+import {createTouchControls,isTouchDevice} from './touch.js?v=26.5';
 import {createStoryUI} from './story-ui.js?v=26.1';
 import {createOpening} from './opening.js?v=26.1';
 import {createFrontlineUI} from './frontline-ui.js?v=26.1';
@@ -46,7 +47,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#7e8585');scene.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);camera.rotation.order='YXZ';scene.add(camera);
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
-const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
+const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,touchControls:'auto',quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
 try{Object.assign(settings,JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}'));}catch{}
 settings.binds={...DEFAULT_BINDS,...(settings.binds&&typeof settings.binds==='object'?settings.binds:{})};
 const bind=action=>settings.binds[action]||DEFAULT_BINDS[action];
@@ -359,7 +360,22 @@ $('adaptive-resolution').checked=settings.adaptiveResolution;$('adaptive-resolut
 $('performance-toggle').checked=settings.performance;$('performance-toggle').onchange=e=>{settings.performance=e.target.checked;saveSettings();};
 $('quality').value=settings.quality;$('quality').onchange=e=>setQuality(e.target.value);$('reduced-motion').checked=settings.reducedMotion;$('reduced-motion').onchange=e=>{settings.reducedMotion=e.target.checked;saveSettings();lobby.render();};$('audio-enabled').checked=settings.sound;$('audio-enabled').onchange=e=>setAudio(e.target.checked);$('sound').classList.toggle('sound-on',settings.sound);$('sound').setAttribute('aria-label',settings.sound?'Mute sound':'Enable sound');
 $('mobile-dismiss').onclick=()=>{$('mobile-note').hidden=true;};if(matchMedia('(pointer:coarse)').matches&&innerWidth<900)$('mobile-note').hidden=false;
-const movement=()=>keys.movement();
+const touchEnabled=()=>settings.touchControls==='on'||(settings.touchControls==='auto'&&isTouchDevice());
+$('touch-controls').value=settings.touchControls||'auto';$('touch-controls').onchange=e=>{settings.touchControls=e.target.value;saveSettings();touch.update(mode==='play'&&touchEnabled());};
+const touch=createTouchControls({
+ onLook:(dx,dy)=>{if(mode!=='play'||endAt)return;const scale=.0035*settings.sensitivity*(aimHeld?.64:1);game.player.yaw-=dx*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-dy*scale,-1.35,1.35);},
+ onShoot:active=>{if(mode!=='play'||endAt)return;sound.start();fireHeld=active;game.triggerHeld=active;if(active){if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}},
+ onAim:active=>{aimHeld=active;},
+ onReload:()=>{if(mode==='play'&&!endAt){reload(game);consumeEvents();}},
+ onJump:()=>{if(mode==='play'&&!endAt){step(game,{...movement(),jump:true},0);}},
+ onHeal:()=>{if(mode==='play'&&!endAt){heal(game);consumeEvents();}},
+ onSmoke:()=>{if(mode==='play'&&!endAt){throwSmoke(game);consumeEvents();}},
+ onFrag:()=>{if(mode==='play'&&!endAt){throwFrag(game);consumeEvents();}},
+ onDash:()=>{if(mode==='play'&&!endAt){dash(game,movement());consumeEvents();}},
+ onSwitchWeapon:()=>{if(mode==='play'&&!endAt){const idx=WEAPONS.findIndex(w=>w.id===game.player.weapon);switchWeapon(game,WEAPONS[(idx+1)%WEAPONS.length].id);consumeEvents();}},
+ onPause:()=>{if(mode==='play')pause();}
+});
+const movement=()=>{const m=keys.movement();return{forward:Math.max(-1,Math.min(1,m.forward+touch.state.forward)),strafe:Math.max(-1,Math.min(1,m.strafe+touch.state.strafe))};};
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;});
 addEventListener('pointerup',e=>{if(e.button===0){fireHeld=false;game.triggerHeld=false;}if(e.button===2)aimHeld=false;lookDragging=false;});
@@ -392,11 +408,13 @@ setQuality(settings.quality);
 function frame(){
  requestAnimationFrame(frame);const debugFrameStart=typeof window!=='undefined'&&window.__kineticDebugEnabled?performance.now():0;const debugPhaseTimes={};let debugPerfCursor=debugFrameStart;const stampDebugPhase=name=>{if(debugFrameStart){const at=performance.now();debugPhaseTimes[name]=at-debugPerfCursor;debugPerfCursor=at;}};const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
  // The lobby uses one captured arena image. Do not render the hidden world every frame.
+ if(mode!=='play')touch.update(false);
  if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
  if(mode==='play'){
+  touch.update(!endAt&&touchEnabled());
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
    if(keys.has(bind('sprint'))||keys.has('ShiftRight'))peekToggle=0;
-   step(game,{...movement(),interact:keys.has(bind('interact')),peek:settings.peekMode==='hold'?Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))):peekToggle,jump:keys.has(bind('jump')),sprint:keys.has(bind('sprint'))||keys.has('ShiftRight'),crouch:keys.has(bind('crouch'))||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
+   step(game,{...movement(),interact:keys.has(bind('interact'))||touch.state.interact,peek:settings.peekMode==='hold'?Number(keys.has(bind('peekRight')))-Number(keys.has(bind('peekLeft'))):peekToggle,jump:keys.has(bind('jump')),sprint:keys.has(bind('sprint'))||keys.has('ShiftRight')||touch.state.sprint,crouch:keys.has(bind('crouch'))||keys.has('ControlLeft'),ads:aimHeld,shoot:fireHeld},dt);consumeEvents();}stampDebugPhase('simulation');
   const p=game.player,w=currentWeapon(game),moving=Math.hypot(p.vx,p.vz),bob=settings.reducedMotion?0:Math.sin(time*(moving>6?14:10))*Math.min(moving/6,1)*.018*(p.grounded?1:0)*(aimHeld?.25:1);
   const view=eye(p),wantsThirdPerson=settings.perspective==='tpp'&&!(aimHeld&&w.id==='marksman');
   const traceCamera=(o,d,max)=>{let limit=worldDistance(o,d,max);for(let t=.08;t<limit;t+=.08){if(o.y+d.y*t<floorHeight(o.x+d.x*t,o.z+d.z*t)+.2){limit=t;break;}}return limit;};

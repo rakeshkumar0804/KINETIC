@@ -2,11 +2,11 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 0.28.1 · cohesive tactical soldier · stable weapon-ready TPP pose · lower-body locomotion · tap-to-select armory · 4 combat maps · Solo PvE**
+**Version 1.0 · 4-chapter Black Signal story · 5-weapon armory · 5 enemy roles · Endless Frontline & career scoreboard · custom keybinds & touch controls · 4 combat maps · Solo PvE**
 
 [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
-> The repository and hosted game currently have restricted access. The game is designed for a desktop keyboard and mouse and requires WebGL 2.
+> The repository and hosted game currently have restricted access. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
 ![KINETIC lobby with Redstone selected, four visible map cards, weapon selection, and the Play button](docs/screenshots/lobby.jpg)
 
@@ -22,11 +22,13 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
 - **Tactical operator:** uses one cohesive tactical-soldier model rather than layering a separate skin body under jacket/jeans meshes. Retargeted lower-body clips drive walking, running, sprinting, and jumping while the upper body keeps the rifle-ready aim pose; the TPP weapon stays on a stable shoulder/torso mount instead of chasing swinging hands.
-- **Four-weapon armory:** the K-30, V-9, B-8 and M-14 are displayed together in the 3D weapon details panel; tap any weapon's own button beneath its model to select it as the starting weapon.
+- **Four-chapter Black Signal story:** District 09 (Ch. 01 Dead Air), Dry Dock (Ch. 02 Unlisted Cargo), Redstone Quarry (Ch. 03 Dustline), and The Citadel (Ch. 04 The Signal Source), with per-chapter checkpoints, radio dialogue, and end-of-campaign credits.
+- **Five-weapon armory:** the K-30, V-9, B-8, M-14, and M-60 LMG are displayed in the 3D weapon details panel; tap any weapon to select it or switch with `1–5` in a match.
 - **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
-- **Role-based opponents:** riflemen, flankers, marksmen, and armoured gunners with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
-- **Replayable modes:** eight missions per map, endless survival, a daily seeded challenge, and safe or live-fire training.
+- **Role-based opponents:** riflemen, flankers, marksmen, armoured gunners, and Sapper grenadiers with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
+- **Replayable modes & killstreaks:** 32 authored missions (8 per map), endless Frontline survival with 3×/6×/10× killstreak rewards, a daily seeded challenge, a career scoreboard with copyable summary, and safe or live-fire training.
+- **Customization & audio:** custom keybindings, FOV slider (65°–100°), save export/import, per-map ambient audio, and virtual thumbstick / touch controls for touchscreens.
 - **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
 - **Clear match setup:** all four maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
 

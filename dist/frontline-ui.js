@@ -14,6 +14,24 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
  $('result-frontline').onclick=()=>{selectedMode='frontline';onTitle();};
  const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,day})];
+ const renderScoreboard=()=>{
+  const box=$('frontline-scoreboard'),list=$('frontline-scoreboard-list');
+  if(!box||!list)return;
+  const top=Object.values(records.runs).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+  box.hidden=!top.length;
+  list.replaceChildren(...top.map((r,i)=>{
+   const row=document.createElement('div');row.className='scoreboard-row';
+   const left=document.createElement('span');left.textContent=`#${i+1} ${r.map.toUpperCase()} · ${r.difficulty.toUpperCase()}${r.daily?' · DAILY':''}`;
+   const right=document.createElement('b');right.textContent=`${r.score.toLocaleString()} pts · ${formatCombatTime(r.seconds)} · ${r.kills}K`;
+   row.append(left,right);return row;
+  }));
+ };
+ const copyBtn=$('copy-scoreboard');
+ if(copyBtn)copyBtn.onclick=async()=>{
+  const top=Object.values(records.runs).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+  const text=['KINETIC: Breach — Career Scoreboard',...top.map((r,i)=>`#${i+1} ${r.map.toUpperCase()} (${r.difficulty}${r.daily?' daily':''}): ${r.score.toLocaleString()} pts | ${formatCombatTime(r.seconds)} | ${r.kills} kills`)].join('\n');
+  try{await navigator.clipboard.writeText(text);copyBtn.textContent='COPIED ✓';setTimeout(()=>{copyBtn.textContent='COPY SUMMARY';},2000);}catch{copyBtn.textContent='COPY FAILED';}
+ };
  return {
   choose,
   options(){return{runMode:supported?selectedMode:'campaign',daily,day:utcDay()};},
@@ -30,6 +48,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    const r=recordFor(difficulty);$('frontline-record-score').textContent=(r?.score||0).toLocaleString();$('frontline-record-time').textContent=formatCombatTime(r?.seconds||0);$('frontline-record-runs').textContent=r?.attempts||0;
    $('frontline-seed-note').textContent=daily?`${utcDay()} UTC · same zone order and starting squads on this map + difficulty. Refreshes at 00:00 UTC.`:'Fresh zone order and squad mix each run. Your score and survival records stay on this browser.';
    $('frontline-record-label').textContent=`${daily?'TODAY’S':'FRESH RUN'} PERSONAL BEST · ${difficulty.toUpperCase()}`;
+   renderScoreboard();
    if(!active)return;
    $('menu-location').textContent=map.name.toUpperCase()+' / FRONTLINE';$('deployment-name').textContent=daily?'DAILY FRONTLINE':'FRONTLINE / FRESH RUN';$('deployment-detail').textContent='ONE LIFE · MOVING ZONES · CONTINUOUS REINFORCEMENTS';
    $('start').disabled=false;$('start').querySelector('span').textContent=daily?'ENTER DAILY CHALLENGE':'DROP INTO FRONTLINE';
