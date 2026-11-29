@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {buildWeaponModels} from './weapons-view.js?v=22.4';
-const ORDER=['rifle','smg','shotgun','marksman'],SLOT_X=[-1.23,-.41,.41,1.23];
+const ORDER=['rifle','smg','shotgun','marksman','lmg'],SLOT_X=[-1.44,-.72,0,.72,1.44];
 // One static preview context: render on open/selection/resize, never in a continuous loop.
 export function createArmoryPreview(canvas){
  let renderer,models,selected='rifle',extended=true;
