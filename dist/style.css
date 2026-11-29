@@ -127,3 +127,5 @@
 .debrief-notes p{font:10px/1.5 Arial;color:#b5c9c7;margin:5px 0}
 .debrief-footer{border-top:1px solid #a8c8cd24;padding-top:9px;margin-top:10px;font:7px/1.6 monospace;letter-spacing:.5px;color:#829da8}
 @media(max-width:520px){.debrief-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.debrief-metric strong{font-size:17px}.after-action{padding:11px}.debrief-weapon-top{font-size:8px}}
+
+.story-credits{margin-top:28px;padding-top:22px;border-top:1px solid #c0dce633;text-align:center}.credits-eyebrow{font:9px/1 monospace;letter-spacing:2px;color:var(--cyan);margin-bottom:12px}.credits-title{font-size:26px;font-weight:500;letter-spacing:-1px;margin:8px 0 14px;color:#e8f2f8}.credits-copy{font-size:11px;line-height:1.9;color:#9eb4c3;margin:0 0 18px}.credits-chapters{display:flex;flex-direction:column;gap:6px;font:9px monospace;letter-spacing:1px;color:#8ea9bb;margin-bottom:18px}.credits-thanks{font:11px monospace;letter-spacing:1px;color:var(--accent);margin-bottom:4px}

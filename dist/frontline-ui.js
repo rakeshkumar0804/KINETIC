@@ -4,11 +4,11 @@ import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFro
 const $=id=>document.getElementById(id);
 export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
  const requestedMode=new URLSearchParams(location.search).get('mode');
- let selectedMode=requestedMode==='campaign'?'campaign':['district','harbor','quarry'].includes(map.id)&&requestedMode==='story'?'story':'frontline',daily=new URLSearchParams(location.search).get('challenge')==='daily',records=cleanFrontlineRecords(null),newBest=false;
+ let selectedMode=requestedMode==='campaign'?'campaign':['district','harbor','quarry','citadel'].includes(map.id)&&requestedMode==='story'?'story':'frontline',daily=new URLSearchParams(location.search).get('challenge')==='daily',records=cleanFrontlineRecords(null),newBest=false;
  try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
  const choose=mode=>{selectedMode=mode;const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
- $('mode-story').onclick=()=>{if(!['district','harbor','quarry'].includes(map.id)){location.href='?map=district&mode=story';return;}choose('story');};
+ $('mode-story').onclick=()=>{if(!['district','harbor','quarry','citadel'].includes(map.id)){location.href='?map=district&mode=story';return;}choose('story');};
  $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
  $('frontline-fresh').onclick=()=>{daily=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;

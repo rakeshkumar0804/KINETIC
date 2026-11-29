@@ -1,4 +1,4 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave} from './story.js?v=22.4';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=22.4';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -27,8 +27,10 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
   show(){const g=getGame(),s=g.story,r=s.result,won=r?.reason==='extracted';
    $('story-panel-eyebrow').textContent=won?chapter.completeEyebrow:r?'BLACK SIGNAL / SIGNAL LOST':'BLACK SIGNAL / OPERATION PAUSED';$('story-panel-title').textContent=won?chapter.completeTitle:r?'Pick up the signal.':'The city can wait.';
    $('story-panel-copy').textContent=won?chapter.completeCopy:r?`Retry “${stages[s.checkpoint.stage].name}” with full health and supplies. Your earlier checkpoints are safe.`:'Your checkpoint is saved. Resume the fight, retry this checkpoint with fresh supplies, or return to the lobby.';
-   $('story-next').hidden=!won||map.id==='quarry';
+   $('story-next').hidden=!won||map.id==='quarry'||map.id==='citadel';
    if(won&&map.id==='harbor'){const next=$('story-next');next.querySelector('h3').textContent='03 / Dustline';next.querySelector('p').textContent='Redstone Quarry. The inland relay. The story continues in Chapter 03.';const link=next.querySelector('a');if(link){link.href='?map=quarry&mode=story';link.textContent='PLAY CHAPTER 03: REDSTONE QUARRY →';}}
+   if(won&&map.id==='quarry'){const next=$('story-next');next.hidden=false;next.querySelector('h3').textContent='04 / The Signal Source';next.querySelector('p').textContent='The Citadel. The command garrison. The end of the trail.';const link=next.querySelector('a');if(link){link.href='?map=citadel&mode=story';link.textContent='PLAY CHAPTER 04: THE CITADEL →';}}
+   if(won&&map.id==='citadel'){const credits=$('story-credits');if(credits)credits.hidden=false;}
    $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
    $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;

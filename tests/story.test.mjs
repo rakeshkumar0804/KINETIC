@@ -46,3 +46,11 @@ test('Chapter 03 (Redstone Quarry) has separate checkpoints and is playable end-
  const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','quarry'],{encoding:'utf8',timeout:60000});
  assert.match(result,/"map":"quarry".*"result":"extracted"/);
 });
+test('Chapter 04 (The Citadel) has separate checkpoints and is playable end-to-end',()=>{
+ assert.equal(S.STORY_ID_CH04,'black-signal-04');assert.equal(S.STORY_SAVE_KEY_CH04,'kinetic-black-signal-ch04-v1');
+ const ch4=S.storyChapter('citadel');assert.equal(ch4.stages.length,4);assert.equal(ch4.number,'04');assert.equal(ch4.name,'THE SIGNAL SOURCE');
+ const cp4=S.cleanCheckpoint({chapter:S.STORY_ID_CH04,stage:2,difficulty:'standard',elapsed:60,seed:77,stats:{kills:6}},S.STORY_ID_CH04);
+ assert.equal(cp4.stage,2);assert.equal(S.cleanCheckpoint(cp4,S.STORY_ID_CH03),null);
+ const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','citadel'],{encoding:'utf8',timeout:60000});
+ assert.match(result,/\"map\":\"citadel\".*\"result\":\"extracted\"/);
+});
