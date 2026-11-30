@@ -438,13 +438,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
   const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
   const full={
-   idle:pick('aim_idle','idle'),walk:pick('aim_walk','walk','ready_walk'),
-   run:pick('aim_run','run','ready_run','walk'),sprint:pick('ready_sprint','sprint','aim_sprint','run'),
-   crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
-   crouchWalk:pick('aim_crouch_walk','crouch_walk','walk'),
-   walkBack:pick('aim_walk_back','walk_back','aim_walk','walk'),
-   strafeLeft:pick('aim_strafe_left','strafe_left','aim_walk','walk'),
-   strafeRight:pick('aim_strafe_right','strafe_right','aim_walk','walk'),
+   idle:pick('idle','aim_idle'),walk:pick('walk','ready_walk','aim_walk'),
+   run:pick('run','ready_run','aim_run','walk'),sprint:pick('sprint','ready_sprint','run','aim_sprint'),
+   crouchIdle:pick('crouch_idle','aim_crouch_idle','idle'),
+   crouchWalk:pick('crouch_walk','aim_crouch_walk','walk'),
+   walkBack:pick('walk_back','aim_walk_back','walk'),
+   strafeLeft:pick('strafe_left','aim_strafe_left','walk'),
+   strafeRight:pick('strafe_right','aim_strafe_right','walk'),
    jump:chooseNativeJumpClip(clips)
   };
   const idleRef=pick('aim_idle','idle');
