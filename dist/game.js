@@ -1,6 +1,6 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=26.1';
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=26.3';
-import {buildPlayerView} from './player-view.js?v=26.8';
+import {buildPlayerView} from './player-view.js?v=27.2';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
 import {createTouchControls,isTouchDevice} from './touch.js?v=26.5';
@@ -24,7 +24,7 @@ import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=26.1';
 import {buildObjectiveView} from './objective-view.js?v=26.1';
 import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=26.1';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=26.1';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=27.3';
 import { buildLevel } from './level.js?v=26.1';
 import {buildBallistics} from './ballistics-view.js?v=26.1';
 import { CombatAudio,acousticSpace } from './audio.js?v=26.1';
