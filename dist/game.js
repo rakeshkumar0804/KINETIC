@@ -1,6 +1,6 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=26.1';
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=26.3';
-import {buildPlayerView} from './player-view.js?v=27.4';
+import {buildPlayerView} from './player-view.js?v=27.5';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
 import {createTouchControls,isTouchDevice} from './touch.js?v=26.5';
@@ -14,7 +14,7 @@ import {buildTrainingTargets} from './training-view.js?v=26.1';
 import {createCombatTrainingUI} from './combat-training-ui.js?v=26.1';
 import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=26.1';
 import {createTrainingUI} from './training-ui.js?v=26.1';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=26.1';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=27.5';
 import {FrameMeter} from './frame-meter.js?v=26.1';
 import {buildAgentModels} from './agents-view.js?v=26.1';
 import {enemyProfile} from './enemy-profiles.js?v=26.1';

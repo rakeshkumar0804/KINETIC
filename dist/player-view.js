@@ -136,10 +136,15 @@ export function riggedMotionWeights(player={}){
 // materials are deliberately left untouched.
 export function applyOperatorPalette(bodyScene){
  const rules=[
-  {pattern:/patch|insignia|shoulder.?mark/i,color:'#bd704b',roughness:.88,metalness:.02},
+  {pattern:/soldier_elements|patch|insignia|shoulder.?mark/i,color:'#c86d42',roughness:.75,metalness:.08},
+  {pattern:/soldier_armor/i,color:'#232a2e',roughness:.58,metalness:.22},
   {pattern:/plate.?carrier|tactical.?vest|armor|armour|vest|chest.?rig|pouch/i,color:'#c8c5b6',roughness:.90,metalness:.02},
+  {pattern:/soldier_glass|visor|goggle/i,color:'#2a6e82',roughness:.18,metalness:.75},
+  {pattern:/soldier_metal|soldier_iron/i,color:'#3e474d',roughness:.36,metalness:.70},
   {pattern:/hair|brow/i,color:'#252321',roughness:.92,metalness:0},
-  {pattern:/skin|body/i,color:'#a56f51',roughness:.94,metalness:0},
+  {pattern:/skin|body|flesh/i,color:'#a56f51',roughness:.88,metalness:0},
+  {pattern:/soldier_fabric/i,color:'#6d614b',roughness:.86,metalness:.02},
+  {pattern:/soldier_clothes/i,color:'#2e383b',roughness:.88,metalness:.04},
   {pattern:/jacket|shirt|sleeve|uniform|coat|outerwear|fabric|cloth/i,color:'#343c3b',roughness:.94,metalness:0},
   {pattern:/trouser|pants|jeans|denim|combat.?pant|boot|shoe|glove|strap|belt|holster|pack|bag/i,color:'#242c2a',roughness:.96,metalness:0}
  ];
@@ -433,13 +438,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
   const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
   const full={
-   idle:pick('aim_idle','idle'),walk:pick('walk','ready_walk','aim_walk'),
-   run:pick('run','ready_run','aim_run','walk'),sprint:pick('sprint','ready_sprint','run','aim_sprint'),
+   idle:pick('aim_idle','idle'),walk:pick('aim_walk','walk','ready_walk'),
+   run:pick('aim_run','run','ready_run','walk'),sprint:pick('ready_sprint','sprint','aim_sprint','run'),
    crouchIdle:pick('aim_crouch_idle','crouch_idle','aim_idle','idle'),
-   crouchWalk:pick('crouch_walk','aim_crouch_walk','walk'),
-   walkBack:pick('aim_walk_back','walk_back','walk'),
-   strafeLeft:pick('aim_strafe_left','strafe_left','walk'),
-   strafeRight:pick('aim_strafe_right','strafe_right','walk'),
+   crouchWalk:pick('aim_crouch_walk','crouch_walk','walk'),
+   walkBack:pick('aim_walk_back','walk_back','aim_walk','walk'),
+   strafeLeft:pick('aim_strafe_left','strafe_left','aim_walk','walk'),
+   strafeRight:pick('aim_strafe_right','strafe_right','aim_walk','walk'),
    jump:chooseNativeJumpClip(clips)
   };
   const idleRef=pick('aim_idle','idle');
@@ -457,7 +462,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('ready_sprint','sprint','aim_sprint','aim_run'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','aim_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','aim_walk'):pick('aim_idle','idle');
+   const uClip=name==='sprint'?pick('ready_sprint','sprint','aim_sprint','aim_run'):name==='run'?pick('aim_run','ready_run','run'):name==='walk'?pick('aim_walk','ready_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','aim_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','aim_walk'):pick('aim_idle','idle');
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
@@ -639,10 +644,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
       const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),dir);
       const pitchQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),clampRange(p.pitch,-.7,1.1)*.5);
       const leanQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-(p.lean||0)*.10);
-      const targetQuat=q.multiply(pitchQ).multiply(leanQ);
-      const damp=1-Math.exp(-Math.max(0,dt)*24);
-      if(rigged.weaponMount.position.lengthSq()<.01){rigged.weaponMount.position.copy(targetPos);rigged.weaponMount.quaternion.copy(targetQuat);}
-      else{rigged.weaponMount.position.lerp(targetPos,damp);rigged.weaponMount.quaternion.slerp(targetQuat,damp);}
+      rigged.weaponMount.position.copy(targetPos);
+      rigged.weaponMount.quaternion.copy(q.multiply(pitchQ).multiply(leanQ));
      }
     }else{
      rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
