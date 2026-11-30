@@ -5,7 +5,7 @@ import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
-export function splitRigClip(clip,upper){
+export function splitRigClip(clip,upper,baseHips=null){
  const tracks=[];
  for(const track of clip.tracks){
   const dot=track.name.lastIndexOf('.');
@@ -17,9 +17,9 @@ export function splitRigClip(clip,upper){
   if(isHips){
    if(upper)continue;
    if(property==='position'&&track.values.length>=3){
-    const values=track.values.slice(),y0=values[1],z0=values[2];
+    const values=track.values.slice(),y0=baseHips?baseHips[1]:values[1],z0=baseHips?baseHips[2]:values[2];
     for(let i=0;i<values.length;i+=3){
-     values[i]=0;values[i+1]=y0;values[i+2]=Math.max(z0-3,Math.min(z0+3,values[i+2]));
+     values[i]=0;values[i+1]=y0;values[i+2]=Math.max(z0-2,Math.min(z0+2,values[i+2]));
     }
     tracks.push(new THREE.VectorKeyframeTrack(track.name,track.times.slice(),values));
     continue;
@@ -442,10 +442,13 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    strafeRight:pick('aim_strafe_right','strafe_right','walk'),
    jump:chooseNativeJumpClip(clips)
   };
+  const idleRef=pick('aim_idle','idle');
+  const hipsTrack=idleRef?.tracks.find(t=>/Hips\.position$/i.test(t.name));
+  const baseHips=hipsTrack&&hipsTrack.values.length>=3?[hipsTrack.values[0],hipsTrack.values[1],hipsTrack.values[2]]:null;
   const mixer=new THREE.AnimationMixer(body),lowerActions={},uniqueLower=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const lower=splitRigClip(clip,false);if(!lower.tracks.length)continue;
+   const lower=splitRigClip(clip,false,baseHips);if(!lower.tracks.length)continue;
    const key=clip.name+'_lower';
    let action=uniqueLower.get(key);
    if(!action){action=mixer.clipAction(lower);action.setLoop(THREE.LoopRepeat,Infinity);action.play();action.setEffectiveWeight(0);uniqueLower.set(key,action);}
@@ -592,10 +595,17 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
     const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*14),targets=new Map();
-    const strafeAngle=motion.speed>.5?clampRange(-motion.lateral/Math.max(motion.speed,1),-1,1)*(motion.forward<-.5?-.22:.26):0;
+    const strafeAngle=motion.speed>.5?clampRange(-motion.lateral/Math.max(motion.speed,1),-1,1)*(motion.forward<-.5?-.22:.28):0;
     rigged.body.rotation.y+=(Math.PI+strafeAngle-rigged.body.rotation.y)*blend;
+    const leanTarget=p.sprinting?-.09:motion.weights.run>.2?-.04:0;
+    rigged.body.rotation.x+=(leanTarget-rigged.body.rotation.x)*blend;
+    const wts={...motion.weights};
+    if((wts.run>0||wts.sprint>0)&&rigged.lowerActions.strafeLeft===rigged.lowerActions.walk){
+     const s=wts.strafeLeft+wts.strafeRight;
+     if(s>0){if(wts.sprint>0)wts.sprint+=s;else wts.run+=s;wts.strafeLeft=0;wts.strafeRight=0;}
+    }
     for(const [name,action]of Object.entries(rigged.lowerActions)){
-     targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+     targets.set(action,Math.max(targets.get(action)||0,wts[name]||0));
     }
     const firingReady=time<fireUntil;
     if(firingReady){
@@ -603,7 +613,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     }else{
      for(const [name,action]of Object.entries(rigged.upperActions)){
       if(name==='weaponReady')continue;
-      targets.set(action,Math.max(targets.get(action)||0,motion.weights[name]||0));
+      targets.set(action,Math.max(targets.get(action)||0,wts[name]||0));
      }
     }
     for(const [action,current]of rigged.actionWeights){
@@ -611,10 +621,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      action.setEffectiveWeight(next);rigged.actionWeights.set(action,next);
     }
     const scaleTime=(name,denominator,min,max)=>{
-     if(motion.weights[name]<=0)return;
+     if(wts[name]<=0)return;
      const value=Math.max(min,Math.min(max,motion.speed/denominator));
      const lower=rigged.lowerActions[name];if(lower)lower.timeScale=value;
-     const upper=rigged.upperActions[name];if(upper)upper.timeScale=value;
+     const upper=rigged.upperActions[name];if(upper){upper.timeScale=value;if(lower&&Math.abs(upper.getClip().duration-lower.getClip().duration)<.02)upper.time=lower.time;}
     };
     scaleTime('walk',2.4,.75,1.25);scaleTime('run',5.0,.82,1.22);scaleTime('sprint',6.8,.85,1.22);scaleTime('crouchWalk',1.8,.82,1.25);scaleTime('walkBack',2.4,.75,1.25);scaleTime('strafeLeft',2.8,.80,1.25);scaleTime('strafeRight',2.8,.80,1.25);
     rigged.mixer.update(dt);
