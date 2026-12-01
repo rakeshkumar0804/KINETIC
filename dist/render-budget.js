@@ -15,7 +15,7 @@ export class AdaptiveResolution{
   return previous!==this.scale;
  }
 }
-const RENDER_PROFILES={high:{pixelRatio:1.5,shadowSize:2048,shadowHz:24},balanced:{pixelRatio:1,shadowSize:1024,shadowHz:6},low:{pixelRatio:.9,shadowSize:0,shadowHz:0}};
+const RENDER_PROFILES={high:{pixelRatio:1.5,shadowSize:2048,shadowHz:24},balanced:{pixelRatio:1,shadowSize:512,shadowHz:4},low:{pixelRatio:.9,shadowSize:0,shadowHz:0}};
 export const renderProfile=value=>RENDER_PROFILES[value]||RENDER_PROFILES.balanced;
 export class ShadowBudget{
  constructor(){this.next=0;this.dirty=true;}
