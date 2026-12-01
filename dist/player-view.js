@@ -438,11 +438,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const clipMap=new Map(clips.map(clip=>[clip.name,clip]));
   const pick=(...names)=>names.map(name=>clipMap.get(name)).find(Boolean)||null;
   const full={
-   idle:pick('idle','aim_idle'),walk:pick('walk','ready_walk','aim_walk'),
-   run:pick('run','ready_run','aim_run','walk'),sprint:pick('sprint','ready_sprint','run','aim_sprint'),
+   idle:pick('idle','aim_idle'),walk:pick('mocap_walk_F@1.1733','walk','aim_walk'),
+   run:pick('mocap_run_F@2.8652','mocap_jog_F@1.7529','run','walk'),sprint:pick('mocap_run_F@2.8652','sprint','run'),
    crouchIdle:pick('crouch_idle','aim_crouch_idle','idle'),
    crouchWalk:pick('crouch_walk','aim_crouch_walk','walk'),
-   walkBack:pick('walk_back','aim_walk_back','walk'),
+   walkBack:pick('mocap_walk_B@0.7285','walk_back','aim_walk_back','walk'),
    strafeLeft:pick('strafe_left','aim_strafe_left','walk'),
    strafeRight:pick('strafe_right','aim_strafe_right','walk'),
    jump:chooseNativeJumpClip(clips)
@@ -631,7 +631,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      const lower=rigged.lowerActions[name];if(lower)lower.timeScale=value;
      const upper=rigged.upperActions[name];if(upper){upper.timeScale=value;if(lower&&Math.abs(upper.getClip().duration-lower.getClip().duration)<.02)upper.time=lower.time;}
     };
-    scaleTime('walk',2.4,.75,1.25);scaleTime('run',5.0,.82,1.22);scaleTime('sprint',6.8,.85,1.22);scaleTime('crouchWalk',1.8,.82,1.25);scaleTime('walkBack',2.4,.75,1.25);scaleTime('strafeLeft',2.8,.80,1.25);scaleTime('strafeRight',2.8,.80,1.25);
+    scaleTime('walk',1.9,.85,1.45);scaleTime('run',4.0,1.0,1.65);scaleTime('sprint',5.2,1.15,1.85);scaleTime('crouchWalk',1.6,.85,1.35);scaleTime('walkBack',2.2,.85,1.40);scaleTime('strafeLeft',2.4,.90,1.45);scaleTime('strafeRight',2.4,.90,1.45);
     rigged.mixer.update(dt);
     if(rigged.handDriven){
      rigged.root.updateMatrixWorld(true);
