@@ -422,11 +422,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.41,pos:[.03,.0,-.22]},
-  smg:{scale:.43,pos:[.03,.0,-.20]},
-  shotgun:{scale:.38,pos:[.03,.0,-.23]},
-  marksman:{scale:.38,pos:[.03,.0,-.24]},
-  lmg:{scale:.36,pos:[.04,-.01,-.24]}
+  rifle:{scale:.40,pos:[0,.01,-.14]},
+  smg:{scale:.42,pos:[0,.01,-.12]},
+  shotgun:{scale:.37,pos:[0,.01,-.14]},
+  marksman:{scale:.37,pos:[0,.01,-.15]},
+  lmg:{scale:.35,pos:[0,0,-.15]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
@@ -462,7 +462,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('sprint','ready_sprint','run'):name==='run'?pick('run','ready_run','walk'):name==='walk'?pick('walk','ready_walk','idle'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','walk'):pick('idle','aim_idle');
+   const uClip=name==='sprint'?pick('ready_sprint','aim_sprint','sprint'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','ready_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','ready_walk'):pick('ready_idle','aim_idle','idle');
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
@@ -634,13 +634,18 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     rigged.mixer.update(dt);
     if(rigged.handDriven){
      rigged.root.updateMatrixWorld(true);
+     const left=rigged.root.worldToLocal(rigged.leftHand.getWorldPosition(new THREE.Vector3()));
      const right=rigged.root.worldToLocal(rigged.rightHand.getWorldPosition(new THREE.Vector3()));
-     if(firingReady){
-      rigged.weaponMount.position.set(.14+(p.peek||0)*.08,1.34-Math.max(0,1.64-(p.eye||1.64))*.48,-.18);
-      rigged.weaponMount.rotation.set(clampRange(p.pitch,-.7,1.1),0,-(p.lean||0)*.10);
-     }else{
-      rigged.weaponMount.position.set(right.x+.03+(p.peek||0)*.06,right.y+.02,right.z+.02);
-      rigged.weaponMount.rotation.set(clampRange(p.pitch,-.6,.8)*.35-.35,.06,-(p.lean||0)*.10);
+     const dir=left.clone().sub(right);
+     if(dir.lengthSq()>1e-4){
+      dir.normalize();
+      const targetPos=left.clone().lerp(right,.42);targetPos.x+=(p.peek||0)*.06;
+      const m=new THREE.Matrix4().lookAt(new THREE.Vector3(),dir,new THREE.Vector3(0,1,0));
+      const baseQ=new THREE.Quaternion().setFromRotationMatrix(m);
+      const pitchQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),clampRange(p.pitch,-.7,1.1)*.4);
+      const leanQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-(p.lean||0)*.10);
+      rigged.weaponMount.position.copy(targetPos);
+      rigged.weaponMount.quaternion.copy(baseQ.multiply(pitchQ).multiply(leanQ));
      }
     }else{
      rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
@@ -660,8 +665,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    const reloadT=p.reload>0?1-p.reload/Math.max(.001,p.reloadTotal):0;
    active.magazine.position.y=-.19-(p.reload>0&&w.id!=='shotgun'?Math.sin(Math.PI*reloadT)*.25:0);
    const pose=TPP_WEAPON_POSE[w.id]||TPP_WEAPON_POSE.rifle,firing=time<fireUntil;
-   const baseZ=rigged.ready?(firing?pose.pos[2]:-.08):-.23;
-   active.root.position.x=rigged.ready?(firing?pose.pos[0]:0):0;
+   const baseZ=rigged.ready?pose.pos[2]:-.23;
+   active.root.position.x=rigged.ready?pose.pos[0]:0;
    active.root.position.z=baseZ+(firing?.02:0);
    if(active.handguard&&w.id==='shotgun')active.handguard.position.z=p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;
    if(p.sprinting){agent.pose.rotation.x=-.4;agent.upper.rotation.x=-.12;}
