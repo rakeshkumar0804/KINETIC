@@ -473,7 +473,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   if(!weaponReadyClip)throw new Error('Tactical soldier animation library is missing aim_idle weapon-ready pose');
   const upper=splitRigClip(weaponReadyClip,true);
   if(!upper.tracks.length)throw new Error('Tactical soldier aim_idle clip has no upper-body tracks');
-  const upperAction=upperActions.idle||mixer.clipAction(upper);
+  const upperAction=mixer.clipAction(upper);
   upperAction.setLoop(THREE.LoopRepeat,Infinity);upperAction.play();upperAction.setEffectiveWeight(1);
   if(lowerActions.idle)lowerActions.idle.setEffectiveWeight(1);
   rigged.mixer=mixer;rigged.lowerActions=lowerActions;rigged.upperActions={...upperActions,weaponReady:upperAction};
