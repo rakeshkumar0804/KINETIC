@@ -591,7 +591,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    rightHand:rigged.rightHand?.getWorldPosition(new THREE.Vector3()).toArray()||null
   };},
   muzzlePosition(out){(rigged.ready?rigged.root:agent.root).updateMatrixWorld(true);return active.muzzle.getWorldPosition(out);},
-  fire(time){fireUntil=time+.055;},
+  fire(time){fireUntil=time+.35;},
   hide(){agent.root.visible=false;rigged.root.visible=false;},
   update(p,w,{dt,time,camera,reducedMotion,visible,distance}){
    if(!visible){agent.root.visible=false;rigged.root.visible=false;return;}
@@ -636,20 +636,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      rigged.root.updateMatrixWorld(true);
      const right=rigged.root.worldToLocal(rigged.rightHand.getWorldPosition(new THREE.Vector3()));
      if(firingReady){
-      const left=rigged.root.worldToLocal(rigged.leftHand.getWorldPosition(new THREE.Vector3()));
-      const dir=left.clone().sub(right);
-      if(dir.lengthSq()>1e-4){
-       dir.normalize();
-       const targetPos=left.clone().lerp(right,.35);targetPos.x+=(p.peek||0)*.06;
-       const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,-1),dir);
-       const pitchQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),clampRange(p.pitch,-.7,1.1)*.5);
-       const leanQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-(p.lean||0)*.10);
-       rigged.weaponMount.position.copy(targetPos);
-       rigged.weaponMount.quaternion.copy(q.multiply(pitchQ).multiply(leanQ));
-      }
+      rigged.weaponMount.position.set(.14+(p.peek||0)*.08,1.34-Math.max(0,1.64-(p.eye||1.64))*.48,-.18);
+      rigged.weaponMount.rotation.set(clampRange(p.pitch,-.7,1.1),0,-(p.lean||0)*.10);
      }else{
-      rigged.weaponMount.position.set(right.x+.04+(p.peek||0)*.06,right.y-.01,right.z+.06);
-      rigged.weaponMount.rotation.set(clampRange(p.pitch,-.6,.8)*.35-.42,-.24,-(p.lean||0)*.10);
+      rigged.weaponMount.position.set(right.x+.03+(p.peek||0)*.06,right.y+.02,right.z+.02);
+      rigged.weaponMount.rotation.set(clampRange(p.pitch,-.6,.8)*.35-.35,.06,-(p.lean||0)*.10);
      }
     }else{
      rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
@@ -668,8 +659,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    const cycle=Math.max(0,w.interval-p.fire);active.animateBolt(p.fire>0?Math.max(0,1-cycle/.07):0);
    const reloadT=p.reload>0?1-p.reload/Math.max(.001,p.reloadTotal):0;
    active.magazine.position.y=-.19-(p.reload>0&&w.id!=='shotgun'?Math.sin(Math.PI*reloadT)*.25:0);
-   const baseZ=rigged.ready?(TPP_WEAPON_POSE[w.id]||TPP_WEAPON_POSE.rifle).pos[2]:-.23;
-   active.root.position.z=baseZ+(time<fireUntil?.025:0);
+   const pose=TPP_WEAPON_POSE[w.id]||TPP_WEAPON_POSE.rifle,firing=time<fireUntil;
+   const baseZ=rigged.ready?(firing?pose.pos[2]:-.08):-.23;
+   active.root.position.x=rigged.ready?(firing?pose.pos[0]:0):0;
+   active.root.position.z=baseZ+(firing?.02:0);
    if(active.handguard&&w.id==='shotgun')active.handguard.position.z=p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;
    if(p.sprinting){agent.pose.rotation.x=-.4;agent.upper.rotation.x=-.12;}
    if(p.healing){agent.pose.rotation.x=-.55;agent.head.rotation.x=.25;}
