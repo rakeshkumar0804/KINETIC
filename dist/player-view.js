@@ -422,11 +422,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.40,pos:[0,.01,-.14]},
-  smg:{scale:.42,pos:[0,.01,-.12]},
-  shotgun:{scale:.37,pos:[0,.01,-.14]},
-  marksman:{scale:.37,pos:[0,.01,-.15]},
-  lmg:{scale:.35,pos:[0,0,-.15]}
+  rifle:{scale:.41,pos:[.16,.01,-.35]},
+  smg:{scale:.43,pos:[.15,.01,-.32]},
+  shotgun:{scale:.38,pos:[.16,.01,-.35]},
+  marksman:{scale:.38,pos:[.16,.01,-.36]},
+  lmg:{scale:.36,pos:[.17,0,-.36]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
@@ -462,7 +462,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('ready_sprint','aim_sprint','sprint'):name==='run'?pick('ready_run','aim_run','run'):name==='walk'?pick('ready_walk','aim_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','ready_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','ready_walk'):pick('ready_idle','aim_idle','idle');
+   const uClip=name==='sprint'?pick('ready_sprint','aim_sprint','sprint'):name==='run'?pick('aim_run','ready_run','run'):name==='walk'?pick('aim_walk','ready_walk','walk'):name==='crouchIdle'?pick('aim_crouch_idle','crouch_idle','aim_idle'):name==='crouchWalk'?pick('aim_crouch_walk','crouch_walk','aim_walk'):pick('aim_idle','ready_idle','idle');
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
@@ -599,10 +599,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     agent.root.visible=false;rigged.root.visible=distance>.72;
     rigged.root.position.set(p.x||0,p.y||0,p.z||0);rigged.root.rotation.y=p.yaw||0;
     const motion=riggedMotionWeights(p);rigged.currentMotion=motion;const blend=1-Math.exp(-Math.max(0,dt)*14),targets=new Map();
-    const strafeAngle=motion.speed>.5?clampRange(-motion.lateral/Math.max(motion.speed,1),-1,1)*(motion.forward<-.5?-.22:.28):0;
-    rigged.body.rotation.y+=(Math.PI+strafeAngle-rigged.body.rotation.y)*blend;
-    const leanTarget=p.sprinting?-.09:motion.weights.run>.2?-.04:0;
-    rigged.body.rotation.x+=(leanTarget-rigged.body.rotation.x)*blend;
+    rigged.body.rotation.y=Math.PI;
+    rigged.body.rotation.x=p.sprinting?-.06:0;
     const wts={...motion.weights};
     if((wts.run>0||wts.sprint>0)&&rigged.lowerActions.strafeLeft===rigged.lowerActions.walk){
      const s=wts.strafeLeft+wts.strafeRight;
@@ -630,27 +628,12 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
      const lower=rigged.lowerActions[name];if(lower)lower.timeScale=value;
      const upper=rigged.upperActions[name];if(upper){upper.timeScale=value;if(lower&&Math.abs(upper.getClip().duration-lower.getClip().duration)<.02)upper.time=lower.time;}
     };
-    scaleTime('walk',1.9,.85,1.45);scaleTime('run',4.0,1.0,1.65);scaleTime('sprint',5.2,1.15,1.85);scaleTime('crouchWalk',1.6,.85,1.35);scaleTime('walkBack',2.2,.85,1.40);scaleTime('strafeLeft',2.4,.90,1.45);scaleTime('strafeRight',2.4,.90,1.45);
+    scaleTime('walk',2.6,.78,1.15);scaleTime('run',5.6,.85,1.20);scaleTime('sprint',7.5,.90,1.25);scaleTime('crouchWalk',1.8,.82,1.15);scaleTime('walkBack',2.6,.78,1.15);scaleTime('strafeLeft',2.8,.80,1.15);scaleTime('strafeRight',2.8,.80,1.15);
     rigged.mixer.update(dt);
-    if(rigged.handDriven){
-     rigged.root.updateMatrixWorld(true);
-     const left=rigged.root.worldToLocal(rigged.leftHand.getWorldPosition(new THREE.Vector3()));
-     const right=rigged.root.worldToLocal(rigged.rightHand.getWorldPosition(new THREE.Vector3()));
-     const dir=left.clone().sub(right);
-     if(dir.lengthSq()>1e-4){
-      dir.normalize();
-      const targetPos=left.clone().lerp(right,.42);targetPos.x+=(p.peek||0)*.06;
-      const m=new THREE.Matrix4().lookAt(new THREE.Vector3(),dir,new THREE.Vector3(0,1,0));
-      const baseQ=new THREE.Quaternion().setFromRotationMatrix(m);
-      const pitchQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),clampRange(p.pitch,-.7,1.1)*.4);
-      const leanQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-(p.lean||0)*.10);
-      rigged.weaponMount.position.copy(targetPos);
-      rigged.weaponMount.quaternion.copy(baseQ.multiply(pitchQ).multiply(leanQ));
-     }
-    }else{
-     rigged.weaponMount.position.set((p.peek||0)*.18,1.30-Math.max(0,1.64-(p.eye||1.64))*.48,0);
-     rigged.weaponMount.rotation.set(p.pitch||0,0,-(p.lean||0)*.10);
-    }
+    const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
+    const sprintDrop=p.sprinting&&!firingReady?.04:0;
+    rigged.weaponMount.position.set((p.peek||0)*.18,1.31-crouchDrop-sprintDrop,0);
+    rigged.weaponMount.rotation.set(clampRange(p.pitch,-.7,1.1)-(p.sprinting&&!firingReady?.10:0),0,-(p.lean||0)*.10);
 
    }else{
     rigged.root.visible=false;agent.root.visible=true;

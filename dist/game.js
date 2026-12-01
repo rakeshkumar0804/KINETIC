@@ -1,6 +1,6 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=26.1';
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=26.3';
-import {buildPlayerView} from './player-view.js?v=28.1';
+import {buildPlayerView} from './player-view.js?v=28.2';
 import {drawMapCard} from './map-preview.js?v=26.1';
 import {createLobbyUI} from './lobby.js?v=26.1';
 import {createTouchControls,isTouchDevice} from './touch.js?v=26.5';
