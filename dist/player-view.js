@@ -462,7 +462,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   const upperActions={},uniqueUpper=new Map();
   for(const [name,clip]of Object.entries(full)){
    if(!clip)continue;
-   const uClip=name==='sprint'?pick('sprint','run'):name==='run'?pick('run','walk'):name==='walk'?pick('walk','idle'):name==='crouchIdle'?pick('crouch_idle','aim_crouch_idle','idle'):name==='crouchWalk'?pick('crouch_walk','aim_crouch_walk','walk'):pick('idle','aim_idle');
+   const uClip=name==='crouchIdle'?pick('crouch_idle','aim_crouch_idle','idle'):name==='crouchWalk'?pick('crouch_walk','aim_crouch_walk','walk'):pick('idle','aim_idle');
    const upperSplit=splitRigClip(uClip,true);if(!upperSplit.tracks.length)continue;
    const key=uClip.name+'_upper';
    let uAction=uniqueUpper.get(key);
@@ -509,6 +509,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    bodyScene.position.y=-minY*scale;
    rigged.leftHand=findRigBone(bodyScene,'LeftHand','hand_l');
    rigged.rightHand=findRigBone(bodyScene,'RightHand','hand_r');
+   rigged.leftArm=findRigBone(bodyScene,'LeftArm','upperarm_l');
    rigged.handDriven=!!(rigged.leftHand&&rigged.rightHand);
    bodyScene.rotation.y=Math.PI;
    bodyScene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;}});
@@ -630,6 +631,10 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     };
     scaleTime('walk',2.6,.78,1.15);scaleTime('run',5.6,.85,1.20);scaleTime('sprint',7.5,.90,1.25);scaleTime('crouchWalk',1.8,.82,1.15);scaleTime('walkBack',2.6,.78,1.15);scaleTime('strafeLeft',2.8,.80,1.15);scaleTime('strafeRight',2.8,.80,1.15);
     rigged.mixer.update(dt);
+    if(rigged.leftArm&&!firingReady&&motion.speed>.5&&p.grounded!==false){
+     const swing=Math.sin(time*(p.sprinting?11:8))*Math.min(1,motion.speed/6.5)*(p.sprinting?.26:.18);
+     rigged.leftArm.rotation.x+=swing;
+    }
     const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
     if(firingReady){
      rigged.weaponMount.position.set((p.peek||0)*.18,1.31-crouchDrop,0);
