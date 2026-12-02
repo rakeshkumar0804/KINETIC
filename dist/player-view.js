@@ -26,7 +26,16 @@ export function splitRigClip(clip,upper,baseHips=null){
    }
    tracks.push(track);continue;
   }
-  if(upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone))tracks.push(track);
+  if(upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone)){
+   if(property==='quaternion'&&track.values.length>=8){
+    const values=track.values.slice();
+    for(let i=4;i<values.length;i+=4){
+     const dot=values[i-4]*values[i]+values[i-3]*values[i+1]+values[i-2]*values[i+2]+values[i-1]*values[i+3];
+     if(dot<0){values[i]=-values[i];values[i+1]=-values[i+1];values[i+2]=-values[i+2];values[i+3]=-values[i+3];}
+    }
+    tracks.push(new THREE.QuaternionKeyframeTrack(track.name,track.times.slice(),values));
+   }else tracks.push(track);
+  }
  }
  return new THREE.AnimationClip(clip.name+(upper?'_up':'_lo'),clip.duration,tracks);
 }
