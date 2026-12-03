@@ -28,10 +28,23 @@ export function splitRigClip(clip,upper,baseHips=null){
   }
   if(upper?RIG_UPPER.test(bone):!RIG_UPPER.test(bone)){
    if(property==='quaternion'&&track.values.length>=8){
-    const values=track.values.slice();
+    const values=track.values.slice(),n=values.length-4;
     for(let i=4;i<values.length;i+=4){
      const dot=values[i-4]*values[i]+values[i-3]*values[i+1]+values[i-2]*values[i+2]+values[i-1]*values[i+3];
      if(dot<0){values[i]=-values[i];values[i+1]=-values[i+1];values[i+2]=-values[i+2];values[i+3]=-values[i+3];}
+    }
+    if(/Leg|Foot|Toe/i.test(bone)){
+     for(let i=4;i<n;i+=4){
+      const dot=Math.min(1,Math.abs(values[i-4]*values[i]+values[i-3]*values[i+1]+values[i-2]*values[i+2]+values[i-1]*values[i+3]));
+      if(dot<.86){
+       for(let k=0;k<4;k++)values[i+k]=(values[i-4+k]+values[i+4+k])*.5;
+       const len=Math.hypot(values[i],values[i+1],values[i+2],values[i+3])||1;
+       for(let k=0;k<4;k++)values[i+k]/=len;
+      }
+     }
+     const wDot=values[n-4]*values[0]+values[n-3]*values[1]+values[n-2]*values[2]+values[n-1]*values[3];
+     const s=wDot<0?-1:1;
+     for(let k=0;k<4;k++)values[n+k]=values[k]*s;
     }
     tracks.push(new THREE.QuaternionKeyframeTrack(track.name,track.times.slice(),values));
    }else tracks.push(track);
