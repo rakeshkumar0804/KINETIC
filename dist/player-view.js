@@ -34,17 +34,22 @@ export function splitRigClip(clip,upper,baseHips=null){
      if(dot<0){values[i]=-values[i];values[i+1]=-values[i+1];values[i+2]=-values[i+2];values[i+3]=-values[i+3];}
     }
     if(/Leg|Foot|Toe/i.test(bone)){
-     for(let i=4;i<n;i+=4){
-      const dot=Math.min(1,Math.abs(values[i-4]*values[i]+values[i-3]*values[i+1]+values[i-2]*values[i+2]+values[i-1]*values[i+3]));
-      if(dot<.86){
-       for(let k=0;k<4;k++)values[i+k]=(values[i-4+k]+values[i+4+k])*.5;
-       const len=Math.hypot(values[i],values[i+1],values[i+2],values[i+3])||1;
-       for(let k=0;k<4;k++)values[i+k]/=len;
-      }
-     }
      const wDot=values[n-4]*values[0]+values[n-3]*values[1]+values[n-2]*values[2]+values[n-1]*values[3];
      const s=wDot<0?-1:1;
      for(let k=0;k<4;k++)values[n+k]=values[k]*s;
+     const count=values.length/4;
+     if(count>=4){
+      for(let pass=0;pass<2;pass++){
+       const src=values.slice();
+       for(let idx=0;idx<count-1;idx++){
+        const prev=(idx===0?count-2:idx-1)*4,curr=idx*4,next=(idx+1)*4;
+        for(let k=0;k<4;k++)values[curr+k]=src[prev+k]*.25+src[curr+k]*.5+src[next+k]*.25;
+        const len=Math.hypot(values[curr],values[curr+1],values[curr+2],values[curr+3])||1;
+        for(let k=0;k<4;k++)values[curr+k]/=len;
+       }
+       for(let k=0;k<4;k++)values[n+k]=values[k];
+      }
+     }
     }
     tracks.push(new THREE.QuaternionKeyframeTrack(track.name,track.times.slice(),values));
    }else tracks.push(track);
@@ -444,11 +449,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.41,pos:[.16,.01,-.35]},
-  smg:{scale:.43,pos:[.15,.01,-.32]},
-  shotgun:{scale:.38,pos:[.16,.01,-.35]},
-  marksman:{scale:.38,pos:[.16,.01,-.36]},
-  lmg:{scale:.36,pos:[.17,0,-.36]}
+  rifle:{scale:.41,pos:[.26,.01,-.32]},
+  smg:{scale:.43,pos:[.25,.01,-.29]},
+  shotgun:{scale:.38,pos:[.26,.01,-.32]},
+  marksman:{scale:.38,pos:[.26,.01,-.33]},
+  lmg:{scale:.36,pos:[.27,0,-.33]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
