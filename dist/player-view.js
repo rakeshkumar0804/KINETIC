@@ -449,11 +449,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  medkit.visible=false;
 
  const TPP_WEAPON_POSE={
-  rifle:{scale:.41,pos:[.26,.01,-.32]},
-  smg:{scale:.43,pos:[.25,.01,-.29]},
-  shotgun:{scale:.38,pos:[.26,.01,-.32]},
-  marksman:{scale:.38,pos:[.26,.01,-.33]},
-  lmg:{scale:.36,pos:[.27,0,-.33]}
+  rifle:{scale:.41,pos:[.13,.0,-.30]},
+  smg:{scale:.43,pos:[.12,.0,-.27]},
+  shotgun:{scale:.38,pos:[.13,.0,-.30]},
+  marksman:{scale:.38,pos:[.13,.0,-.31]},
+  lmg:{scale:.36,pos:[.14,-.01,-.31]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
@@ -660,7 +660,7 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
     rigged.mixer.update(dt);
     const crouchDrop=Math.max(0,1.64-(p.eye||1.64))*.48;
     const sprintDrop=p.sprinting&&!firingReady?.05:0;
-    rigged.weaponMount.position.set((p.peek||0)*.18,1.28-crouchDrop-sprintDrop,0);
+    rigged.weaponMount.position.set((p.peek||0)*.18,1.24-crouchDrop-sprintDrop,0);
     rigged.weaponMount.rotation.set(clampRange(p.pitch,-.7,1.1)-(p.sprinting&&!firingReady?.10:0),0,-(p.lean||0)*.10);
 
    }else{
