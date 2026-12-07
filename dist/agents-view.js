@@ -1,4 +1,4 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=22.4';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=29.0';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.

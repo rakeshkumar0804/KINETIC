@@ -1,6 +1,6 @@
-import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=22.4';
-import {COMBAT_WORLD} from './world-combat.js?v=22.4';
-import {MAPS} from './map-catalog.js?v=22.4';
+import {COMBAT_PRESSURE,formatCombatTime,nearCombatExit} from './combat-training.js?v=29.0';
+import {COMBAT_WORLD} from './world-combat.js?v=29.0';
+import {MAPS} from './map-catalog.js?v=29.0';
 const $=id=>document.getElementById(id);
 export function createCombatTrainingUI({map,getGame,getMode,onOpen,onRestart,onResume,onTitle,onLeave,onRefill}){
  const returnId=MAPS.find(m=>m.id===new URLSearchParams(location.search).get('return'))?.id||'district';

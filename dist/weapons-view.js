@@ -1,4 +1,4 @@
-import {batchMeshSiblings} from './render-budget.js?v=22.4';
+import {batchMeshSiblings} from './render-budget.js?v=29.0';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
@@ -30,14 +30,14 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   barrel(root,.062,.15,-.18,.021,.07,black);part(root,-.055,.145,-.18,.018,.04,.08,black,.004);
   mesh(new THREE.SphereGeometry(.003,8,6),new THREE.MeshBasicMaterial({color:'#ff9d6a',depthTest:false}),root,0,.19,-.181);
  }
- for(const id of ['rifle','smg','shotgun','marksman','lmg']){
-  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',lmg=id==='lmg',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(.68);root.visible=false;camera.add(root);
-  const finish=dmr?tan:smg?black:lmg?polymer:steel,end=smg?-.83:shotgun?-1.28:dmr?-1.38:lmg?-1.34:-1.13;
+ for(const id of ['rifle','smg','shotgun','marksman','lmg','sidearm']){
+  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',lmg=id==='lmg',sidearm=id==='sidearm',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(.68);root.visible=false;camera.add(root);
+  const finish=dmr?tan:smg||sidearm?black:lmg?polymer:steel,end=sidearm?-.68:smg?-.83:shotgun?-1.28:dmr?-1.38:lmg?-1.34:-1.13;
   // Beveled receiver, lower assembly and adjustable shoulder stock.
-  part(root,0,.015,-.13,.116,.15,smg?.42:.50,finish,.014);part(root,0,-.08,-.09,.105,.085,.36,black,.01);barrel(root,0,.026,.25,.037,.30,black);
-  profile([[-.18,.055],[-.32,.06],[-.46,.03],[-.48,-.15],[-.42,-.18],[-.30,-.10],[-.21,-.10]],.09,shotgun?wood:polymer,root,0,.015,0);
+  part(root,0,.015,-.13,.116,sidearm?.11:.15,sidearm?.34:smg?.42:.50,finish,.014);part(root,0,-.08,-.09,.105,.085,sidearm?.26:.36,black,.01);if(!sidearm)barrel(root,0,.026,.25,.037,.30,black);
+  if(!sidearm){profile([[-.18,.055],[-.32,.06],[-.46,.03],[-.48,-.15],[-.42,-.18],[-.30,-.10],[-.21,-.10]],.09,shotgun?wood:polymer,root,0,.015,0);
   part(root,0,-.055,.48,.104,.23,.035,rubber,.008);part(root,0,.067,.35,.10,.045,.24,dmr?tan:polymer,.008);
-  for(let j=0;j<5;j++)part(root,0,-.14+j*.031,.502,.094,.006,.003,black,.001);
+  for(let j=0;j<5;j++)part(root,0,-.14+j*.031,.502,.094,.006,.003,black,.001);}
   const grip=part(root,0,-.205,.035,.085,.22,.103,polymer,.016);grip.rotation.x=-.24;
   for(let j=0;j<7;j++)part(root,.043,-.14-j*.019,.033,.004,.005,.084,rubber,.001).rotation.x=-.24;
   const guard=ring(root,0,-.122,.02,.065,.007,black);guard.rotation.y=Math.PI/2;guard.scale.set(1,.7,1);part(root,0,-.13,-.016,.012,.055,.018,edge,.004).rotation.x=.35;
@@ -46,20 +46,21 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   part(root,.075,-.003,-.24,.025,.022,.04,finish,.005);part(root,.068,.045,.075,.055,.025,.035,black,.004);
   for(const z of [-.22,.04])barrel(root,.061,-.056,z,.009,.005,edge).rotation.y=Math.PI/2;
   part(root,.062,-.086,.022,.014,.012,.052,edge,.003).rotation.x=-.5;
-  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',.064,-.025,.045);
+  lettering(root,sidearm?'P-9 / SUPP':smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',.064,-.025,.045);
   // The camera-facing side carries a machined plate, receiver seams and controls.
   part(root,-.061,.022,-.12,.007,.086,.29,finish,.006);
   part(root,-.066,.052,-.12,.004,.008,.27,edge,.002);
   for(const z of [-.235,-.015]){const pin=barrel(root,-.068,.025,z,.007,.008,black);pin.rotation.y=Math.PI/2;}
   part(root,-.064,-.063,.055,.014,.037,.063,black,.004);part(root,-.074,-.063,.055,.006,.009,.043,edge,.002).rotation.x=-.55;
   part(root,-.064,-.057,-.18,.009,.022,.052,edge,.003);part(root,-.065,-.09,-.12,.009,.018,.09,black,.003);
-  lettering(root,smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',-.067,.008,-.12);
-  rail(root,smg?.06:.09,smg?-.56:-.69);
+  lettering(root,sidearm?'P-9 / SUPP':smg?'V-9 / 9MM':shotgun?'B-8 / 12GA':dmr?'M-14 / 7.62':lmg?'M-60 / 7.62':'K-30 / 5.56',-.067,.008,-.12);
+  rail(root,sidearm?.02:smg?.06:.09,sidearm?-.26:smg?-.56:-.69);
   // Octagonal handguards, recessed ventilation slots and separate barrel assembly.
-  const handguard=new THREE.Group();root.add(handguard);const front=smg?-.48:shotgun?-.65:-.60;
+  const handguard=new THREE.Group();root.add(handguard);const front=sidearm?-.32:smg?-.48:shotgun?-.65:-.60;
   if(shotgun){barrel(root,0,.016,-.70,.034,1.02,steel);barrel(root,0,-.066,-.69,.029,.91,black);part(handguard,0,-.04,front,.127,.12,.31,wood,.025);for(let j=0;j<8;j++)part(handguard,0,-.04,front+.13-j*.038,.137,.13,.009,black,.003);}
+  else if(sidearm){barrel(root,0,.016,-.52,.034,.34,rubber);ring(root,0,.016,-.35,.036,.004,edge);}
   else{barrel(root,0,.007,front,.073,smg?.32:.46,finish,.073,8);for(let j=0;j<(smg?4:7);j++)for(const sign of [-1,1]){part(root,sign*.069,.015,front+.16-j*.049,.006,.025,.033,rubber,.004);part(root,sign*.052,-.041,front+.16-j*.049,.006,.018,.028,rubber,.003).rotation.z=sign*.55;}for(const z of [front-.20,front+.18])ring(root,0,.007,z,.074,.004,edge);}
-  const barrelStart=smg?-.62:shotgun?-.83:-.82;
+  const barrelStart=sidearm?-.36:smg?-.62:shotgun?-.83:-.82;
   barrel(root,0,.018,(barrelStart+end)/2,dmr?.023:.020,Math.abs(end-barrelStart),steel);barrel(root,0,.018,end+.09,.031,.065,black);barrel(root,0,.018,end,.034,.105,steel);
   for(let j=0;j<3;j++)for(const x of [-.033,.033])part(root,x,.018,end+.035-j*.026,.005,.028,.012,rubber,.002);
   ring(root,0,.018,end-.055,.027,.005,edge);mesh(new THREE.CircleGeometry(.022,20),rubber,root,0,.018,end-.057).rotation.y=Math.PI;

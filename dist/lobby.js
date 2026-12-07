@@ -1,5 +1,5 @@
-import {createArmoryPreview} from './armory-preview.js?v=24.1';
-import {mapDestination,trainingDestination} from './lobby-navigation.js?v=24.1';
+import {createArmoryPreview} from './armory-preview.js?v=29.0';
+import {mapDestination,trainingDestination} from './lobby-navigation.js?v=29.0';
 const $=id=>document.getElementById(id);
 export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
  let pane=null,returnFocus=null,preview=null;
@@ -67,7 +67,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
   $('lobby-deployment-note').textContent=story?$('story-save-status').textContent:'';
   const start=$('start').querySelector('span');
   if(training)start.textContent=map.training?'START TRAINING':'START COMBAT TRAINING';
-  else if(frontline)start.textContent=$('frontline-daily').getAttribute('aria-pressed')==='true'?'PLAY DAILY CHALLENGE':'PLAY ENDLESS';
+  else if(frontline)start.textContent=$('frontline-daily').getAttribute('aria-pressed')==='true'?'PLAY DAILY CHALLENGE':$('frontline-wave')?.getAttribute('aria-pressed')==='true'?'PLAY WAVE DEFENSE':'PLAY ENDLESS';
   else if(story)start.textContent=/CONTINUE/.test(start.textContent)?'CONTINUE STORY':/REPLAY/.test(start.textContent)?'REPLAY STORY':'PLAY STORY';
   else if(!$('start').disabled)start.textContent='PLAY MISSION '+String(+$('lobby-mission-select').value+1).padStart(2,'0');
   if(weapon){$('lobby-armory-name').textContent=weapon.name;$('lobby-armory-type').textContent=weapon.type+' / '+weapon.magazine+' ROUNDS';if(pane==='armory')preview?.show(weapon.id,settings.extendedMags);}

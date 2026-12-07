@@ -1,16 +1,17 @@
-import {utcDay} from './frontline.js?v=22.4';
-import {formatCombatTime} from './combat-training.js?v=22.4';
-import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=22.4';
+import {utcDay} from './frontline.js?v=29.0';
+import {formatCombatTime} from './combat-training.js?v=29.0';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=29.0';
 const $=id=>document.getElementById(id);
 export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
  const requestedMode=new URLSearchParams(location.search).get('mode');
- let selectedMode=requestedMode==='campaign'?'campaign':['district','harbor','quarry','citadel'].includes(map.id)&&requestedMode==='story'?'story':'frontline',daily=new URLSearchParams(location.search).get('challenge')==='daily',records=cleanFrontlineRecords(null),newBest=false;
+ const challenge=new URLSearchParams(location.search).get('challenge');
+ let selectedMode=requestedMode==='campaign'?'campaign':['district','harbor','quarry','citadel'].includes(map.id)&&requestedMode==='story'?'story':'frontline',daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
  const choose=mode=>{selectedMode=mode;const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
  $('mode-story').onclick=()=>{if(!['district','harbor','quarry','citadel'].includes(map.id)){location.href='?map=district&mode=story';return;}choose('story');};
  $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
- $('frontline-fresh').onclick=()=>{daily=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;onModeChange();};
+ $('frontline-fresh').onclick=()=>{daily=false;wave=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;wave=false;onModeChange();};$('frontline-wave').onclick=()=>{daily=false;wave=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
  $('result-frontline').onclick=()=>{selectedMode='frontline';onTitle();};
  const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,day})];
@@ -34,24 +35,24 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  };
  return {
   choose,
-  options(){return{runMode:supported?selectedMode:'campaign',daily,day:utcDay()};},
+  options(){return{runMode:supported?selectedMode:'campaign',daily,wave,day:utcDay()};},
   menu(difficulty){
    $('game-mode-switch').hidden=!supported;if(!supported)return;
-   const active=selectedMode==='frontline';const url=new URL(location.href);url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
+   const active=selectedMode==='frontline';const url=new URL(location.href);url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
    $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));
    $('campaign-board').hidden=selectedMode==='story';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
-   for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else u.searchParams.delete('challenge');a.href=u.href;}
-   document.querySelector('.round-chip > span').textContent=active?'PRESSURE':'MISSION';
+   for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
+   document.querySelector('.round-chip > span').textContent=active?(wave?'WAVE':'PRESSURE'):'MISSION';
    document.querySelector('.tagline').textContent=active?'One life. Another reason to drop in.':'Plan your route. Earn your exit.';
-   document.querySelector('.intro').innerHTML=active?'Claim a zone. Break the next squad.<br>Four maps. A fight that keeps changing.':'Breach. Recover. Hold. Extract.<br>Four maps. Eight operations in each.';
-   $('frontline-fresh').setAttribute('aria-pressed',String(!daily));$('frontline-daily').setAttribute('aria-pressed',String(daily));
+   document.querySelector('.intro').innerHTML=active?'Claim a zone. Break the next squad.<br>Five maps. A fight that keeps changing.':'Breach. Recover. Hold. Extract.<br>Five maps. Eight operations in each.';
+   $('frontline-fresh').setAttribute('aria-pressed',String(!daily&&!wave));$('frontline-daily').setAttribute('aria-pressed',String(daily));$('frontline-wave').setAttribute('aria-pressed',String(wave));
    const r=recordFor(difficulty);$('frontline-record-score').textContent=(r?.score||0).toLocaleString();$('frontline-record-time').textContent=formatCombatTime(r?.seconds||0);$('frontline-record-runs').textContent=r?.attempts||0;
-   $('frontline-seed-note').textContent=daily?`${utcDay()} UTC · same zone order and starting squads on this map + difficulty. Refreshes at 00:00 UTC.`:'Fresh zone order and squad mix each run. Your score and survival records stay on this browser.';
-   $('frontline-record-label').textContent=`${daily?'TODAY’S':'FRESH RUN'} PERSONAL BEST · ${difficulty.toUpperCase()}`;
+   $('frontline-seed-note').textContent=daily?`${utcDay()} UTC · same zone order and starting squads on this map + difficulty. Refreshes at 00:00 UTC.`:wave?'Escalating squad waves with 5-second supply breaks (+35 HP & reserve ammo between waves).':'Fresh zone order and squad mix each run. Your score and survival records stay on this browser.';
+   $('frontline-record-label').textContent=`${daily?'TODAY’S':wave?'WAVE DEFENSE':'FRESH RUN'} PERSONAL BEST · ${difficulty.toUpperCase()}`;
    renderScoreboard();
    if(!active)return;
-   $('menu-location').textContent=map.name.toUpperCase()+' / FRONTLINE';$('deployment-name').textContent=daily?'DAILY FRONTLINE':'FRONTLINE / FRESH RUN';$('deployment-detail').textContent='ONE LIFE · MOVING ZONES · CONTINUOUS REINFORCEMENTS';
-   $('start').disabled=false;$('start').querySelector('span').textContent=daily?'ENTER DAILY CHALLENGE':'DROP INTO FRONTLINE';
+   $('menu-location').textContent=map.name.toUpperCase()+(wave?' / WAVE DEFENSE':' / FRONTLINE');$('deployment-name').textContent=daily?'DAILY FRONTLINE':wave?'WAVE DEFENSE':'FRONTLINE / FRESH RUN';$('deployment-detail').textContent=wave?'ONE LIFE · ESCALATING WAVES · BREATHER RESUPPLY':'ONE LIFE · MOVING ZONES · CONTINUOUS REINFORCEMENTS';
+   $('start').disabled=false;$('start').querySelector('span').textContent=daily?'ENTER DAILY CHALLENGE':wave?'START WAVE DEFENSE':'DROP INTO FRONTLINE';
   },
   completed(result){const before=records.runs[frontlineRecordKey(result)];newBest=result.score>(before?.score||0);records=recordFrontlineRun(records,result);try{localStorage.setItem(FRONTLINE_RECORDS_KEY,JSON.stringify(records));}catch{}},
   show(){const g=getGame(),f=g.frontline,r=f.result;

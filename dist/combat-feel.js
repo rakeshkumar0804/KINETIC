@@ -2,13 +2,14 @@
 const patterns={
  rifle:[0,.25,.5,.7,.4,-.25,-.55,-.7],
  smg:[-.2,.4,-.55,.65,-.7,.45,.2,-.45],
- shotgun:[.16,-.16],marksman:[.12,-.12]
+ shotgun:[.16,-.16],marksman:[.12,-.12],sidearm:[.1,-.1]
 };
 const handling={
  rifle:{adsSpeed:14,recovery:10,settleDelay:.11,sprintOut:.16,bloom:.004,sway:1,weight:1},
  smg:{adsSpeed:19,recovery:15,settleDelay:.07,sprintOut:.10,bloom:.005,sway:1.18,weight:.7},
  shotgun:{adsSpeed:13,recovery:11,settleDelay:.12,sprintOut:.18,bloom:.003,sway:.7,weight:1.5},
- marksman:{adsSpeed:9,recovery:7,settleDelay:.15,sprintOut:.22,bloom:.005,sway:.58,weight:1.3}
+ marksman:{adsSpeed:9,recovery:7,settleDelay:.15,sprintOut:.22,bloom:.005,sway:.58,weight:1.3},
+ sidearm:{adsSpeed:22,recovery:17,settleDelay:.06,sprintOut:.08,bloom:.003,sway:.55,weight:.55}
 };
 export const handlingFor=w=>handling[typeof w==='string'?w:w.id]||handling.rifle;
 export function settleWeapon(p,w,time,dt){
@@ -26,4 +27,4 @@ export function spatialMix({distance=0,pan=0,occluded=false}={}){
 }
 
 export function playerBulletDamage(weapon,head,distance,role){const falloff=Math.max(weapon.minDamage,Math.min(1,1-Math.max(0,distance-weapon.falloff)/(weapon.falloff*2)));const armour=role==='heavy'&&weapon.id==='marksman'?1.08:1;return(head?weapon.headDamage:weapon.damage)*falloff*armour;}
-export function stoppingTime(weapon,role){const heavy=role==='heavy';return{rifle:heavy?.18:.42,smg:heavy?.10:.28,shotgun:heavy?.25:.55,marksman:heavy?.24:.50}[weapon.id]||.3;}
+export function stoppingTime(weapon,role){const heavy=role==='heavy'||role==='breacher';return{rifle:heavy?.18:.42,smg:heavy?.10:.28,shotgun:heavy?.25:.55,marksman:heavy?.24:.50,sidearm:heavy?.15:.35}[weapon.id]||.3;}

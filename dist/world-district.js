@@ -1,4 +1,4 @@
-import {rampHeight} from './terrain.js?v=22.4';
+import {rampHeight} from './terrain.js?v=29.0';
 // Shared level data: rendering, collision, navigation and the tactical map.
 export const ARENA={x0:-48,x1:48,z0:-56,z1:56};
 export const PLAYER_SPAWN={x:0,z:46};

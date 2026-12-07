@@ -1,11 +1,11 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=22.4';
-const ORDER=['rifle','smg','shotgun','marksman','lmg'],SLOT_X=[-1.44,-.72,0,.72,1.44];
+import {buildWeaponModels} from './weapons-view.js?v=29.0';
+const ORDER=['rifle','smg','shotgun','marksman','lmg','sidearm'],SLOT_X=[-1.65,-.99,-.33,.33,.99,1.65];
 // One static preview context: render on open/selection/resize, never in a continuous loop.
 export function createArmoryPreview(canvas){
  let renderer,models,selected='rifle',extended=true;
  const scene=new THREE.Scene(),mount=new THREE.Group();scene.add(mount);
- const camera=new THREE.OrthographicCamera(-1.4,1.4,.55,-.55,.1,30);camera.position.set(.15,.42,4);camera.lookAt(0,0,0);
+ const camera=new THREE.OrthographicCamera(-1.95,1.95,.55,-.55,.1,30);camera.position.set(.15,.42,4);camera.lookAt(0,0,0);
  scene.add(new THREE.HemisphereLight('#d8e9ff','#4c5054',2.4));
  const key=new THREE.DirectionalLight('#fff1db',4);key.position.set(-1,3,4);scene.add(key);
  const rim=new THREE.DirectionalLight('#f4b276',3);rim.position.set(2,1,-2);scene.add(rim);

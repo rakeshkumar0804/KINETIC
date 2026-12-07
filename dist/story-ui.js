@@ -1,4 +1,4 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=22.4';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=29.0';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){

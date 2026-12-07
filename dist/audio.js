@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=22.4';
+import {spatialMix} from './combat-feel.js?v=29.0';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -6,7 +6,8 @@ const shotProfiles={
  rifle:{crack:.018,body:.072,pitch:91,thump:.42,action:.027,tail:.10,gain:1},
  smg:{crack:.012,body:.038,pitch:139,thump:.26,action:.019,tail:.065,gain:.76},
  shotgun:{crack:.031,body:.13,pitch:63,thump:.66,action:.058,tail:.16,gain:1.1},
- marksman:{crack:.014,body:.095,pitch:76,thump:.55,action:.042,tail:.13,gain:1.04}
+ marksman:{crack:.014,body:.095,pitch:76,thump:.55,action:.042,tail:.13,gain:1.04},
+ sidearm:{crack:.008,body:.026,pitch:165,thump:.18,action:.015,tail:.045,gain:.68}
 };
 export function acousticSpace(point,roofs){return roofs.some(r=>point.x>=r.x-r.w/2&&point.x<=r.x+r.w/2&&point.z>=r.z-r.d/2&&point.z<=r.z+r.d/2&&(point.y||0)<r.y-(r.thickness||.3)/2)?'room':'open';}
 export function makeGunshot(sampleRate,seed=17,weapon='rifle',space='open'){
@@ -93,7 +94,7 @@ export class CombatAudio {
   if(!active){this.next=c.currentTime+.06;return;}
   if(this.settings.sound&&this.settings.effects>0&&c.currentTime>=this.nextAmbient){
    this.nextAmbient=c.currentTime+2.4;
-   const env=this.mapId==='harbor'?[260,'lowpass',.028]:this.mapId==='quarry'?[620,'bandpass',.022]:this.mapId==='citadel'?[380,'bandpass',.024]:[180,'lowpass',.02];
+   const env=this.mapId==='harbor'?[260,'lowpass',.028]:this.mapId==='quarry'?[620,'bandpass',.022]:this.mapId==='citadel'?[380,'bandpass',.024]:this.mapId==='substation'?[120,'bandpass',.026]:[180,'lowpass',.02];
    this.noise(c.currentTime,2.3,env[2],env[0],this.effects,env[1]);
   }
   while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/126/4;}
@@ -135,13 +136,13 @@ export class CombatAudio {
   if(name==='smoke'){const bus=this.spatialBus(position);this.noise(t,.1,.2,2200,bus,'bandpass');this.noise(t+.12,.7,.12,1800,bus,'lowpass');}
   if(name==='bandage'){this.noise(t,.4,.13,3500,b,'bandpass');this.noise(t+.5,.25,.08,2200,b,'bandpass');}
   if(name==='heal'){tone(520,.16,.12,'sine');this.oscillator(780,t+.12,.22,'sine',.12,b);}
-  if(name==='hit'){tone(1350,.055,.14,'sine',950);}
-  if(name==='head'){tone(1900,.08,.19,'sine',2400);}
-  if(name==='kill'){tone(680,.13,.16);this.oscillator(1020,t+.08,.16,'triangle',.13,b);}
+  if(name==='hit'){tone(1450,.05,.16,'sine',980);}
+  if(name==='head'){tone(2200,.065,.21,'sine',2850);this.oscillator(3300,t+.012,.055,'triangle',.11,b,2400);}
+  if(name==='kill'){tone(720,.12,.17,'triangle',960);this.oscillator(1140,t+.075,.15,'triangle',.14,b);}
   if(name==='damage'){this.noise(t,.16,.2,550,b,'lowpass');tone(70,.16,.2,'sine',36);}
-  if(name==='reload'){this.noise(t,.09,.16,2500,b,'bandpass');tone(280,.05,.09,'square',170);}
-  if(name==='loaded'){this.noise(t,.075,.19,3200,b,'bandpass');tone(480,.05,.07,'square',280);}
-  if(name==='step'){const sand=position?.surface==='sand',metal=position?.surface==='metal';this.noise(t,sand?.10:.06,sand?.09:.075,sand?1800:metal?1500:600,b,metal?'bandpass':'lowpass');tone(metal?160:75,.06,metal?.06:.055,'sine',metal?95:40);}
+  if(name==='reload'){this.noise(t,.09,.18,2600,b,'bandpass');tone(310,.055,.10,'square',175);}
+  if(name==='loaded'){this.noise(t,.08,.21,3400,b,'bandpass');tone(510,.055,.08,'square',295);}
+  if(name==='step'){const sand=position?.surface==='sand',metal=position?.surface==='metal';this.noise(t,sand?.10:.065,sand?.095:.082,sand?1800:metal?1500:620,b,metal?'bandpass':'lowpass');tone(metal?165:78,.065,metal?.065:.062,'sine',metal?95:42);}
   if(name==='dash'){this.noise(t,.3,.17,1400,b,'bandpass');tone(160,.2,.08,'sawtooth',45);}
   if(name==='pickup'){tone(660,.1,.12);this.oscillator(990,t+.08,.13,'triangle',.1,b);}
   if(name==='round'){for(let i=0;i<3;i++)this.oscillator([220,330,440][i],t+i*.13,.2,'triangle',.14,b);}

@@ -1,19 +1,19 @@
-import {startStory,updateStory,finishStory,STORY_STAGES} from './story.js?v=22.4';
-import {FRAG,fragDamage} from './frag.js?v=22.4';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=22.4';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=22.4';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=22.4';
+import {startStory,updateStory,finishStory,STORY_STAGES} from './story.js?v=29.0';
+import {FRAG,fragDamage} from './frag.js?v=29.0';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=29.0';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=29.0';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=29.0';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=22.4';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=29.0';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=22.4';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=22.4';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=22.4';
-import {enemyProfile} from './enemy-profiles.js?v=22.4';
-import {SMOKE,smokeObscures} from './smoke.js?v=22.4';
-import {PATROLS} from './world.js?v=22.4';
-import {rampPlane,coverVolumes} from './terrain.js?v=22.4';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=22.4';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=29.0';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=29.0';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=29.0';
+import {enemyProfile} from './enemy-profiles.js?v=29.0';
+import {SMOKE,smokeObscures} from './smoke.js?v=29.0';
+import {PATROLS} from './world.js?v=29.0';
+import {rampPlane,coverVolumes} from './terrain.js?v=29.0';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=29.0';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.5,sprint:9.3,crouchSpeed:3.2,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:65,maxMedkits:3,regenDelay:5,regenCap:70,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
@@ -56,14 +56,14 @@ export function traceShot(g,origin,dir){const surface=worldImpact(origin,dir);le
 }
 export function currentWeapon(g){return configuredWeapon(g.player.weapon,g.player.extendedMags);}
 export function currentMission(g){return g.story?.plan||g.frontline?.plan||g.combat?.plan||missionAt(g.missionIndex);}
-export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,day,runSeed=seed,storyCheckpoint=null}={}){
+export function createGame({difficulty='standard',seed=Date.now()>>>0,practice=false,missionIndex=0,weapon='rifle',extendedMags=false,practiceArea='deployment',runMode='campaign',daily=false,wave=false,day,runSeed=seed,storyCheckpoint=null}={}){
  practice=practice||MAP.training===true||MAP.combatTraining===true;
  const index=practice?0:clamp(Math.floor(Number(missionIndex)||0),0,MISSIONS.length-1);
  const player={...PLAYER_SPAWN,y:0,yaw:0,pitch:0,vx:0,vz:0,vy:0,eye:RULES.eye,grounded:true,hp:100,weapon:weaponById(weapon).id,inventory:Object.fromEntries(WEAPONS.map(w=>[w.id,{ammo:w.magazine,reserve:w.reserve}])),reload:0,fire:0,switching:0,dash:0,dashCooldown:0,damageAgo:99,ads:false,crouching:false,lean:0,peek:0,medkits:2,healing:0,smokes:2};
  Object.assign(player,{extendedMags:!!extendedMags,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
  Object.defineProperties(player,{ammo:{enumerable:true,get(){return this.inventory[this.weapon].ammo;},set(n){this.inventory[this.weapon].ammo=n;}},reserve:{enumerable:true,get(){return this.inventory[this.weapon].reserve;},set(n){this.inventory[this.weapon].reserve=n;}}});
  const g={seed,difficulty:DIFFICULTIES[difficulty]?difficulty:'standard',practice,time:0,round:index+1,missionIndex:index,missionKills:0,missionSpawned:0,missionTime:0,phase:'ready',phaseTime:3,reinforcementTime:2,player,enemies:[],pickups:[],supplies:[],barrels:[],smokes:[],events:[],stats:{kills:0,headshots:0,shots:0,hits:0,damage:0,score:0,distance:0,healed:0,medkitsUsed:0,barrelKills:0},jumpHeld:false,triggerHeld:false,serial:0,results:[]};
- g.mapId=MAP.id;g.practiceArea=practiceArea;prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);return g;
+ g.mapId=MAP.id;g.practiceArea=practiceArea;prepareMission(g);if(practice){g.phase='active';g.enemies=[];g.events=[];if(practiceArea==='foundry'&&MAP.id==='district')Object.assign(g.player,{x:-34,z:-10.5,y:0,yaw:0});}if(MAP.training)startTraining(g);if(MAP.combatTraining)startCombatTraining(g);if(runMode==='frontline'&&!practice)startFrontline(g,{daily,wave,day,seed:runSeed});if(runMode==='story'&&!practice)startStory(g,storyCheckpoint);return g;
 }
 function prepareMission(g){
  const m=currentMission(g),p=g.player;Object.assign(p,{...m.spawn,y:floorHeight(m.spawn.x,m.spawn.z),pitch:0,vx:0,vz:0,vy:0,hp:100,medkits:2,smokes:2,reload:0,healing:0,fire:0,switching:0,lean:0,peek:0,dash:0,dashCooldown:0,eye:RULES.eye,grounded:true,damageAgo:99,shotChain:0,lastShotAt:-99,reloadTotal:0,shellTimer:0,reloadShells:0,reloadCue:0,recoilPitch:0,recoilYaw:0,bloom:0,sprintRecovery:0,sprinting:false});
@@ -82,8 +82,8 @@ function spawnHostile(g,initial=false){
  const choices=hidden.length?hidden:pool.filter(s=>initial||len(s,p)>34);if(!choices.length)return false;
  choices.sort((a,b)=>(len(a,p)+len(a,m.focus)*.35)-(len(b,p)+len(b,m.focus)*.35));
  const spawn=choices[Math.min(choices.length-1,Math.floor(random(g)*Math.min(3,choices.length)))],n=g.missionSpawned++,slot=g.combat||g.frontline||g.story?n%m.cap:n;
- const role=g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%6===5?'grenadier':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
- const hp={rifleman:100,rusher:90,marksman:100,heavy:200,grenadier:115}[role];
+ const role=g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%7===6?'breacher':g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%6===5?'grenadier':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
+ const hp={rifleman:100,rusher:90,marksman:100,heavy:200,grenadier:115,breacher:140}[role];
  const e={id:++g.serial,x:spawn.x,y:floorHeight(spawn.x,spawn.z),z:spawn.z,eye:1.62,hp,maxHp:hp,yaw:0,vx:0,vz:0,state:'patrol',role,alert:0,aim:0,cooldown:initial?.6+slot*.12:.65,deploy:initial?0:1.2,burst:0,shotTimer:0,strife:n%2?1:-1,lastAttackAt:-1,fireReady:false,decision:.3+slot*.2,path:[],pathTimer:0,flank:n%2?1:-1,hit:0,deadFor:0};
  const patrols=[...PATROLS].sort((a,b)=>len(a,spawn)-len(b,spawn));
  Object.assign(e,{lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...patrols[0]},patrolRoute:patrols.slice(0,3),patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});

@@ -1,7 +1,7 @@
 // Small isometric previews use the same cover positions as the playable maps.
 export function drawMapCard(canvas,layout,map){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,a=layout.ARENA;
- const palettes={district:['#233239','#718087','#91a5a6','#515f64'],harbor:['#16343e','#577a82','#9dbabe','#3b6671'],quarry:['#624734','#bd8c5c','#e3b889','#875e42'],citadel:['#293d3c','#73867d','#b3b7a2','#506660']};
+ const palettes={district:['#233239','#718087','#91a5a6','#515f64'],harbor:['#16343e','#577a82','#9dbabe','#3b6671'],quarry:['#624734','#bd8c5c','#e3b889','#875e42'],citadel:['#293d3c','#73867d','#b3b7a2','#506660'],substation:['#1c3242','#577b94','#9ec9e8','#344f63']};
  const [bg,side,top,shadow]=palettes[map.id]||palettes.district;
  const gradient=c.createLinearGradient(0,0,w,h);gradient.addColorStop(0,bg);gradient.addColorStop(1,'#0a1720');c.fillStyle=gradient;c.fillRect(0,0,w,h);
  const scale=Math.min((w-32)/((a.x1-a.x0)+(a.z1-a.z0)),(h-30)/(((a.x1-a.x0)+(a.z1-a.z0))*.36));

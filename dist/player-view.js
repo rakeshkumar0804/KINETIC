@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=22.4';
-import {GLTFLoader} from './vendor/GLTFLoader.js?v=26.1';
-import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=26.1';
+import {buildWeaponModels} from './weapons-view.js?v=29.0';
+import {GLTFLoader} from './vendor/GLTFLoader.js?v=29.0';
+import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=29.0';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
@@ -453,7 +453,8 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
   smg:{scale:.43,pos:[.12,.0,-.27]},
   shotgun:{scale:.38,pos:[.13,.0,-.30]},
   marksman:{scale:.38,pos:[.13,.0,-.31]},
-  lmg:{scale:.36,pos:[.14,-.01,-.31]}
+  lmg:{scale:.36,pos:[.14,-.01,-.31]},
+  sidearm:{scale:.44,pos:[.12,.0,-.24]}
  };
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
