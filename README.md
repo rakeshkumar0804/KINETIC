@@ -4,7 +4,7 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 **Version 1.0 · 4-chapter Black Signal story · 5-weapon armory · 5 enemy roles · Endless Frontline & career scoreboard · custom keybinds & touch controls · 4 combat maps · Solo PvE**
 
-[Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
+[Live game](https://rakeshkumar0804.github.io/KINETIC/) · [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
 > The repository and hosted game currently have restricted access. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
