@@ -2,11 +2,11 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 1.0 · 4-chapter Black Signal story · 5-weapon armory · 5 enemy roles · Endless Frontline & career scoreboard · custom keybinds & touch controls · 4 combat maps · Solo PvE**
+**Version 1.0 · 4-chapter Black Signal story · 6-weapon armory · 6 enemy roles · Endless Frontline & Wave Defense · custom keybinds & touch controls · 5 combat maps · Solo PvE**
 
-[Live game](https://rakeshkumar0804.github.io/KINETIC/) · [Hosted game](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
+[Live game](https://rakeshkumar0804.github.io/KINETIC/) · [Hosted mirror](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
-> The repository and hosted game currently have restricted access. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
+> Public browser release — play directly via the live link or run locally with no build step. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
 ![KINETIC lobby with Redstone selected, four visible map cards, weapon selection, and the Play button](docs/screenshots/lobby.jpg)
 
@@ -23,14 +23,14 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
 - **Tactical operator:** uses one cohesive tactical-soldier model rather than layering a separate skin body under jacket/jeans meshes. Retargeted lower-body clips drive walking, running, sprinting, and jumping while the upper body keeps the rifle-ready aim pose; the TPP weapon stays on a stable shoulder/torso mount instead of chasing swinging hands.
 - **Four-chapter Black Signal story:** District 09 (Ch. 01 Dead Air), Dry Dock (Ch. 02 Unlisted Cargo), Redstone Quarry (Ch. 03 Dustline), and The Citadel (Ch. 04 The Signal Source), with per-chapter checkpoints, radio dialogue, and end-of-campaign credits.
-- **Five-weapon armory:** the K-30, V-9, B-8, M-14, and M-60 LMG are displayed in the 3D weapon details panel; tap any weapon to select it or switch with `1–5` in a match.
-- **Distinct weapon handling:** recoil, aiming, range falloff, extended magazines, visible reload animations, and a shotgun that loads individual shells.
+- **Six-weapon armory:** the K-30, V-9, B-8, M-14, M-60 LMG, and P-9 suppressed sidearm are displayed in the 3D weapon details panel; tap any weapon to select it or switch with `1–6` in a match.
+- **Distinct weapon handling:** recoil, aiming, range falloff, magnified scopes (`1.5×–8×` zoom + `Y` clear/full optic view on K-30, M-14, and M-60), extended magazines, visible reload animations, and a shotgun that loads individual shells.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
-- **Role-based opponents:** riflemen, flankers, marksmen, armoured gunners, and Sapper grenadiers with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
-- **Replayable modes & killstreaks:** 32 authored missions (8 per map), endless Frontline survival with 3×/6×/10× killstreak rewards, a daily seeded challenge, a career scoreboard with copyable summary, and safe or live-fire training.
+- **Role-based opponents:** riflemen, flankers, marksmen, armoured gunners, Sapper grenadiers, and close-quarters Breachers with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
+- **Replayable modes & killstreaks:** 40 authored missions (8 per map), endless Frontline survival with 3×/6×/10× killstreak rewards, Wave Defense, a daily seeded challenge, a career scoreboard with copyable summary, and safe or live-fire training.
 - **Customization & audio:** custom keybindings, FOV slider (65°–100°), save export/import, per-map ambient audio, and virtual thumbstick / touch controls for touchscreens.
 - **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
-- **Clear match setup:** all four maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
+- **Clear match setup:** all five maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
 
 ### Character asset credits
 
@@ -43,12 +43,12 @@ The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC B
 | Component | Requirement |
 | --- | --- |
 | Browser | Desktop browser with WebGL 2 and hardware acceleration available |
-| Input | Keyboard and mouse |
+| Input | Keyboard and mouse, or touchscreen controls |
 | Local server | Python 3 for the command below, or another static HTTP server |
 | Validation | Node.js with its built-in test runner; the development environment uses Node.js 24 |
-| Repository access | A GitHub account with permission to clone this private repository |
+| Repository access | Public GitHub repository (`rakeshkumar0804/KINETIC`) |
 
-Clone the repository using your existing GitHub authentication:
+Clone the repository:
 
 ```sh
 git clone https://github.com/rakeshkumar0804/KINETIC.git
@@ -79,9 +79,10 @@ New visits default to **Endless**. The **Training** navigation opens a dedicated
 | Mode | Objective | Progress and replay |
 | --- | --- | --- |
 | **Endless / Frontline** | Survive on one life, hold rotating zones, collect supplies, and chain eliminations as enemy pressure increases. | No final mission or kill limit. Bank a run from the session menu or play until defeated. Personal records are saved locally. |
+| **Wave Defense** | Clear escalating squad waves (`6 + wave × 3` hostiles) with 5-second supply breaks (`+35 HP` and reserve ammo) between waves. | Available on all five combat maps under Frontline. |
 | **Daily Challenge** | Play Endless with a shared initial seed for the current UTC date, map, and difficulty. | Same initial zone order and squad mix for that combination. Scores remain personal browser records. |
 | **Missions** | Meet the kill target, complete intel/sabotage/hold objectives, and reach extraction. | Eight missions on each combat map. Unlocks and best results are separate for each map and difficulty. Cleared missions can be replayed. |
-| **Story: Black Signal** | Investigate a communications blackout in District 09, recover a recorder, defend the uplink, and extract. | Chapter 01, **Dead Air**, has four checkpoints and per-difficulty saves. The teased second chapter is not playable yet. |
+| **Story: Black Signal** | Follow the four-chapter Black Signal campaign across District 09, Dry Dock, Redstone Quarry, and The Citadel. | Four playable chapters with checkpoints, radio dialogue, per-difficulty saves, and end-of-campaign credits. |
 | **Target range** | Practise precision shots, moving targets, a timed reflex drill, or grenade placement. | Separate training facility with configurable drills, unlimited-ammo options, and no incoming damage. |
 | **Combat academy** | Fight armed opponents in **The Yard**, a dedicated training arena. | Endless reinforcements, automatic respawns, and an elapsed-time counter. The session ends when you choose to leave. |
 
@@ -97,12 +98,13 @@ Each combat map has its own authored layout, elevation, routes, supplies, object
 | **Dry Dock** | 120 × 64 m | A waterfront port with warehouse aisles, cargo cuts, a raised dock, and long crossing angles. |
 | **Redstone** | 124 × 112 m | A desert canyon with layered rock cover, cave rooms, a stone arch, a crusher lookout, and a raised mesa. |
 | **Citadel** | 120 × 104 m | A highland garrison with barracks, a motor pool, three fort approaches, and an isolated relay deck. |
+| **Substation** | 104 × 96 m | A high-voltage power grid with a central 2.4 m transformer deck, twin ramps, conduit corridors, and turbine bays. |
 
 The **Training Ground** and **Combat Academy** use separate maps. Switching a map loads a fresh page so rendering, collision, navigation, and audio reset together.
 
 ## Weapons and equipment
 
-All four weapons are available from the start. Choose the starting weapon in the lobby or switch with **1–4** during normal combat. Each weapon retains its own magazine and reserve ammunition.
+All six weapons are available from the start. Choose the starting weapon in the lobby or switch with **1–6** during normal combat. Each weapon retains its own magazine and reserve ammunition.
 
 | Key | Weapon | Standard / extended capacity | Handling |
 | --- | --- | --- | --- |
@@ -110,6 +112,8 @@ All four weapons are available from the start. Choose the starting weapon in the
 | **2** | **V-9** submachine gun | 40 / 50 rounds | Fast automatic fire and quick handling at close range. |
 | **3** | **B-8** pump shotgun | 8 / 10 shells | Eight-pellet buckshot, a 0.5-second pump cycle, and interruptible shell-by-shell reloads. |
 | **4** | **M-14** marksman rifle | 12 / 20 rounds | Semi-automatic precision fire and magnified aiming. |
+| **5** | **M-60** light machine gun | 60 / 90 rounds | 60-round belt box for sustained suppression across lanes. |
+| **6** | **P-9** tactical sidearm | 15 / 22 rounds | Suppressed semi-automatic pistol with fast draw and quick reloads. |
 
 Medkits restore health after an uninterrupted use period. Automatic recovery restores health up to a partial cap after time out of combat. Smoke obscures sight without stopping bullets; frag blasts respect solid cover and can damage the player outside the safe range. Field caches and enemy drops replenish supplies.
 
@@ -121,9 +125,11 @@ Medkits restore health after an uninterrupted use period. Automatic recovery res
 | **N** | Switch FPP / TPP |
 | **Z** | Swap TPP camera shoulder |
 | **Mouse** | Look |
-| **Left mouse** | Fire; hold for automatic/pump fire, click each M-14 shot |
-| **Right mouse, hold** | Aim down sights |
-| **1–4** | Switch weapons |
+| **Left mouse** | Fire; hold for automatic/pump fire, click each M-14 or P-9 shot |
+| **Right mouse, hold** | Aim down sights; K-30, M-14, and M-60 enter the magnified tactical scope |
+| **Scroll / `+` / `-`** | Step scope magnification (`1.5×–8×`) while scoped |
+| **Y** | Toggle scope view between Full and Clear |
+| **1–6** | Switch weapons |
 | **R** | Reload |
 | **Shift** | Sprint |
 | **Space** | Jump |
@@ -204,18 +210,9 @@ The map verifier accepts `district`, `harbor`, `quarry`, and `citadel`; omitting
 - **Browser-local saves:** settings, mission unlocks, story checkpoints, and personal records use browser storage. They do not sync between devices or between local and hosted origins. Clearing site data removes them.
 - **Session state:** an active Endless or Combat Academy run is not restored after a page reload. Story uses explicit saved checkpoints.
 - **Single-player:** opponents are AI-controlled. Online multiplayer, matchmaking, and shared leaderboards are not implemented.
-- **Desktop input:** touch controls and gamepad support are not implemented.
-- **Hosted access:** repository access and access to the hosted game are separate. The hosted link is currently restricted.
-- **Client delivery:** private repository access restricts the source on GitHub; a browser necessarily receives the client code needed to run the game.
+- **Input support:** desktop keyboard & mouse and on-screen touchscreen controls are supported; hardware gamepads are not implemented.
+- **Public release:** hosted live via GitHub Pages at [rakeshkumar0804.github.io/KINETIC](https://rakeshkumar0804.github.io/KINETIC/) and built directly from `dist/`.
 
 ## Third-party notices
 
 Three.js is bundled in [`dist/vendor/`](dist/vendor/) with its [MIT license notice](dist/vendor/THREE-LICENSE.txt). The project does not currently include an open-source license for the original game code or assets.
-
-### Camera perspectives
-
-Choose **FPP** or **TPP** in Settings, or press **N** during a match. Your preference is saved across maps. TPP has been returned to the earlier camera and firing path after an experimental screen-centre aiming change caused firing-rate and frame-pacing regressions. The operator helmet now remains visible from behind, with a rear band and side straps. The TPP firing/aiming path should be retested in the browser before further camera changes. Hold right-click for closer shoulder aim; the M-14 enters its first-person scope. The hip-fire reticle tracks the actual shot impact, including nearby cover.
-
-### Grenade feedback
-
-Fragmentation blasts now use a larger, longer-lived fireball, a stronger primary ground shockwave, a wider fading outer pressure ring, and a fuller expanding dust plume. Dust particles use their own velocity buffer instead of reusing ember trajectories; rising smoke and a fading scorch mark persist after the flash. The fireball expands sharply and then breaks apart, so the blast reads as a flame-and-pressure event rather than a brief flash surrounded by flat grey puffs. A cached blast sound layers a sharp crack with a low impact and debris tail. Nearby exposed blasts add brief camera shake; Reduce camera motion disables it. Effects reuse four pooled blast slots and one permanent light.
