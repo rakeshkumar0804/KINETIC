@@ -10,7 +10,7 @@ function aim(g,e){const o=E.eye(g.player),p=E.eye(e);g.player.yaw=Math.atan2(-(p
 function walk(g,to){const path=E.findPath(g.player,to);assert.ok(path.length,JSON.stringify(to));let i=0;for(let n=0;n<60*100&&i<path.length;n++){const p=path[i],dx=p.x-g.player.x,dz=p.z-g.player.z;if(Math.hypot(dx,dz)<.16){i++;continue;}g.player.yaw=Math.atan2(-dx,-dz);E.step(g,{forward:1},1/60);}assert.equal(i,path.length,JSON.stringify({to,next:path[i],position:g.player}));}
 
 test('Combat Academy is distinct from the safe range and the four campaigns',async()=>{
- const range=await import('../dist/world-training.js'),g=E.createGame({seed:3});assert.equal(g.mapId,'combat');assert.equal(g.practice,true);assert.equal(g.training,undefined);assert.equal(maps.MAPS.length,4);assert.equal(maps.resolveMapId('?map=combat'),'combat');
+ const range=await import('../dist/world-training.js'),g=E.createGame({seed:3});assert.equal(g.mapId,'combat');assert.equal(g.practice,true);assert.equal(g.training,undefined);assert.equal(maps.MAPS.length,5);assert.equal(maps.resolveMapId('?map=combat'),'combat');
  assert.notDeepEqual(W.COMBAT_WORLD.COVER,range.TRAINING_WORLD.COVER);assert.ok(E.RAMPS.length);assert.equal(E.zoneAt(g.player),'STAGING AREA');assert.notEqual(maps.progressStorageKey('combat'),maps.progressStorageKey('training'));assert.notEqual(maps.progressStorageKey('combat'),maps.progressStorageKey('district'));
  assert.equal(g.combat.state,'countdown');assert.equal(g.combat.timer,4);assert.equal(g.enemies.length,0);assert.equal(E.shoot(g),null);assert.equal(E.throwFrag(g),false);E.damagePlayer(g,100,g.player);assert.equal(g.player.hp,100);
 });

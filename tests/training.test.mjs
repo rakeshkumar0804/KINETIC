@@ -12,7 +12,7 @@ function walk(g,to){const path=E.findPath(g.player,to);assert.ok(path.length);le
 
 test('Training is its own world and safe practice never creates campaign progress or hostile attacks',()=>{
  const g=E.createGame();assert.equal(g.mapId,'training');assert.equal(g.practice,true);assert.equal(g.phase,'active');assert.equal(E.MISSIONS.length,1);assert.ok(g.enemies.every(e=>e.trainingTarget));
- assert.equal(C.resolveMapId('?map=training'),'training');assert.equal(C.MAPS.length,4);assert.notEqual(C.progressStorageKey('training'),C.progressStorageKey('district'));
+ assert.equal(C.resolveMapId('?map=training'),'training');assert.equal(C.MAPS.length,5);assert.notEqual(C.progressStorageKey('training'),C.progressStorageKey('district'));
  assert.equal(world.zoneAt(g.player),'PRECISION LANES');assert.equal(world.zoneAt({x:20,z:-7}),'GRENADE YARD');assert.equal(world.zoneAt({x:19,z:18}),'TRACKING / REFLEX');assert.equal(world.zoneAt({x:-32,z:27}),'ARMORY');
  E.damagePlayer(g,999,g.player);advance(g,12);assert.equal(g.player.hp,100);assert.equal(g.missionKills,0);assert.deepEqual(g.results,[]);assert.equal(g.events.some(e=>['enemyShot','missionComplete','lost'].includes(e.type)),false);
 });
