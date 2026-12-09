@@ -1,19 +1,19 @@
-import {startStory,updateStory,finishStory,STORY_STAGES} from './story.js?v=29.0';
-import {FRAG,fragDamage} from './frag.js?v=29.0';
-import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=29.0';
-import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=29.0';
-import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=29.0';
+import {startStory,updateStory,finishStory,STORY_STAGES} from './story.js?v=29.1';
+import {FRAG,fragDamage} from './frag.js?v=29.1';
+import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=29.1';
+import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=29.1';
+import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKill,COMBAT_LIMITS,combatCanFight} from './combat-training.js?v=29.1';
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
-import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=29.0';
+import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=29.1';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=29.0';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=29.0';
-import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=29.0';
-import {enemyProfile} from './enemy-profiles.js?v=29.0';
-import {SMOKE,smokeObscures} from './smoke.js?v=29.0';
-import {PATROLS} from './world.js?v=29.0';
-import {rampPlane,coverVolumes} from './terrain.js?v=29.0';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=29.0';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=29.1';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=29.1';
+import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=29.1';
+import {enemyProfile} from './enemy-profiles.js?v=29.1';
+import {SMOKE,smokeObscures} from './smoke.js?v=29.1';
+import {PATROLS} from './world.js?v=29.1';
+import {rampPlane,coverVolumes} from './terrain.js?v=29.1';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=29.1';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.5,sprint:9.3,crouchSpeed:3.2,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:65,maxMedkits:3,regenDelay:5,regenCap:70,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
@@ -82,8 +82,9 @@ function spawnHostile(g,initial=false){
  const choices=hidden.length?hidden:pool.filter(s=>initial||len(s,p)>34);if(!choices.length)return false;
  choices.sort((a,b)=>(len(a,p)+len(a,m.focus)*.35)-(len(b,p)+len(b,m.focus)*.35));
  const spawn=choices[Math.min(choices.length-1,Math.floor(random(g)*Math.min(3,choices.length)))],n=g.missionSpawned++,slot=g.combat||g.frontline||g.story?n%m.cap:n;
- const role=g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%7===6?'breacher':g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%6===5?'grenadier':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
- const hp={rifleman:100,rusher:90,marksman:100,heavy:200,grenadier:115,breacher:140}[role];
+ const bossWave=g.frontline?.wave&&g.frontline.waveNumber%5===0&&!g.frontline.bossSpawned;
+ const role=bossWave?(g.frontline.bossSpawned=true,'juggernaut'):g.combat||g.frontline||g.story?m.roles[n%m.roles.length]:g.missionIndex>=3&&n%7===6?'breacher':g.missionIndex>=3&&n%5===4?'heavy':g.missionIndex>=2&&n%6===5?'grenadier':g.missionIndex>=2&&n%4===3?'marksman':n%3===1?'rusher':'rifleman';
+ const hp={rifleman:100,rusher:90,marksman:100,heavy:200,grenadier:115,breacher:140,juggernaut:450}[role];
  const e={id:++g.serial,x:spawn.x,y:floorHeight(spawn.x,spawn.z),z:spawn.z,eye:1.62,hp,maxHp:hp,yaw:0,vx:0,vz:0,state:'patrol',role,alert:0,aim:0,cooldown:initial?.6+slot*.12:.65,deploy:initial?0:1.2,burst:0,shotTimer:0,strife:n%2?1:-1,lastAttackAt:-1,fireReady:false,decision:.3+slot*.2,path:[],pathTimer:0,flank:n%2?1:-1,hit:0,deadFor:0};
  const patrols=[...PATROLS].sort((a,b)=>len(a,spawn)-len(b,spawn));
  Object.assign(e,{lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...patrols[0]},patrolRoute:patrols.slice(0,3),patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
@@ -147,7 +148,7 @@ function updateGrenades(g,dt){
  }
  g.grenades=g.grenades.filter(b=>b.fuse>0);
 }
-function kill(g,e,head){if(e.state==='dead')return;if(e.trainingTarget){trainingTargetDown(g,e,head);return;}e.hp=0;e.state='dead';e.aim=0;g.stats.kills++;recordCombatKill(g);if(!g.practice&&!g.frontline&&!g.story)g.missionKills++;if(head)g.stats.headshots++;const score=recordFrontlineKill(g,head?150:100);g.stats.score+=score;g.events.push({type:'kill',id:e.id,role:e.role,head,score,x:e.x,y:e.y+1,z:e.z});g.pickups.push({id:e.id,x:e.x,y:e.y,z:e.z,type:g.stats.kills%2===0?'medkit':'ammo',active:true,createdAt:g.time});if((g.combat||g.frontline)&&g.pickups.length>COMBAT_LIMITS.pickups)g.pickups.splice(0,g.pickups.length-COMBAT_LIMITS.pickups);}
+function kill(g,e,head){if(e.state==='dead')return;if(e.trainingTarget){trainingTargetDown(g,e,head);return;}e.hp=0;e.state='dead';e.aim=0;g.stats.kills++;recordCombatKill(g);if(!g.practice&&!g.frontline&&!g.story)g.missionKills++;if(head)g.stats.headshots++;const score=recordFrontlineKill(g,e.role==='juggernaut'?500:head?150:100);g.stats.score+=score;g.events.push({type:'kill',id:e.id,role:e.role,head,score,x:e.x,y:e.y+1,z:e.z});g.pickups.push({id:e.id,x:e.x,y:e.y,z:e.z,type:e.role==='juggernaut'||g.stats.kills%2===0?'medkit':'ammo',active:true,createdAt:g.time});if(e.role==='juggernaut')g.pickups.push({id:e.id+0.5,x:e.x+.6,y:e.y,z:e.z,type:'ammo',active:true,createdAt:g.time});if((g.combat||g.frontline)&&g.pickups.length>COMBAT_LIMITS.pickups)g.pickups.splice(0,g.pickups.length-COMBAT_LIMITS.pickups);}
 export function damagePlayer(g,amount,source){if(g.training||!canFight(g)||g.combat?.protection>0)return;if(!(amount>0))return;const p=g.player;if(['won','lost','missionComplete','trainingComplete','frontlineComplete','storyComplete'].includes(g.phase))return;cancelHeal(g,'Hit taken · healing interrupted');p.hp=Math.max(0,p.hp-amount);p.damageAgo=0;g.stats.damage+=amount;g.events.push({type:'damage',x:source.x,z:source.z,amount});if(p.hp===0){if(g.story)finishStory(g,'defeated');else if(g.frontline)finishFrontline(g,'defeated');else if(g.combat)downCombatPlayer(g);else{g.phase='lost';g.events.push({type:'lost'});}}}
 function detonate(g,b){if(b.hp<0)return;b.hp=-1;const origin={x:b.x,y:b.y+.7,z:b.z};g.events.push({type:'explosion',...origin});for(const e of g.enemies){const d=Math.hypot(e.x-b.x,e.z-b.z,e.y-b.y);if(e.hp<=0||d>=7||!lineOfSight(origin,{x:e.x,y:e.y+1,z:e.z}))continue;e.hp-=Math.round(150*(1-d/7));e.hit=.2;e.alert=1;if(e.hp<=0){kill(g,e,false);g.stats.barrelKills++;}}
  const p=g.player,d=Math.hypot(p.x-b.x,p.z-b.z,p.y-b.y);if(d<7&&lineOfSight(origin,eye(p)))damagePlayer(g,Math.round(90*(1-d/7)),b);for(const other of g.barrels)if(other.hp>0&&len(b,other)<4&&lineOfSight(origin,{x:other.x,y:other.y+.7,z:other.z}))detonate(g,other);

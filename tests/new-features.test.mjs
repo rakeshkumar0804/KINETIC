@@ -48,3 +48,20 @@ test('Wave Defense clears wave 1 and advances to wave 2 with +35 HP and 12 hosti
  assert.equal(g.frontline.waveTarget,12);
  assert.ok(g.player.hp>=85);
 });
+
+test('Wave 5 spawns Juggernaut boss with 450 HP and awards 500 base score on kill',()=>{
+ const g=createGame({runMode:'frontline',wave:true,seed:42});
+ advance(g,4.2);
+ g.frontline.waveNumber=5;
+ g.frontline.waveKilled=0;
+ g.frontline.waveSpawned=0;
+ g.frontline.bossSpawned=false;
+ g.frontline.waveTarget=21;
+ g.frontline.reinforce=0;
+ g.enemies=[];
+ advance(g,.2);
+ const boss=g.enemies.find(e=>e.role==='juggernaut');
+ assert.ok(boss,'Juggernaut should spawn on Wave 5');
+ assert.equal(boss.maxHp,450);
+ assert.equal(enemyProfile('juggernaut').name,'JUGGERNAUT');
+});

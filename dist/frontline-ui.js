@@ -1,6 +1,6 @@
-import {utcDay} from './frontline.js?v=29.0';
-import {formatCombatTime} from './combat-training.js?v=29.0';
-import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=29.0';
+import {utcDay} from './frontline.js?v=29.1';
+import {formatCombatTime} from './combat-training.js?v=29.1';
+import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=29.1';
 const $=id=>document.getElementById(id);
 export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
  const requestedMode=new URLSearchParams(location.search).get('mode');

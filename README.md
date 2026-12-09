@@ -10,9 +10,9 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 > Public browser release — play directly via the live link or run locally with no build step. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
-![KINETIC lobby with Redstone selected, four visible map cards, weapon selection, and the Play button](docs/screenshots/lobby.jpg)
+![KINETIC lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
 
-*The current lobby, with Redstone selected. The large map preview is captured from the actual game scene.*
+*The current lobby, with Substation selected. The large map preview is captured from the actual game scene.*
 
 ## Overview
 

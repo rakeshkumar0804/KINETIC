@@ -1,5 +1,5 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=29.0';
-import {missionAt} from './operations.js?v=29.0';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=29.1';
+import {missionAt} from './operations.js?v=29.1';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){
  const s=g.objectives,m=g.story?.plan||g.frontline?.plan||missionAt(g.missionIndex),goal=objectiveGoal(g),playing=mode==='play';

@@ -26,5 +26,5 @@ export function spatialMix({distance=0,pan=0,occluded=false}={}){
  return {gain:(occluded?.27:1)/(1+Math.max(0,d-3)*.065),pan:Math.max(-1,Math.min(1,pan)),frequency:occluded?950:Math.max(1600,11000-d*140)};
 }
 
-export function playerBulletDamage(weapon,head,distance,role){const falloff=Math.max(weapon.minDamage,Math.min(1,1-Math.max(0,distance-weapon.falloff)/(weapon.falloff*2)));const armour=role==='heavy'&&weapon.id==='marksman'?1.08:1;return(head?weapon.headDamage:weapon.damage)*falloff*armour;}
-export function stoppingTime(weapon,role){const heavy=role==='heavy'||role==='breacher';return{rifle:heavy?.18:.42,smg:heavy?.10:.28,shotgun:heavy?.25:.55,marksman:heavy?.24:.50,sidearm:heavy?.15:.35}[weapon.id]||.3;}
+export function playerBulletDamage(weapon,head,distance,role){const falloff=Math.max(weapon.minDamage,Math.min(1,1-Math.max(0,distance-weapon.falloff)/(weapon.falloff*2)));const armour=(role==='heavy'||role==='juggernaut')&&weapon.id==='marksman'?1.08:1;return(head?weapon.headDamage:weapon.damage)*falloff*armour;}
+export function stoppingTime(weapon,role){const heavy=role==='heavy'||role==='breacher'||role==='juggernaut';return{rifle:heavy?.18:.42,smg:heavy?.10:.28,shotgun:heavy?.25:.55,marksman:heavy?.24:.50,sidearm:heavy?.15:.35}[weapon.id]||.3;}

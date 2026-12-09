@@ -1,4 +1,4 @@
-import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=29.0';
+import {enemyProfile,ENEMY_PROFILES} from './enemy-profiles.js?v=29.1';
 
 // Original stylized human agents. Templates share their geometry and materials
 // across reinforcements; articulated limbs remain separate for live posing.
@@ -30,9 +30,9 @@ export function buildAgentModels({THREE,scene}){
  }
  function makeHand(parent,name,m,x,y,z){const h=group(parent,name,x,y,z);oval(h,m,0,0,0,.09,.11,.09);for(let n=0;n<4;n++)oval(h,m,-.029+n*.019,-.021,-.035,.018,.063,.037);oval(h,m,-.049,.008,.005,.028,.065,.035).rotation.z=-.5;mergeParts(h);return h;}
  for(const role of Object.keys(ENEMY_PROFILES)){
-  const profile=enemyProfile(role),heavy=role==='heavy',fast=role==='rusher',sniper=role==='marksman';
+  const profile=enemyProfile(role),heavy=role==='heavy'||role==='juggernaut',fast=role==='rusher',sniper=role==='marksman';
   const skin=material(heavy?'#b98261':fast?'#c99574':sniper?'#8d604d':'#c18b69',.94),hair=material(fast?'#332622':'#2d2928'),cloth=material(profile.jacket),pants=material(profile.trousers),armour=material(profile.armour),accent=material(profile.accent),glove=material('#41443d');
-  const root=new THREE.Group();root.name='agent-'+role;const rig=group(root,'rig'),upper=group(rig,'upper'),hips=group(rig,'hips',0,.82,0);
+  const root=new THREE.Group();root.name='agent-'+role;if(role==='juggernaut')root.scale.setScalar(1.16);const rig=group(root,'rig'),upper=group(rig,'upper'),hips=group(rig,'hips',0,.82,0);
   // A tapered jacket, soft shoulders, utility vest and an exposed collar/neck.
   mesh(upper,torsoGeo,cloth,0,1.15,0,heavy?.57:.49,.53,.31);
   oval(upper,cloth,-.245,1.37,0,.23,.22,.28);oval(upper,cloth,.245,1.37,0,.23,.22,.28);
