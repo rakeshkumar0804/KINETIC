@@ -1,6 +1,6 @@
 // Authored missions and weapon tuning, shared by the simulation and interface.
-import {CAMPAIGN_EXPANSION} from './campaign-expansion.js?v=29.1';
-import {MAP,MAP_MISSIONS} from './world.js?v=29.1';
+import {CAMPAIGN_EXPANSION} from './campaign-expansion.js?v=29.5';
+import {MAP,MAP_MISSIONS} from './world.js?v=29.5';
 export const MISSIONS = MAP_MISSIONS ? MAP_MISSIONS.map(m=>({...m})) : [
  {id:'breach',name:'First breach',area:'Deployment / Cargo maze',target:10,cap:4,threat:1,spawn:{x:0,z:46,yaw:0},focus:{x:0,z:20},brief:'Break the perimeter. Clear the cargo approaches and establish a foothold.',intel:'Rifle patrols with light rushers. Use the containers to isolate a fight.'},
  {id:'ironworks',name:'Ironworks',area:'West passage / Foundry',target:15,cap:5,threat:2,spawn:{x:-40,z:8,yaw:0},focus:{x:-31,z:-19},brief:'Push up the west passage and dismantle the foundry defence.',intel:'Furnace cover splits the hall. Take the service ramp or flank through the north exit.'},

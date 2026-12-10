@@ -62,7 +62,7 @@ test('District campaign: all targets, field objectives and extractions complete 
 });
 
 test('operator movement tuning raises walk, sprint and crouch pace without changing firing cadence',()=>{
- assert.equal(RULES.speed,6.5);assert.equal(RULES.sprint,9.3);assert.equal(RULES.crouchSpeed,3.2);
+ assert.equal(RULES.speed,7.8);assert.equal(RULES.sprint,11.2);assert.equal(RULES.crouchSpeed,3.9);
  assert.equal(RULES.fireInterval,.105);
 });
 

@@ -1,5 +1,5 @@
 // Authored industrial dressing. All textures are generated locally at startup.
-import {COVER,ROOFS} from './world.js?v=29.1';
+import {COVER,ROOFS} from './world.js?v=29.5';
 
 export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials}){
  let seed=9081;
