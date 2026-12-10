@@ -172,37 +172,24 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 @media(max-width:760px){#lobby-map-slot .map-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.armory-display .armory-weapon-labels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Tactical FPS game intro screen (#opening) — full split-screen AAA shooter title layout. */
-#opening{background:
-  radial-gradient(ellipse at 78% 36%,#f3b27e2b 0,transparent 46%),
-  radial-gradient(ellipse at 18% 80%,#5ce1ff22 0,transparent 48%),
-  radial-gradient(ellipse at 52% 10%,#ff5e3a1a 0,transparent 42%),
-  repeating-linear-gradient(0deg,transparent,transparent 43px,#72e8ff09 44px),
-  repeating-linear-gradient(90deg,transparent,transparent 43px,#72e8ff09 44px),
-  #05090e}
-#opening:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0,#0000 2px,#00000028 3px);z-index:2}
-.cinema-entry{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);align-items:center;gap:48px;padding:0 7%;text-align:left}
-.intro-hero{display:flex;flex-direction:column;align-items:flex-start;z-index:4}
-.cinema-kicker{display:inline-flex;align-items:center;gap:9px;padding:6px 12px;border:1px solid #72e8ff44;background:#0a1722d9;color:#9eeeff;border-radius:3px;font:700 10px monospace;letter-spacing:2.4px}
-.cinema-kicker i{width:7px;height:7px;border-radius:50%;background:#72e8ff;box-shadow:0 0 10px #72e8ff}
-.cinema-entry h1{font:900 italic clamp(58px,8.6vw,124px)/.88 Arial;letter-spacing:-.04em;margin:18px 0 12px;color:#f3f6f7;text-shadow:0 12px 36px #000c,0 0 40px #f3b27e22}
-.cinema-entry h1>span{display:block;font:800 normal 20px/1.2 monospace;letter-spacing:14px;color:#f3b27e;padding:12px 0 0 2px;text-shadow:0 0 22px #f3b27e44}
-.cinema-title-rule{margin:6px 0 18px;font:10px monospace;letter-spacing:2.2px;color:#9bb3c2}
-.intro-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
-.intro-tags span{padding:5px 10px;border:1px solid #9bd8ff2e;background:#0d1b26cc;color:#d6e5ed;font:700 10px monospace;letter-spacing:1.2px;border-radius:2px}
+/* Tactical FPS game intro screen (#opening) — full-bleed key-art shooter title screen. */
+#opening{background:url('./assets/intro-hero.jpg') center/cover no-repeat,#060a0f}
+#opening .cinema-title-art{background:linear-gradient(90deg,#05090ef0 0,#05090eb8 38%,#05090e33 68%,#05090e66 100%),linear-gradient(180deg,#05090ecc 0,transparent 22%,transparent 76%,#05090ee6 100%)}
+#opening .cinema-title-art i{display:none}
+#opening:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0,#0000 2px,#00000018 3px);z-index:2}
+.cinema-entry{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;padding:0 7%;text-align:left}
+.intro-hero{display:flex;flex-direction:column;align-items:flex-start;max-width:620px;z-index:4}
+.cinema-kicker{display:inline-flex;align-items:center;gap:9px;padding:5px 11px;border-left:3px solid #f3b27e;background:#08121acc;color:#f3d2b0;font:700 10px monospace;letter-spacing:2.4px}
+.cinema-kicker i{width:6px;height:6px;border-radius:50%;background:#f3b27e;box-shadow:0 0 10px #f3b27e}
+.cinema-entry h1{font:900 italic clamp(64px,9vw,132px)/.86 Arial;letter-spacing:-.04em;margin:16px 0 10px;color:#fff;text-shadow:0 10px 34px #000d,0 0 36px #f3b27e24}
+.cinema-entry h1>span{display:block;font:800 normal 22px/1.2 monospace;letter-spacing:16px;color:#f3b27e;padding:12px 0 0 3px;text-shadow:0 2px 16px #000c}
+.cinema-title-rule{margin:6px 0 26px;font:700 10px monospace;letter-spacing:2px;color:#c2d2dc;text-shadow:0 1px 6px #000}
 .intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.cinema-entry #opening-enter{min-width:240px;padding:16px 24px;border-radius:3px;background:linear-gradient(135deg,#ffc48c,#f09854);color:#111920;box-shadow:0 0 0 1px #ffd8b066,0 12px 34px #f098544d;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
-.cinema-entry #opening-enter:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 0 0 1px #ffe5c999,0 16px 40px #f0985477}
-.cinema-watch{padding:15px 18px;border:1px solid #72e8ff44;background:#0b1722cc;color:#c9e9f5;border-radius:3px;font:700 11px monospace;letter-spacing:1.4px;transition:border-color .15s ease,transform .15s ease}
+.cinema-entry #opening-enter{min-width:250px;padding:17px 26px;border-radius:2px;background:linear-gradient(135deg,#ffc48c,#f09854);color:#111920;box-shadow:0 0 0 1px #ffd8b088,0 14px 38px #0009;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.cinema-entry #opening-enter:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 0 0 1px #ffe5c9cc,0 18px 44px #f0985466}
+.cinema-watch{padding:16px 20px;border:1px solid #ffffff44;background:#09121acc;backdrop-filter:blur(8px);color:#eef4f7;border-radius:2px;font:700 11px monospace;letter-spacing:1.4px;transition:border-color .15s ease,transform .15s ease}
 .cinema-watch:hover{border-color:#f3b27e;color:#fff;transform:translateY(-1px)}
-.cinema-entry p{margin:14px 0 0;color:#7f97a6}
-.intro-brief{position:relative;padding:24px;border-radius:4px;background:linear-gradient(160deg,#0e1b26e6,#071018f2);backdrop-filter:blur(16px);border:1px solid #72e8ff33;border-top:2px solid #f3b27e;box-shadow:0 24px 60px #00000080,inset 0 1px 0 #ffffff14;z-index:4}
-.intro-brief-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #9bd8ff24;font:700 10px monospace;letter-spacing:1.8px;color:#9eb5c4}
-.intro-brief-head b{color:#72e8ff;padding:3px 8px;border:1px solid #72e8ff44;background:#72e8ff14;border-radius:2px}
-.intro-brief-row{margin-bottom:14px}
-.intro-brief-row small{display:block;font:700 9px monospace;letter-spacing:1.6px;color:#f3b27e;margin-bottom:4px}
-.intro-brief-row b{display:block;font:600 13px/1.45 Arial;color:#e3ecee}
-.intro-brief-foot{display:flex;justify-content:space-between;padding-top:14px;margin-top:6px;border-top:1px solid #9bd8ff24;font:700 9px monospace;letter-spacing:1.4px;color:#89a3b3}
-.cinema-bottom button{border-radius:3px;background:#0b1721d4;backdrop-filter:blur(8px);border:1px solid #72e8ff33;transition:border-color .15s ease,transform .15s ease}
+.cinema-entry p{margin:14px 0 0;color:#b2c3ce;text-shadow:0 1px 4px #000}
+.cinema-bottom button{border-radius:2px;background:#081119d9;backdrop-filter:blur(8px);border:1px solid #ffffff2e;transition:border-color .15s ease,transform .15s ease}
 .cinema-bottom button:hover{border-color:#f3b27e;transform:translateY(-1px)}
-@media(max-width:900px){.cinema-entry{grid-template-columns:1fr;padding:0 6%;align-content:center}.intro-brief{display:none}}
+@media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:62px}}
