@@ -171,3 +171,23 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 .armory-display .armory-weapon-labels{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:760px){#lobby-map-slot .map-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.armory-display .armory-weapon-labels{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Tactical FPS game intro screen (#opening). */
+#opening{background:
+  radial-gradient(circle at 50% 48%,#f3b27e1c 0,transparent 42%),
+  radial-gradient(ellipse at 20% 20%,#5ce1ff18 0,transparent 46%),
+  radial-gradient(ellipse at 82% 78%,#ff6a3d14 0,transparent 45%),
+  repeating-linear-gradient(0deg,transparent,transparent 39px,#72e8ff0a 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,#72e8ff0a 40px),
+  #050a0f}
+#opening:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0,#0000 2px,#00000024 3px);z-index:2}
+.cinema-entry:before,.cinema-entry:after{content:'';position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.cinema-entry:before{width:min(540px,78vw);height:min(540px,78vw);border:1px solid #72e8ff1f;box-shadow:0 0 60px #72e8ff0d,inset 0 0 60px #f3b27e0a}
+.cinema-entry:after{width:min(380px,58vw);height:min(380px,58vw);border:1px dashed #f3b27e29}
+.cinema-kicker{padding:5px 14px;border:1px solid #72e8ff3d;background:#0a1620cc;color:#9eeeff;border-radius:2px;letter-spacing:4px}
+.cinema-entry h1{text-shadow:0 0 42px #f3b27e30,0 12px 34px #000c;letter-spacing:-.05em}
+.cinema-entry h1>span{color:#72e8ff;text-shadow:0 0 22px #72e8ff55}
+.cinema-entry #opening-enter{border-radius:3px;background:linear-gradient(135deg,#ffc48c,#f09854);box-shadow:0 0 0 1px #ffd8b066,0 12px 36px #f098544d;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.cinema-entry #opening-enter:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 0 0 1px #ffe5c999,0 16px 42px #f0985477}
+.cinema-bottom button{border-radius:3px;background:#0b1721d4;backdrop-filter:blur(8px);border:1px solid #72e8ff33;transition:border-color .15s ease,transform .15s ease}
+.cinema-bottom button:hover{border-color:#f3b27e;transform:translateY(-1px)}
