@@ -1,5 +1,5 @@
-import {WEAPONS,configuredWeapon,DIFFICULTIES} from './operations.js?v=30.0';
-import {floorHeight} from './world.js?v=30.0';
+import {WEAPONS,configuredWeapon,DIFFICULTIES} from './operations.js?v=30.1';
+import {floorHeight} from './world.js?v=30.1';
 export const STORY_ID='black-signal-01';
 export const STORY_SAVE_KEY='kinetic-black-signal-v1';
 export const STORY_ID_CH02='black-signal-02';

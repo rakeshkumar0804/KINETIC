@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=30.0';
+import {spatialMix} from './combat-feel.js?v=30.1';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -70,21 +70,24 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const t=this.ctx.currentTime,e=this.introEffects,m=this.introScore;
-  const drum=(at,gain=.3)=>{this.oscillator(115,t+at,.25,'sine',gain,m,39);this.noise(t+at,.08,gain*.32,800,m,'lowpass');};
+  const drum=(at,gain=.45)=>{this.oscillator(135,t+at,.28,'sine',gain,m,36);this.noise(t+at,.09,gain*.4,950,m,'lowpass');};
   if(index===0){
-   this.noise(t,.22,.10,2400,e,'bandpass');this.noise(t+.26,.08,.13,1650,e,'bandpass');this.oscillator(175,t+.27,.06,'triangle',.08,e,85);
-   for(const [at,g] of [[.05,.25],[.85,.17],[1.55,.22],[2.3,.3],[2.65,.18]])drum(at,g);
+   this.oscillator(65,t,.7,'sawtooth',.16,m,44);this.noise(t,.25,.18,2200,e,'bandpass');
+   for(const [at,g] of [[0,.42],[.35,.28],[.7,.38]])drum(at,g);
   }else if(index===1){
-   this.noise(t,.5,.24,300,e,'lowpass');this.oscillator(85,t,.4,'sine',.19,e,34);
-   for(const at of [.25,.9,1.55,2.2]){this.noise(t+at,.12,.12,850,e,'lowpass');this.oscillator(95,t+at,.1,'sine',.1,e,50);}
-   for(const at of [0,.7,1.4,2.1,2.45,2.8,3.15])drum(at,.27);
-   for(const note of [110,164.81,220])this.oscillator(note,t+1.4,.8,'triangle',.07,m);
+   this.oscillator(95,t,.45,'sine',.36,e,32);this.noise(t,.45,.28,420,e,'lowpass');
+   for(const at of [0,.22,.45,.68])drum(at,.38);
+   for(const note of [110,164.81,220,329.63])this.oscillator(note,t+.1,.75,'sawtooth',.065,m);
   }else if(index===2){
-   this.noise(t,.28,.22,550,e,'lowpass');drum(0,.42);drum(.65,.23);drum(1.3,.32);drum(1.85,.23);
-   this.noise(t+1.85,.22,.09,1800,m,'bandpass');
+   drum(0,.55);this.oscillator(146.83,t,.6,'sawtooth',.11,m,293.66);
+   for(const at of [.18,.36,.54])drum(at,.34);
+   this.noise(t+.1,.35,.22,1800,e,'bandpass');
   }else{
-   drum(0,.48);this.noise(t,.38,.18,1000,e,'lowpass');
-   for(const [i,note] of [174.61,207.65,261.63,349.23].entries())this.oscillator(note,t+i*.10,.9,'triangle',.09,m);
+   drum(0,.62);this.oscillator(55,t,1.2,'sine',.32,m,38);this.noise(t,.42,.24,1200,e,'lowpass');
+   for(const [i,note] of [174.61,220,261.63,349.23,440].entries()){
+    this.oscillator(note,t+i*.07,1.1,'sawtooth',.065,m);
+    this.oscillator(note*2,t+i*.07,1.0,'triangle',.06,m);
+   }
   }
  }
  update(active){

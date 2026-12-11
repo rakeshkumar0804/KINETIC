@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=30.0';
-import {GLTFLoader} from './vendor/GLTFLoader.js?v=30.0';
-import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=30.0';
+import {buildWeaponModels} from './weapons-view.js?v=30.1';
+import {GLTFLoader} from './vendor/GLTFLoader.js?v=30.1';
+import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=30.1';
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
