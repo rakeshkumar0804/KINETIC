@@ -194,26 +194,28 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 .cinema-bottom button:hover{border-color:#f3b27e;transform:translateY(-1px)}
 /* Upgraded 4-beat Watch Intro cinematic sequence (#opening[data-state=playing]). */
 #opening[data-state=playing]{animation:intro-kenburns 4s ease-out forwards}
-#opening[data-state=playing] .cinema-title-art{background:radial-gradient(circle at 50% 48%,#05090e38 0,#05090ed9 82%)}
-#opening[data-state=playing] .cinema-signature{opacity:1;transform:scale(1);gap:6px;transition:opacity .25s ease,transform .45s cubic-bezier(.16,1,.3,1)}
-.cinema-beat-tag{padding:5px 14px;border:1px solid #72e8ff66;background:#081622d9;color:#9eeeff;font:700 10px monospace;letter-spacing:3px;border-radius:2px;margin-bottom:10px;opacity:0;transform:translateY(-8px);transition:opacity .25s ease,transform .25s ease}
-.cinema-beat-bar{display:flex;gap:10px;margin-top:18px;opacity:0;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}
-.cinema-beat-bar span{padding:5px 11px;border:1px solid #f3b27e55;background:#09131cd9;color:#f3d2b0;font:700 10px monospace;letter-spacing:1.6px;border-radius:2px}
-#opening[data-state=playing] .signature-mark{font:900 italic 116px/.8 Arial;color:#f3b27e;text-shadow:0 0 50px #f3b27e77,0 12px 32px #000c;transition:transform .35s ease,opacity .25s ease}
-#opening[data-state=playing] .cinema-signature strong{font:900 italic clamp(54px,8.8vw,122px)/.9 Arial;letter-spacing:-3px;color:#fff;text-shadow:0 0 42px #72e8ff44,0 12px 34px #000d;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .25s ease}
-#opening[data-state=playing] .cinema-signature>span:nth-of-type(2){font:800 15px monospace;letter-spacing:16px;color:#72e8ff;text-shadow:0 0 22px #72e8ff66;transition:opacity .25s ease,letter-spacing .4s ease}
-#opening[data-shot=ready] .cinema-beat-tag{opacity:1;transform:none}
-#opening[data-shot=ready] .signature-mark{transform:scale(1.18);text-shadow:0 0 80px #72e8ff88}
-#opening[data-shot=ready] .cinema-signature strong,#opening[data-shot=ready] .cinema-signature>span:nth-of-type(2){opacity:0;transform:translateY(14px)}
-#opening[data-shot=deploy] .cinema-beat-tag,#opening[data-shot=deploy] .cinema-beat-bar{opacity:1;transform:none}
-#opening[data-shot=deploy] .cinema-signature strong{opacity:.95;transform:scale(1.06)}
-#opening[data-shot=deploy] .cinema-signature>span:nth-of-type(2){opacity:0}
-#opening[data-shot=arrival] .cinema-beat-tag,#opening[data-shot=arrival] .cinema-beat-bar{opacity:1;transform:none}
-#opening[data-shot=arrival] .cinema-signature strong{opacity:1;transform:scale(1)}
-#opening[data-shot=arrival] .cinema-signature>span:nth-of-type(2){opacity:1;letter-spacing:20px}
-#opening[data-shot=signature] .cinema-beat-tag,#opening[data-shot=signature] .cinema-beat-bar{opacity:1;transform:none}
-#opening[data-shot=signature] .cinema-signature>span:nth-of-type(2){opacity:1;letter-spacing:15px}
-#opening[data-state=playing] .cinema-progress{height:3px;background:#ffffff1a}
-#opening[data-state=playing] .cinema-progress i{background:linear-gradient(90deg,#72e8ff,#f3b27e);box-shadow:0 0 14px #f3b27eaa}
+#opening[data-state=playing] .cinema-title-art{background:linear-gradient(120deg,#05090ecc 0,#05090e44 50%,#05090ed9 100%),radial-gradient(circle at 50% 50%,transparent 20%,#05090ee6 90%)}
+#opening[data-state=playing] .cinema-signature{opacity:1;transform:scale(1);gap:8px;transition:opacity .2s ease,transform .4s cubic-bezier(.16,1,.3,1)}
+.cinema-stage-card{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:8px;opacity:0;transform:translateY(-10px);transition:opacity .25s ease,transform .25s ease}
+.cinema-beat-tag{padding:6px 16px;border-left:3px solid #f3b27e;border-right:3px solid #72e8ff;background:#081622e6;color:#9eeeff;font:800 11px monospace;letter-spacing:3px}
+.cinema-beat-grid{display:grid;grid-template-columns:repeat(4,86px);gap:8px}
+.cinema-beat-grid>div{padding:8px 6px;background:#091520e0;border:1px solid #72e8ff44;text-align:center}
+.cinema-beat-grid b{display:block;font:900 18px/1 Arial;color:#f3b27e}
+.cinema-beat-grid small{display:block;font:700 8px monospace;letter-spacing:1.2px;color:#c7dce8;margin-top:4px}
+#opening[data-state=playing] .signature-mark{font:900 italic 104px/.8 Arial;color:#f3b27e;text-shadow:0 0 50px #f3b27e88,0 12px 32px #000c;transition:transform .3s ease,opacity .2s ease}
+#opening[data-state=playing] .cinema-signature strong{font:900 italic clamp(54px,8.8vw,122px)/.9 Arial;letter-spacing:-3px;color:#fff;text-shadow:0 0 42px #72e8ff44,0 12px 34px #000d;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .2s ease}
+#opening[data-state=playing] .cinema-sub{font:800 16px monospace;letter-spacing:18px;color:#72e8ff;text-shadow:0 0 24px #72e8ff88;margin-top:6px;transition:opacity .25s ease,letter-spacing .35s ease}
+#opening[data-shot=ready] .cinema-stage-card{opacity:1;transform:none}
+#opening[data-shot=ready] .signature-mark{transform:scale(1.15);text-shadow:0 0 80px #72e8ffaa}
+#opening[data-shot=ready] .cinema-signature strong,#opening[data-shot=ready] .cinema-sub{opacity:0;transform:translateY(14px)}
+#opening[data-shot=deploy] .cinema-stage-card{opacity:1;transform:none}
+#opening[data-shot=deploy] .cinema-signature strong{opacity:1;transform:scale(1.05)}
+#opening[data-shot=deploy] .cinema-sub{opacity:0}
+#opening[data-shot=arrival] .cinema-stage-card,#opening[data-shot=signature] .cinema-stage-card{opacity:1;transform:none}
+#opening[data-shot=arrival] .cinema-signature strong,#opening[data-shot=signature] .cinema-signature strong{opacity:1;transform:scale(1)}
+#opening[data-shot=arrival] .cinema-sub{opacity:1;letter-spacing:22px}
+#opening[data-shot=signature] .cinema-sub{opacity:1;letter-spacing:16px}
+#opening[data-state=playing] .cinema-progress{height:4px;background:#ffffff1a}
+#opening[data-state=playing] .cinema-progress i{background:linear-gradient(90deg,#72e8ff,#f3b27e);box-shadow:0 0 16px #f3b27ecc}
 @keyframes intro-kenburns{0%{background-size:112% auto}100%{background-size:100% auto}}
 @media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:62px}}
