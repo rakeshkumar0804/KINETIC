@@ -1,4 +1,4 @@
-import {objectiveGoal} from './objectives.js?v=29.5';
+import {objectiveGoal} from './objectives.js?v=30.0';
 // Small world markers and visible fused projectiles. No global enemy outlines.
 export function buildObjectiveView({THREE,scene,box,cylinder,ring,materials}){
  const root=new THREE.Group();scene.add(root);const amber=new THREE.MeshBasicMaterial({color:'#ffca78'}),green=new THREE.MeshBasicMaterial({color:'#93efbc'}),grenadeMat=new THREE.MeshStandardMaterial({color:'#5a634b',roughness:.85,metalness:.2}),lightMat=new THREE.MeshBasicMaterial({color:'#ff8d58'});

@@ -1,6 +1,6 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=29.5';
-import {PLAYER_SPAWN,floorHeight} from './world.js?v=29.5';
-import {FRONTLINE_ZONES} from './frontline-zones.js?v=29.5';
+import {WEAPONS,configuredWeapon} from './operations.js?v=30.0';
+import {PLAYER_SPAWN,floorHeight} from './world.js?v=30.0';
+import {FRONTLINE_ZONES} from './frontline-zones.js?v=30.0';
 export const FRONTLINE_LIMITS=Object.freeze({zoneTime:75,pressureTime:90,hold:15,cache:30,pickups:24,pickupLife:45,maxEnemies:10});
 const BASE_CAP={recruit:4,standard:5,veteran:6};
 const SQUADS=[{name:'Mixed squad',roles:['rifleman','rusher','rifleman','marksman','heavy']},{name:'Assault squad',roles:['rusher','breacher','grenadier','heavy','rifleman']},{name:'Long-range squad',roles:['rifleman','marksman','grenadier','heavy','marksman']}];

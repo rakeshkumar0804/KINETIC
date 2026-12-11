@@ -1,4 +1,4 @@
-import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=29.5';
+import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=30.0';
 const $=id=>document.getElementById(id);
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
@@ -43,7 +43,7 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
   get active(){return flow.state!=='closed';},skip:finish,update,
   auto(direct=false){
    if(!flow.auto(direct)){root.hidden=true;document.body.classList.remove('booting');return;}
-   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=!flow.seen;$('opening-enter-label').textContent=ready?'ENTER LOBBY':'PREPARING';$('opening-skip').textContent='SKIP TO LOBBY  /  ESC';
+   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=false;$('opening-enter-label').textContent=ready?'ENTER LOBBY':'PREPARING';$('opening-skip').textContent='SKIP TO LOBBY  /  ESC';
    if(ready)$('opening-enter').focus();else $('opening-skip').focus();
   }
  };

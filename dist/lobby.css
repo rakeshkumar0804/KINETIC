@@ -192,4 +192,21 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 .cinema-entry p{margin:14px 0 0;color:#b2c3ce;text-shadow:0 1px 4px #000}
 .cinema-bottom button{border-radius:2px;background:#081119d9;backdrop-filter:blur(8px);border:1px solid #ffffff2e;transition:border-color .15s ease,transform .15s ease}
 .cinema-bottom button:hover{border-color:#f3b27e;transform:translateY(-1px)}
+/* Upgraded 4-beat Watch Intro cinematic sequence (#opening[data-state=playing]). */
+#opening[data-state=playing]{animation:intro-kenburns 4s ease-out forwards}
+#opening[data-state=playing] .cinema-title-art{background:radial-gradient(circle at 50% 50%,#05090e66 0,#05090ef2 78%)}
+#opening[data-state=playing] .cinema-signature{opacity:1;transform:scale(1);transition:opacity .25s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+#opening[data-state=playing] .signature-mark{font:900 italic 128px/.8 Arial;color:#f3b27e;text-shadow:0 0 50px #f3b27e66,0 12px 32px #000c;transition:transform .35s ease,opacity .25s ease}
+#opening[data-state=playing] .cinema-signature strong{font:900 italic clamp(52px,8.5vw,118px)/.9 Arial;letter-spacing:-3px;color:#fff;text-shadow:0 0 42px #72e8ff33,0 12px 34px #000d;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .25s ease}
+#opening[data-state=playing] .cinema-signature>span:last-child{font:800 15px monospace;letter-spacing:16px;color:#72e8ff;text-shadow:0 0 22px #72e8ff66;transition:opacity .25s ease,letter-spacing .4s ease}
+#opening[data-shot=ready] .signature-mark{transform:scale(1.18);text-shadow:0 0 80px #72e8ff88}
+#opening[data-shot=ready] .cinema-signature strong,#opening[data-shot=ready] .cinema-signature>span:last-child{opacity:0;transform:translateY(14px)}
+#opening[data-shot=deploy] .cinema-signature strong{opacity:.9;transform:scale(1.06)}
+#opening[data-shot=deploy] .cinema-signature>span:last-child{opacity:0}
+#opening[data-shot=arrival] .cinema-signature strong{opacity:1;transform:scale(1)}
+#opening[data-shot=arrival] .cinema-signature>span:last-child{opacity:1;letter-spacing:20px}
+#opening[data-shot=signature] .cinema-signature>span:last-child{opacity:1;letter-spacing:15px}
+#opening[data-state=playing] .cinema-progress{height:3px;background:#ffffff1a}
+#opening[data-state=playing] .cinema-progress i{background:linear-gradient(90deg,#72e8ff,#f3b27e);box-shadow:0 0 14px #f3b27eaa}
+@keyframes intro-kenburns{0%{background-size:112% auto}100%{background-size:100% auto}}
 @media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:62px}}
