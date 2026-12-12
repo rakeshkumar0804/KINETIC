@@ -193,7 +193,7 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 .cinema-bottom button{border-radius:2px;background:#081119d9;backdrop-filter:blur(8px);border:1px solid #ffffff2e;transition:border-color .15s ease,transform .15s ease}
 .cinema-bottom button:hover{border-color:#f3b27e;transform:translateY(-1px)}
 /* Live 3D in-game camera flythrough (#opening[data-state=playing]). */
-body:has(#opening[data-state=playing]) #menu{opacity:0;pointer-events:none}
+body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-events:none}
 #opening[data-state=playing]{background:transparent!important;background-image:none!important;animation:none!important}
 #opening[data-state=playing] .cinema-title-art{background:linear-gradient(180deg,#05090ed9 0,transparent 18%,transparent 78%,#05090ee6 100%)}
 #opening[data-state=playing] .cinema-signature{opacity:1;transform:scale(1);gap:6px}

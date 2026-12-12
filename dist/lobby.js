@@ -1,5 +1,5 @@
-import {createArmoryPreview} from './armory-preview.js?v=30.5';
-import {mapDestination,trainingDestination} from './lobby-navigation.js?v=30.5';
+import {createArmoryPreview} from './armory-preview.js?v=30.6';
+import {mapDestination,trainingDestination} from './lobby-navigation.js?v=30.6';
 const $=id=>document.getElementById(id);
 export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
  let pane=null,returnFocus=null,preview=null;

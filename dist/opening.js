@@ -1,4 +1,4 @@
-import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=30.5';
+import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=30.6';
 const $=id=>document.getElementById(id);
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
@@ -7,7 +7,7 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
  let lastShot=-1,wasHidden=false,ready=true;
  const reduced=()=>{root.classList.toggle('cinema-reduced',settings.reducedMotion);};
  const audioLabel=()=>{$('opening-audio').textContent=settings.sound?'SOUND ON':'SOUND OFF';$('opening-audio').setAttribute('aria-pressed',String(settings.sound));};
- const release=()=>{sound.stopIntro();root.hidden=true;document.body.classList.remove('booting','opening-active');$('masthead').inert=false;$('menu').inert=false;onEnd();};
+ const release=()=>{sound.stopIntro();root.dataset.state='closed';root.hidden=true;document.body.classList.remove('booting','opening-active');$('masthead').inert=false;$('menu').inert=false;onEnd();};
  const finish=()=>{if(flow.finish())release();};
  const play=()=>{
   flow.play();lastShot=-1;reduced();root.dataset.state='playing';root.dataset.shot='ready';
