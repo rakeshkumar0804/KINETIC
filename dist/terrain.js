@@ -1,4 +1,4 @@
-import {rockOutline} from './rock-shape.js?v=30.1';
+import {rockOutline} from './rock-shape.js?v=30.5';
 // One terrain definition drives rendering, navigation and bullet collision.
 export function rampHeight(r,x,z){const axis=r.axis||'z',t=((axis==='x'?x:z)-r[axis+'0'])/(r[axis+'1']-r[axis+'0']);return r.h*(r.high==='max'?t:1-t);}
 export function rampPlane(r){const axis=r.axis||'z',slope=r.h/(r[axis+'1']-r[axis+'0'])*(r.high==='max'?1:-1);return{axis,slope,intercept:(r.high==='max'?0:r.h)-slope*r[axis+'0']};}

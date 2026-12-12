@@ -1,5 +1,5 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=30.1';
-import {RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=30.1';
+import {WEAPONS,configuredWeapon} from './operations.js?v=30.5';
+import {RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=30.5';
 
 export const TRAINING_DRILLS=[
  {id:'precision',name:'Precision lanes',tag:'10 / 25 / 50 M',description:'Check damage, aim for the head, and control your recoil. Targets reset after each elimination.'},

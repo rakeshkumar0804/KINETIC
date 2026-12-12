@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=30.1';
+import {spatialMix} from './combat-feel.js?v=30.5';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -70,24 +70,15 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const t=this.ctx.currentTime,e=this.introEffects,m=this.introScore;
-  const drum=(at,gain=.45)=>{this.oscillator(135,t+at,.28,'sine',gain,m,36);this.noise(t+at,.09,gain*.4,950,m,'lowpass');};
+  const pulse=(at,f0=54,f1=36,gain=.45,dur=.45)=>{this.oscillator(f0,t+at,dur,'sine',gain,m,f1);this.noise(t+at,.12,gain*.25,220,e,'lowpass');};
   if(index===0){
-   this.oscillator(65,t,.7,'sawtooth',.16,m,44);this.noise(t,.25,.18,2200,e,'bandpass');
-   for(const [at,g] of [[0,.42],[.35,.28],[.7,.38]])drum(at,g);
+   pulse(0,56,38,.42,.55);pulse(.45,50,34,.32,.45);
   }else if(index===1){
-   this.oscillator(95,t,.45,'sine',.36,e,32);this.noise(t,.45,.28,420,e,'lowpass');
-   for(const at of [0,.22,.45,.68])drum(at,.38);
-   for(const note of [110,164.81,220,329.63])this.oscillator(note,t+.1,.75,'sawtooth',.065,m);
+   pulse(0,54,35,.46,.5);pulse(.45,48,33,.36,.45);
   }else if(index===2){
-   drum(0,.55);this.oscillator(146.83,t,.6,'sawtooth',.11,m,293.66);
-   for(const at of [.18,.36,.54])drum(at,.34);
-   this.noise(t+.1,.35,.22,1800,e,'bandpass');
+   pulse(0,52,32,.52,.55);pulse(.38,46,30,.40,.45);
   }else{
-   drum(0,.62);this.oscillator(55,t,1.2,'sine',.32,m,38);this.noise(t,.42,.24,1200,e,'lowpass');
-   for(const [i,note] of [174.61,220,261.63,349.23,440].entries()){
-    this.oscillator(note,t+i*.07,1.1,'sawtooth',.065,m);
-    this.oscillator(note*2,t+i*.07,1.0,'triangle',.06,m);
-   }
+   pulse(0,58,32,.60,1.25);this.oscillator(42,t+.05,1.2,'triangle',.16,m,28);this.noise(t,.35,.16,180,e,'lowpass');
   }
  }
  update(active){

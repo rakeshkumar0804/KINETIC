@@ -1,43 +1,43 @@
-import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=30.1';
-import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=30.1';
-import {buildPlayerView} from './player-view.js?v=30.1';
-import {drawMapCard} from './map-preview.js?v=30.1';
-import {createLobbyUI} from './lobby.js?v=30.1';
-import {createTouchControls,isTouchDevice} from './touch.js?v=30.1';
-import {createStoryUI} from './story-ui.js?v=30.1';
-import {createOpening} from './opening.js?v=30.1';
-import {createFrontlineUI} from './frontline-ui.js?v=30.1';
-import {finishFrontline} from './frontline.js?v=30.1';
-import {CITADEL} from './world-citadel.js?v=30.1';
-import {SUBSTATION} from './world-substation.js?v=30.1';
-import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=30.1';
-import {buildTrainingTargets} from './training-view.js?v=30.1';
-import {createCombatTrainingUI} from './combat-training-ui.js?v=30.1';
-import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=30.1';
-import {createTrainingUI} from './training-ui.js?v=30.1';
-import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=30.1';
-import {FrameMeter} from './frame-meter.js?v=30.1';
-import {buildAgentModels} from './agents-view.js?v=30.1';
-import {enemyProfile} from './enemy-profiles.js?v=30.1';
-import {buildExplosionView} from './explosion-view.js?v=30.1';
-import {buildSmokeView} from './smoke-view.js?v=30.1';
-import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=30.1';
-import {buildObjectiveView} from './objective-view.js?v=30.1';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=30.1';
+import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=30.5';
+import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=30.5';
+import {buildPlayerView} from './player-view.js?v=30.5';
+import {drawMapCard} from './map-preview.js?v=30.5';
+import {createLobbyUI} from './lobby.js?v=30.5';
+import {createTouchControls,isTouchDevice} from './touch.js?v=30.5';
+import {createStoryUI} from './story-ui.js?v=30.5';
+import {createOpening} from './opening.js?v=30.5';
+import {createFrontlineUI} from './frontline-ui.js?v=30.5';
+import {finishFrontline} from './frontline.js?v=30.5';
+import {CITADEL} from './world-citadel.js?v=30.5';
+import {SUBSTATION} from './world-substation.js?v=30.5';
+import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=30.5';
+import {buildTrainingTargets} from './training-view.js?v=30.5';
+import {createCombatTrainingUI} from './combat-training-ui.js?v=30.5';
+import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=30.5';
+import {createTrainingUI} from './training-ui.js?v=30.5';
+import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=30.5';
+import {FrameMeter} from './frame-meter.js?v=30.5';
+import {buildAgentModels} from './agents-view.js?v=30.5';
+import {enemyProfile} from './enemy-profiles.js?v=30.5';
+import {buildExplosionView} from './explosion-view.js?v=30.5';
+import {buildSmokeView} from './smoke-view.js?v=30.5';
+import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=30.5';
+import {buildObjectiveView} from './objective-view.js?v=30.5';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=30.5';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=30.1';
-import { buildLevel } from './level.js?v=30.1';
-import {buildBallistics} from './ballistics-view.js?v=30.1';
-import { CombatAudio,acousticSpace } from './audio.js?v=30.1';
-import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=30.1';
-import { buildWeaponModels } from './weapons-view.js?v=30.1';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=30.1';
-import {MAP,ROOFS} from './world.js?v=30.1';
-import {handlingFor} from './combat-feel.js?v=30.1';
-import {rockOutline} from './rock-shape.js?v=30.1';
-import {MAPS,progressStorageKey} from './map-catalog.js?v=30.1';
-import * as districtLayout from './world-district.js?v=30.1';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=30.1';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=30.5';
+import { buildLevel } from './level.js?v=30.5';
+import {buildBallistics} from './ballistics-view.js?v=30.5';
+import { CombatAudio,acousticSpace } from './audio.js?v=30.5';
+import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=30.5';
+import { buildWeaponModels } from './weapons-view.js?v=30.5';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=30.5';
+import {MAP,ROOFS} from './world.js?v=30.5';
+import {handlingFor} from './combat-feel.js?v=30.5';
+import {rockOutline} from './rock-shape.js?v=30.5';
+import {MAPS,progressStorageKey} from './map-catalog.js?v=30.5';
+import * as districtLayout from './world-district.js?v=30.5';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=30.5';
 const $=id=>document.getElementById(id),canvas=$('world');
 document.body.classList.toggle('training-world',MAP.training===true);
 document.body.classList.toggle('combat-training-world',MAP.combatTraining===true);
@@ -419,7 +419,9 @@ function frame(){
  requestAnimationFrame(frame);const debugFrameStart=typeof window!=='undefined'&&window.__kineticDebugEnabled?performance.now():0;const debugPhaseTimes={};let debugPerfCursor=debugFrameStart;const stampDebugPhase=name=>{if(debugFrameStart){const at=performance.now();debugPhaseTimes[name]=at-debugPerfCursor;debugPerfCursor=at;}};const now=performance.now(),elapsed=now-lastFrameTime,dt=Math.min(elapsed/1000,.05);frameMeter.sample(now,elapsed,mode==='play');if(settings.adaptiveResolution&&resolution.sample(elapsed,mode==='play'&&!document.hidden&&document.hasFocus()))applyResolution();lastFrameTime=now;time+=dt;
  // The lobby uses one captured arena image. Do not render the hidden world every frame.
  if(mode!=='play')touch.update(false);
- if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom)){opening.update(Math.min(1,elapsed/1000));sound.update(false);return;}
+ const introPlaying=mode==='opening'&&$('opening')?.dataset.state==='playing';
+ if(mode==='opening')opening.update(Math.min(1,elapsed/1000));
+ if(!introPlaying&&(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&['menu','help'].includes(panelFrom))){sound.update(false);return;}
  if(mode==='play'){
   touch.update(!endAt&&touchEnabled());
   if(!endAt){if(game.combat&&!game.combat.result)game.combat.elapsed+=Math.max(0,elapsed/1000-dt);if(keys.has('KeyJ'))game.player.yaw+=dt*1.5;if(keys.has('KeyL'))game.player.yaw-=dt*1.5;if(keys.has('KeyI'))game.player.pitch=Math.min(1.35,game.player.pitch+dt);if(keys.has('KeyK'))game.player.pitch=Math.max(-1.35,game.player.pitch-dt);
@@ -468,7 +470,16 @@ function frame(){
   ballistics.update(dt);
   if(endAt&&time>=endAt)endGame(game.phase==='won');stampDebugPhase('weaponAndBallistics');
  }else if(mode==='menu'||mode==='opening'||mode==='help'||mode==='settings'&&panelFrom==='menu'){
-  playerView.hide();const view=MAP.camera;camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
+  playerView.hide();const view=MAP.camera;
+  if(mode==='opening'&&$('opening')?.dataset.state==='playing'&&!settings.reducedMotion){
+   const p=Math.min(1,Math.max(0,parseFloat($('opening').style.getPropertyValue('--film-progress'))||0));
+   const ease=p*p*(3-2*p),angle=ease*1.25;
+   const rx=view.x-view.tx,rz=view.z-view.tz,radius=Math.max(18,Math.hypot(rx,rz)*(1-ease*.38)),baseAngle=Math.atan2(rx,rz);
+   camera.position.set(view.tx+Math.sin(baseAngle+angle)*radius,Math.max(6,view.y*(1-ease*.35)),view.tz+Math.cos(baseAngle+angle)*radius);
+   camera.lookAt(view.tx,view.ty+1.5,view.tz);camera.fov=66-ease*9;camera.updateProjectionMatrix();
+  }else{
+   camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
+  }
  }
  if(mode!=='play'){medModel.visible=false;playerView.hide();}const showScope=mode==='play'&&!thirdPersonActive&&(game.player.weapon==='marksman'||game.player.weapon==='rifle'||game.player.weapon==='lmg')&&aimBlend>.55&&!game.player.healing;$('scope-overlay').hidden=!showScope;$('crosshair').hidden=showScope;$('scope-overlay').classList.toggle('clear-scope',scopeClear);if(showScope){const swayScale=settings.reducedMotion?0:(game.player.crouched?1.4:3.6);$('scope-overlay').style.setProperty('--sway-x',`${Math.sin(time*1.5)*swayScale}px`);$('scope-overlay').style.setProperty('--sway-y',`${Math.cos(time*2.1)*swayScale*.75}px`);$('scope-label').textContent=`${currentWeapon(game).name} / ${scopeZoom}× OPTIC · SCROLL ZOOM · Y ${scopeClear?'FULL':'CLEAR'}`;}
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
