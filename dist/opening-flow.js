@@ -1,12 +1,12 @@
 // The opening owns only its two presentation flags. Combat and story saves stay separate.
 export const OPENING_SEEN_KEY='kinetic-cinematic-seen-v2';
 export const OPENING_SESSION_KEY='kinetic-lobby-entered-v2';
-export const OPENING_DURATION=4;
+export const OPENING_DURATION=8;
 export const OPENING_SHOTS=[
- {at:0,until:.9,name:'ready'},
- {at:.9,until:1.8,name:'deploy'},
- {at:1.8,until:2.6,name:'arrival'},
- {at:2.6,until:OPENING_DURATION,name:'signature'}
+ {at:0,until:2,name:'ready'},
+ {at:2,until:4,name:'deploy'},
+ {at:4,until:6,name:'arrival'},
+ {at:6,until:OPENING_DURATION,name:'signature'}
 ];
 const read=(storage,key)=>{try{return storage?.getItem(key)==='1';}catch{return false;}};
 const write=(storage,key)=>{try{storage?.setItem(key,'1');}catch{}};
