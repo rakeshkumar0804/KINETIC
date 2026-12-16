@@ -1,6 +1,6 @@
-import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=30.8';
-import {MAPS} from './map-catalog.js?v=30.8';
-import {weaponById} from './operations.js?v=30.8';
+import {TRAINING_DRILLS,RANGE_SPEEDS,cleanRangeRecords,saveRangeRecord,rangeRecordKey,nearbyTrainingStation} from './training.js?v=30.9';
+import {MAPS} from './map-catalog.js?v=30.9';
+import {weaponById} from './operations.js?v=30.9';
 const $=id=>document.getElementById(id),recordStorage='kinetic-training-records-v1';
 export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,onClear,onRefill}){
  let choice={drill:'precision',distance:10,speed:'regular',infiniteAmmo:true},records={};
