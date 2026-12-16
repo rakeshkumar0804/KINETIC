@@ -1,6 +1,6 @@
-import {CITADEL} from './world-citadel.js?v=30.6';
-import {batchMeshSiblings} from './render-budget.js?v=30.6';
-import {buildRamp} from './terrain-view.js?v=30.6';
+import {CITADEL} from './world-citadel.js?v=30.7';
+import {batchMeshSiblings} from './render-budget.js?v=30.7';
+import {buildRamp} from './terrain-view.js?v=30.7';
 export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const root=new THREE.Group();root.name='citadel-garrison';scene.add(root);
  const label=(...args)=>{const sign=makeLabel(...args);sign.material.side=THREE.FrontSide;return sign;};

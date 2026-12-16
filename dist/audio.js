@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=30.6';
+import {spatialMix} from './combat-feel.js?v=30.7';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -70,15 +70,26 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const t=this.ctx.currentTime,e=this.introEffects,m=this.introScore;
-  const pulse=(at,f0=54,f1=36,gain=.45,dur=.45)=>{this.oscillator(f0,t+at,dur,'sine',gain,m,f1);this.noise(t+at,.12,gain*.25,220,e,'lowpass');};
+  const kick=(at,gain=.58)=>{this.oscillator(150,t+at,.32,'sine',gain,m,36);this.noise(t+at,.035,gain*.35,1400,e,'lowpass');};
+  const snare=(at,gain=.34)=>{this.noise(t+at,.14,gain,2400,e,'bandpass');this.oscillator(185,t+at,.09,'triangle',gain*.55,e,110);};
+  const hat=(at,dur=.04,gain=.14)=>this.noise(t+at,dur,gain,7800,e,'highpass');
+  const bell=(at,freq,dur=.22)=>{this.oscillator(freq,t+at,dur,'triangle',.16,m,freq*.99);this.oscillator(freq*1.5,t+at,dur*.7,'square',.045,m,freq*1.49);};
+  const sub=(at,freq,dur=.45)=>{this.oscillator(freq,t+at,dur,'sawtooth',.14,m,freq*.98);this.oscillator(freq*.5,t+at,dur,'sine',.28,m,freq*.49);};
   if(index===0){
-   pulse(0,56,38,.42,.55);pulse(.45,50,34,.32,.45);
+   kick(0,.55);sub(0,73.42,.8);
+   for(const at of [.15,.3,.45,.6,.75])hat(at);
+   bell(0,587.33);bell(.3,698.46);bell(.6,659.25);bell(.75,523.25,.16);
   }else if(index===1){
-   pulse(0,54,35,.46,.5);pulse(.45,48,33,.36,.45);
+   kick(0,.62);kick(.3,.5);kick(.6,.55);snare(.45,.36);sub(0,87.31,.42);sub(.45,82.41,.42);
+   for(const at of [0,.15,.3,.45,.6,.72,.78,.84])hat(at,at>.7?.03:.045);
+   bell(0,587.33);bell(.22,698.46);bell(.45,880,.26);bell(.68,783.99,.2);
   }else if(index===2){
-   pulse(0,52,32,.52,.55);pulse(.38,46,30,.40,.45);
+   kick(0,.64);kick(.25,.52);kick(.5,.58);snare(.38,.4);sub(0,110,.36);sub(.38,116.54,.38);
+   for(const at of [0,.12,.25,.38,.5,.62,.72])hat(at);
+   bell(0,698.46);bell(.18,659.25);bell(.38,587.33);bell(.56,523.25);
   }else{
-   pulse(0,58,32,.60,1.25);this.oscillator(42,t+.05,1.2,'triangle',.16,m,28);this.noise(t,.35,.16,180,e,'lowpass');
+   kick(0,.72);snare(0,.42);hat(0,.14,.22);sub(0,73.42,1.25);
+   bell(0,587.33,.4);bell(.28,440,.45);bell(.56,587.33,.7);
   }
  }
  update(active){
