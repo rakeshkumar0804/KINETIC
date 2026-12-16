@@ -1,14 +1,14 @@
-import {buildCitadel} from './citadel-view.js?v=31.0';
-import {buildSubstation} from './substation-view.js?v=31.0';
-import {buildTrainingGround} from './training-view.js?v=31.0';
-import {buildCombatAcademy} from './combat-training-view.js?v=31.0';
-import {batchMeshSiblings} from './render-budget.js?v=31.0';
-import {buildRamp} from './terrain-view.js?v=31.0';
-import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=31.0';
-import {buildFoundry} from './foundry.js?v=31.0';
-import {buildEnvironment} from './environment.js?v=31.0';
-import {MAP} from './world.js?v=31.0';
-import {buildExpedition} from './expedition-view.js?v=31.0';
+import {buildCitadel} from './citadel-view.js?v=31.1';
+import {buildSubstation} from './substation-view.js?v=31.1';
+import {buildTrainingGround} from './training-view.js?v=31.1';
+import {buildCombatAcademy} from './combat-training-view.js?v=31.1';
+import {batchMeshSiblings} from './render-budget.js?v=31.1';
+import {buildRamp} from './terrain-view.js?v=31.1';
+import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=31.1';
+import {buildFoundry} from './foundry.js?v=31.1';
+import {buildEnvironment} from './environment.js?v=31.1';
+import {MAP} from './world.js?v=31.1';
+import {buildExpedition} from './expedition-view.js?v=31.1';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);
@@ -51,7 +51,7 @@ export function buildLevel(args){
  for(const x of [-21,21]){box(x,7,-43,.6,14,.65,materials.orange);box(x,13.7,-39,.6,.5,12,materials.orange);}for(const z of [-43,-34])box(0,14,z,43,.55,.7,materials.orange);for(let x=-20;x<=20;x+=5)box(x,14,-38.5,.12,.12,9,materials.edge);
  box(-4,12.6,-38.5,4,1.6,2.7,materials.yellow);cylinder(-4,9,-38.5,.035,5.5,materials.dark);ring(-4,6.2,-38.5,.4,.08,materials.dark);
  for(const x of [-39,-29]){cylinder(x,9,-28,1.0,7,materials.brick);cylinder(x,12.6,-28,1.14,.35,materials.edge);}
- for(const x of [32,40]){const pipe=cylinder(x,5.1,9,.19,18,materials.orange);pipe.rotation.x=Math.PI/2;}
+ for(const x of [32,40]){const pipe=cylinder(x,5.1,9,.19,18,materials.orange);pipe.rotation.x=Math.PI/2;for(const z of [1,17]){box(x,2.5,z,.24,5.0,.24,materials.dark);box(x,4.95,z,.54,.14,.28,materials.edge);}}
  for(const z of [-44,-10,25,48])for(const x of [-46,46]){box(x,5,z,.2,10,.2,materials.dark);box(x-Math.sign(x)*.8,9.9,z,1.8,.16,.6,materials.edge);box(x-Math.sign(x)*.8,9.8,z,1.5,.08,.5,materials.light);}
  for(const x of [-7.2,7.2])box(x,5.5,-44.8,.15,4.0,.15,materials.dark);
  label('CARGO OVERLOOK',-41,3.7,35.78,8,.7,'#f2d1ac','#39484b',90);

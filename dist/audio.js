@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=31.0';
+import {spatialMix} from './combat-feel.js?v=31.1';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -72,22 +72,22 @@ export class CombatAudio {
   const c=this.ctx,t=c.currentTime,e=this.introEffects,m=this.introScore;
   let hall=m;
   if(c.createBiquadFilter&&c.createDelay){
-   const lpf=c.createBiquadFilter(),del=c.createDelay(.6),fb=c.createGain();
-   lpf.type='lowpass';lpf.frequency.setValueAtTime(420,t);lpf.frequency.exponentialRampToValueAtTime(1450,t+1.8);
-   del.delayTime.value=.44;fb.gain.value=.38;
-   lpf.connect(m);lpf.connect(del);del.connect(fb).connect(del);del.connect(m);
-   hall=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();},4000);
+   const lpf=c.createBiquadFilter(),del=c.createDelay(.6),fb=c.createGain(),boost=c.createGain();
+   lpf.type='lowpass';lpf.frequency.setValueAtTime(520,t);lpf.frequency.exponentialRampToValueAtTime(1850,t+1.8);
+   boost.gain.value=1.9;del.delayTime.value=.42;fb.gain.value=.36;
+   lpf.connect(boost).connect(m);lpf.connect(del);del.connect(fb).connect(del);del.connect(boost);
+   hall=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();boost.disconnect();},4000);
   }
-  const taiko=(at,g=.78)=>{this.oscillator(115,t+at,.55,'sine',g,m,32);this.noise(t+at,.06,g*.28,420,e,'lowpass');};
-  const clap=(at,g=.38)=>{this.noise(t+at,.22,g,1450,hall,'bandpass');this.oscillator(145,t+at,.10,'triangle',g*.5,e,72);};
-  const hat=(at,g=.05)=>this.noise(t+at,.028,g,7200,e,'highpass');
-  const brass=(f,dur=1.9)=>{for(const d of [.996,1,1.004])this.oscillator(f*d,t,dur,'sawtooth',.048,hall,f*d);this.oscillator(f*.5,t,dur,'sine',.24,m,f*.49);};
-  const theme=(at,f,dur=.58)=>{this.oscillator(f,t+at,dur,'sawtooth',.085,hall,f*.998);this.oscillator(f*1.003,t+at,dur,'triangle',.10,hall,f);};
+  const taiko=(at,g=.9)=>{this.oscillator(120,t+at,.55,'sine',g,m,32);this.noise(t+at,.05,g*.32,480,e,'lowpass');};
+  const clap=(at,g=.48)=>{this.noise(t+at,.22,g,1550,hall,'bandpass');this.oscillator(160,t+at,.10,'triangle',g*.55,e,75);};
+  const hat=(at,g=.08)=>this.noise(t+at,.028,g,7400,e,'highpass');
+  const brass=(f,dur=1.9)=>{for(const d of [.995,1,1.005])this.oscillator(f*d,t,dur,'sawtooth',.065,hall,f*d);this.oscillator(f*.5,t,dur,'sine',.34,m,f*.49);};
+  const theme=(at,f,dur=.58)=>{this.oscillator(f,t+at,dur,'sawtooth',.11,hall,f*.998);this.oscillator(f*1.004,t+at,dur,'triangle',.13,hall,f);};
   const roots=[73.42,58.27,49.00,55.00],r=roots[index%4];
   brass(r);brass(r*1.5);
-  for(const at of [0,.75,1.5])taiko(at,at===0?.82:.64);
-  clap(1,.42);
-  for(const at of [.25,.5,.875,1.25,1.625,1.75,1.875])hat(at,at>1.5?.07:.045);
+  for(const at of [0,.75,1.5])taiko(at,at===0?.92:.72);
+  clap(1,.5);
+  for(const at of [.25,.5,.875,1.25,1.625,1.75,1.875])hat(at,at>1.5?.09:.06);
   const motifs=[
    [[293.66,0,.55],[349.23,.5,.5],[329.63,1,.5],[261.63,1.5,.48]],
    [[233.08,0,.55],[293.66,.5,.5],[261.63,1,.5],[220.00,1.5,.48]],
@@ -95,7 +95,7 @@ export class CombatAudio {
    [[220.00,0,.6],[277.18,.6,.55],[293.66,1.2,.85]]
   ];
   for(const [f,at,dur] of motifs[index%4])theme(at,f,dur);
-  if(index===3){taiko(1.2,.88);clap(1.2,.46);}
+  if(index===3){taiko(1.2,.95);clap(1.2,.52);}
  }
  update(active){
   if(!this.ctx)return;if(active!==this.active){this.active=active;this.levels();}
