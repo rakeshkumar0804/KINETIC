@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=30.9';
+import {spatialMix} from './combat-feel.js?v=31.0';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -70,31 +70,32 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const c=this.ctx,t=c.currentTime,e=this.introEffects,m=this.introScore;
-  let warm=m;
+  let hall=m;
   if(c.createBiquadFilter&&c.createDelay){
    const lpf=c.createBiquadFilter(),del=c.createDelay(.6),fb=c.createGain();
-   lpf.type='lowpass';lpf.frequency.setValueAtTime(650,t);lpf.frequency.exponentialRampToValueAtTime(2200,t+1.7);
-   del.delayTime.value=.375;fb.gain.value=.35;
+   lpf.type='lowpass';lpf.frequency.setValueAtTime(420,t);lpf.frequency.exponentialRampToValueAtTime(1450,t+1.8);
+   del.delayTime.value=.44;fb.gain.value=.38;
    lpf.connect(m);lpf.connect(del);del.connect(fb).connect(del);del.connect(m);
-   warm=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();},3500);
+   hall=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();},4000);
   }
-  const kick=(at,g=.65)=>{this.oscillator(130,t+at,.38,'sine',g,m,34);this.noise(t+at,.025,g*.22,900,e,'lowpass');};
-  const snare=(at,g=.28)=>{this.noise(t+at,.18,g,1600,e,'bandpass');this.oscillator(165,t+at,.09,'sine',g*.45,e,88);};
-  const hat=(at,g=.065)=>this.noise(t+at,.03,g,6800,e,'highpass');
-  const sub=(at,f,dur=.9)=>{this.oscillator(f*.5,t+at,dur,'sine',.34,m,f*.49);this.oscillator(f,t+at,dur,'triangle',.12,warm,f*.99);};
-  const chord=(freqs,dur=1.95)=>{for(const f of freqs){this.oscillator(f,t,dur,'sawtooth',.045,warm,f*1.003);this.oscillator(f*.996,t,dur,'sawtooth',.045,warm,f*.999);}};
-  const arp=(at,f,dur=.34)=>{this.oscillator(f,t+at,dur,'triangle',.11,warm,f);this.oscillator(f*1.004,t+at,dur,'sine',.07,warm,f);};
-  const chords=[[146.83,220,261.63,349.23],[130.81,196,246.94,329.63],[116.54,174.61,220,293.66],[130.81,196,261.63,392]];
-  const bassNotes=[73.42,65.41,58.27,65.41],arpNotes=[[293.66,349.23,440,523.25],[261.63,329.63,392,493.88],[233.08,293.66,349.23,440],[261.63,329.63,392,587.33]];
-  chord(chords[index%4]);sub(0,bassNotes[index%4],.95);sub(1,bassNotes[index%4]*1.5,.9);
-  for(let i=0;i<8;i++){
-   const at=i*.25;
-   if(i===0||i===3||i===4)kick(at,i===0?.70:.54);
-   if(i===2||i===6)snare(at,.28);
-   hat(at,.06);hat(at+.125,.035);
-   arp(at,arpNotes[index%4][i%4],.32);
-  }
-  if(index===3){kick(1.75,.75);snare(1.75,.34);sub(1.75,73.42,1.4);}
+  const taiko=(at,g=.78)=>{this.oscillator(115,t+at,.55,'sine',g,m,32);this.noise(t+at,.06,g*.28,420,e,'lowpass');};
+  const clap=(at,g=.38)=>{this.noise(t+at,.22,g,1450,hall,'bandpass');this.oscillator(145,t+at,.10,'triangle',g*.5,e,72);};
+  const hat=(at,g=.05)=>this.noise(t+at,.028,g,7200,e,'highpass');
+  const brass=(f,dur=1.9)=>{for(const d of [.996,1,1.004])this.oscillator(f*d,t,dur,'sawtooth',.048,hall,f*d);this.oscillator(f*.5,t,dur,'sine',.24,m,f*.49);};
+  const theme=(at,f,dur=.58)=>{this.oscillator(f,t+at,dur,'sawtooth',.085,hall,f*.998);this.oscillator(f*1.003,t+at,dur,'triangle',.10,hall,f);};
+  const roots=[73.42,58.27,49.00,55.00],r=roots[index%4];
+  brass(r);brass(r*1.5);
+  for(const at of [0,.75,1.5])taiko(at,at===0?.82:.64);
+  clap(1,.42);
+  for(const at of [.25,.5,.875,1.25,1.625,1.75,1.875])hat(at,at>1.5?.07:.045);
+  const motifs=[
+   [[293.66,0,.55],[349.23,.5,.5],[329.63,1,.5],[261.63,1.5,.48]],
+   [[233.08,0,.55],[293.66,.5,.5],[261.63,1,.5],[220.00,1.5,.48]],
+   [[196.00,0,.55],[233.08,.5,.5],[220.00,1,.5],[174.61,1.5,.48]],
+   [[220.00,0,.6],[277.18,.6,.55],[293.66,1.2,.85]]
+  ];
+  for(const [f,at,dur] of motifs[index%4])theme(at,f,dur);
+  if(index===3){taiko(1.2,.88);clap(1.2,.46);}
  }
  update(active){
   if(!this.ctx)return;if(active!==this.active){this.active=active;this.levels();}
