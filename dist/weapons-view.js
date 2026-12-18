@@ -1,4 +1,4 @@
-import {batchMeshSiblings} from './render-budget.js?v=31.1';
+import {batchMeshSiblings} from './render-budget.js?v=31.2';
 // Detailed weapon models share sight and reload anchors with the simulation view.
 export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
  const models=new Map(),geometries=new Map();
