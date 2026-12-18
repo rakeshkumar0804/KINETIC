@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=31.5';
+import {spatialMix} from './combat-feel.js?v=31.6';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -72,29 +72,31 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const c=this.ctx,t=c.currentTime,e=this.introEffects,m=this.introScore;
-  let acid=m,fx=m;
+  let hall=m;
   if(c.createBiquadFilter&&c.createDelay){
-   const lpf=c.createBiquadFilter(),del=c.createDelay(.5),fb=c.createGain(),boost=c.createGain();
-   lpf.type='lowpass';lpf.Q.value=5;lpf.frequency.setValueAtTime(280,t);lpf.frequency.exponentialRampToValueAtTime(2400,t+1.6);
-   boost.gain.value=1.8;del.delayTime.value=.24;fb.gain.value=.32;
+   const lpf=c.createBiquadFilter(),del=c.createDelay(.6),fb=c.createGain(),boost=c.createGain();
+   lpf.type='lowpass';lpf.frequency.setValueAtTime(520,t);lpf.frequency.exponentialRampToValueAtTime(1900,t+1.85);
+   boost.gain.value=1.8;del.delayTime.value=.42;fb.gain.value=.42;
    lpf.connect(boost).connect(m);lpf.connect(del);del.connect(fb).connect(del);del.connect(boost);
-   acid=lpf;fx=del;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();boost.disconnect();},4000);
+   hall=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();boost.disconnect();},4200);
   }
-  const kick=(at,g=.75)=>{this.oscillator(165,t+at,.19,'sine',g,m,44);this.noise(t+at,.025,g*.32,1600,e,'lowpass');};
-  const sn=(at,g=.36)=>{this.noise(t+at,.12,g,2900,fx,'bandpass');this.oscillator(230,t+at,.065,'triangle',g*.55,e,130);};
-  const ghost=(at)=>this.noise(t+at,.055,.11,3400,e,'bandpass');
-  const shaker=(at,g=.065)=>this.noise(t+at,.024,g,9200,e,'highpass');
-  const reese=(at,f,dur=.34)=>{this.oscillator(f,t+at,dur,'sawtooth',.16,acid,f*.995);this.oscillator(f*1.012,t+at,dur,'square',.09,acid,f*1.008);};
-  const stab=(at,f)=>this.oscillator(f,t+at,.11,'sawtooth',.11,fx,f*.97);
-  // Syncopated breakbeat (F# minor — completely different groove & key)
-  for(const at of [0,.375,1.125,1.625])kick(at,at===0?.84:.68);
-  sn(.625,.42);sn(1.375,.40);ghost(.875);ghost(1.75);
-  for(const at of [.125,.25,.5,.75,1.0,1.25,1.5,1.875])shaker(at,at===.5||at===1.5?.09:.055);
-  const roots=[92.50,73.42,82.41,69.30],r=roots[index%4];
-  reese(0,r,.38);reese(.42,r,.24);reese(.75,r*1.189,.34);reese(1.18,r*1.122,.28);reese(1.55,r*1.5,.38);
-  const riff=[[369.99,.125],[440,.5],[554.37,1.0],[493.88,1.5]];
-  for(const [f,at] of riff)stab(at,f*(index===1?1.122:index===2?.891:1));
-  if(index===3){kick(1.85,.88);sn(1.85,.44);stab(1.75,369.99);stab(1.87,554.37);}
+  const pad=(f,dur=2.1)=>{this.oscillator(f,t,dur,'sine',.14,hall,f*1.002);this.oscillator(f*.997,t,dur,'triangle',.065,hall,f*.999);};
+  const key=(at,f,dur=.55)=>this.oscillator(f,t+at,dur,'triangle',.11,hall,f);
+  const chords=[
+   [185.00,220.00,277.18,329.63],
+   [146.83,185.00,220.00,277.18],
+   [164.81,207.65,246.94,329.63],
+   [138.59,164.81,207.65,246.94]
+  ];
+  for(const f of chords[index%4])pad(f);
+  this.noise(t,1.9,.045,420,e,'bandpass');
+  const melodies=[
+   [[369.99,0],[440.00,.45],[554.37,.95],[493.88,1.45]],
+   [[369.99,0],[440.00,.5],[587.33,1.0],[554.37,1.5]],
+   [[329.63,0],[415.30,.45],[493.88,.95],[554.37,1.45]],
+   [[277.18,0],[329.63,.5],[415.30,1.0],[369.99,1.5]]
+  ];
+  for(const [f,at] of melodies[index%4])key(at,f,.62);
  }
  update(active){
   if(!this.ctx)return;if(active!==this.active){this.active=active;this.levels();}
@@ -106,21 +108,27 @@ export class CombatAudio {
    const env=this.mapId==='harbor'?[260,'lowpass',.028]:this.mapId==='quarry'?[620,'bandpass',.022]:this.mapId==='citadel'?[380,'bandpass',.024]:this.mapId==='substation'?[120,'bandpass',.026]:[180,'lowpass',.02];
    this.noise(c.currentTime,2.3,env[2],env[0],this.effects,env[1]);
   }
-  while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/156/4;}
+  while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/96/4;}
  }
  beat(step,t){
   if(this.settings.music<=0||!this.settings.sound)return;
-  const b=step%16,bar=Math.floor(step/16)%8,sat=this.sat||this.music,hall=this.musicHall||this.music;
-  // Two-step Breakbeat / DnB pattern (156 BPM, F# minor)
-  if(b===0||b===10){this.oscillator(160,t,.17,'sine',.78,sat,42);this.noise(t,.02,.08,1500,this.music,'lowpass');}
-  if(b===4||b===12){this.noise(t,.11,.28,2800,hall,'bandpass');this.oscillator(225,t,.06,'triangle',.18,hall,125);}
-  if(b===7||b===9)this.noise(t,.055,.09,3200,this.music,'bandpass');
-  this.noise(t,.022,b%2===0?.075:.035,8800,this.music,'highpass');
-  const roots=[42,42,38,38,40,40,37,37],root=roots[bar];
-  const bass=[0,null,null,0,null,3,null,null,0,null,7,null,null,5,null,null];
-  if(bass[b]!==null){const f=440*2**((root+bass[b]-69)/12);this.oscillator(f,t,.20,'sawtooth',.24,sat,f*.99);this.oscillator(f*1.01,t,.20,'square',.08,sat,f*1.01);}
-  const stab=[null,null,12,null,null,null,15,null,null,null,19,null,null,null,17,null];
-  if(bar>=1&&stab[b]!==null){const f=440*2**((root+24+stab[b]-69)/12);this.oscillator(f,t,.09,'sawtooth',.065,hall,f*.98);}
+  const b=step%16,bar=Math.floor(step/16)%8,hall=this.musicHall||this.music;
+  const chords=[
+   [42,45,49,52],
+   [42,45,49,52],
+   [38,42,45,49],
+   [38,42,45,49],
+   [40,44,47,52],
+   [40,44,47,52],
+   [37,40,44,47],
+   [37,40,44,47]
+  ];
+  const chord=chords[bar];
+  // Smooth ambient pad & shimmering keys — no pounding "dam dam dam" kick drum
+  if(b===0){for(const n of chord){const f=440*2**((n-69)/12);this.oscillator(f,t,2.4,'sine',.075,hall,f*1.002);this.oscillator(f*.5,t,2.4,'triangle',.035,hall,f*.499);}}
+  const arp=[0,null,2,null,3,null,1,null,2,null,3,null,1,null,0,null];
+  if(arp[b]!==null){const f=440*2**((chord[arp[b]]+12-69)/12);this.oscillator(f,t,.45,'triangle',.055,hall,f);}
+  if(b===8)this.noise(t,.25,.022,1200,hall,'bandpass');
  }
  spatialBus(position={}){const c=this.ctx,g=c.createGain(),p=c.createStereoPanner(),f=c.createBiquadFilter(),mix=spatialMix(position);g.gain.value=mix.gain;p.pan.value=mix.pan;f.type='lowpass';f.frequency.value=mix.frequency;g.connect(f).connect(p).connect(this.effects);setTimeout(()=>{g.disconnect();f.disconnect();p.disconnect();},3000);return g;}
  gunshot(enemy=false,position={},weapon='rifle'){const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),voice=shotProfiles[weapon]||shotProfiles.rifle,clips=this.shots[(shotProfiles[weapon]?weapon:'rifle')+':'+(position?.space==='room'?'room':'open')];s.buffer=clips[Math.floor(Math.random()*clips.length)];s.playbackRate.value=1+(Math.random()-.5)*.035;g.gain.value=(enemy?.70:1)*voice.gain;s.connect(g).connect(enemy?this.spatialBus(position):this.effects);s.onended=()=>{s.disconnect();g.disconnect();};s.start();this.duckUntil=c.currentTime+.35;}
