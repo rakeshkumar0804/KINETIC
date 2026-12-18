@@ -1,4 +1,4 @@
-import {spatialMix} from './combat-feel.js?v=31.3';
+import {spatialMix} from './combat-feel.js?v=31.4';
 // A layered impulse: broadband crack, low body, mechanical action and short reflections.
 // Pure PCM generation keeps the weapon voice testable without an audio device.
 const shotProfiles={
@@ -72,34 +72,24 @@ export class CombatAudio {
  introCue(index){
   if(!this.ctx||!this.settings.sound||!this.introEffects)return;
   const c=this.ctx,t=c.currentTime,e=this.introEffects,m=this.introScore;
-  let hall=m,drive=m;
+  let deep=m;
   if(c.createBiquadFilter&&c.createDelay){
    const lpf=c.createBiquadFilter(),del=c.createDelay(.6),fb=c.createGain(),boost=c.createGain();
-   lpf.type='lowpass';lpf.frequency.setValueAtTime(900,t);lpf.frequency.exponentialRampToValueAtTime(2600,t+1.8);
-   boost.gain.value=2.1;del.delayTime.value=.375;fb.gain.value=.32;
+   lpf.type='lowpass';lpf.frequency.setValueAtTime(340,t);lpf.frequency.exponentialRampToValueAtTime(880,t+1.85);
+   boost.gain.value=2.0;del.delayTime.value=.5;fb.gain.value=.34;
    lpf.connect(boost).connect(m);lpf.connect(del);del.connect(fb).connect(del);del.connect(boost);
-   hall=lpf;drive=lpf;
-   if(c.createWaveShaper){const ws=c.createWaveShaper(),curve=new Float32Array(256);for(let i=0;i<256;i++){const x=i*2/255-1;curve[i]=Math.tanh(x*2.8);}ws.curve=curve;ws.connect(lpf);drive=ws;setTimeout(()=>ws.disconnect(),4000);}
-   setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();boost.disconnect();},4000);
+   deep=lpf;setTimeout(()=>{lpf.disconnect();del.disconnect();fb.disconnect();boost.disconnect();},4000);
   }
-  const kick=(at,g=.78)=>{this.oscillator(145,t+at,.34,'sine',g,drive,35);this.noise(t+at,.03,g*.3,1300,e,'lowpass');};
-  const clap=(at,g=.42)=>{this.noise(t+at,.16,g,2200,hall,'bandpass');this.oscillator(185,t+at,.08,'triangle',g*.5,e,100);};
-  const hat=(at,g=.09)=>this.noise(t+at,.03,g,7800,e,'highpass');
-  const sub=(at,f,dur=.44)=>{this.oscillator(f*.5,t+at,dur,'sine',.36,drive,f*.49);this.oscillator(f,t+at,dur,'sawtooth',.14,drive,f*.99);};
-  const bell=(at,f,dur=.22)=>{this.oscillator(f,t+at,dur,'triangle',.16,hall,f);this.oscillator(f*1.5,t+at,dur*.6,'square',.045,hall,f*1.5);};
-  const bassNotes=[73.42,87.31,98.00,65.41],r=bassNotes[index%4];
-  const kicks=[0,.375,.75,1.25,1.5];
-  for(const at of kicks)kick(at,at===0?.85:.66);
-  clap(.5,.42);clap(1.5,.46);
-  for(let i=0;i<16;i++){const at=i*.125;hat(at,i%2?.055:.095);}
-  sub(0,r,.48);sub(.5,r*1.189,.46);sub(1,r*1.335,.46);sub(1.5,r,.48);
-  const hooks=[
-   [[587.33,0],[698.46,.25],[880,.5],[783.99,.75],[698.46,1],[659.25,1.25],[587.33,1.5],[523.25,1.75]],
-   [[698.46,0],[880,.25],[1046.5,.5],[932.33,.75],[880,1],[783.99,1.25],[698.46,1.5],[659.25,1.75]],
-   [[783.99,0],[932.33,.25],[1174.66,.5],[1046.5,.75],[932.33,1],[880,1.25],[783.99,1.5],[698.46,1.75]],
-   [[587.33,0],[698.46,.25],[880,.5],[783.99,.75],[659.25,1],[587.33,1.25],[523.25,1.5],[587.33,1.75]]
-  ];
-  for(const [f,at] of hooks[index%4])bell(at,f,index===3&&at===1.75?.65:.22);
+  const boom=(at,g=.88)=>{this.oscillator(98,t+at,.65,'sine',g,m,28);this.noise(t+at,.07,g*.22,320,e,'lowpass');};
+  const rim=(at,g=.26)=>{this.noise(t+at,.10,g,1050,deep,'bandpass');this.oscillator(135,t+at,.06,'sine',g*.35,e,68);};
+  const drone=(f,dur=1.95)=>{this.oscillator(f*.5,t,dur,'sine',.36,m,f*.49);for(const d of [.994,1,1.006])this.oscillator(f*d,t,dur,'sawtooth',.065,deep,f*d);};
+  const pulse=(at,f,dur=.35)=>this.oscillator(f,t+at,dur,'triangle',.14,deep,f*.99);
+  const roots=[73.42,65.41,58.27,65.41],r=roots[index%4];
+  drone(r);drone(r*1.5);
+  boom(0,.92);boom(1.0,.72);
+  rim(.5,.24);rim(1.5,.30);
+  for(let i=0;i<8;i++)pulse(i*.25,r*(i%2===0?2:3),.24);
+  if(index===3){boom(1.5,.98);this.noise(t+1.5,.45,.18,280,e,'lowpass');}
  }
  update(active){
   if(!this.ctx)return;if(active!==this.active){this.active=active;this.levels();}
@@ -111,21 +101,17 @@ export class CombatAudio {
    const env=this.mapId==='harbor'?[260,'lowpass',.028]:this.mapId==='quarry'?[620,'bandpass',.022]:this.mapId==='citadel'?[380,'bandpass',.024]:this.mapId==='substation'?[120,'bandpass',.026]:[180,'lowpass',.02];
    this.noise(c.currentTime,2.3,env[2],env[0],this.effects,env[1]);
   }
-  while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/132/4;}
+  while(this.next<c.currentTime+.13){this.beat(this.step++,this.next);this.next+=60/110/4;}
  }
  beat(step,t){
   if(this.settings.music<=0||!this.settings.sound)return;
   const b=step%16,bar=Math.floor(step/16)%8,sat=this.sat||this.music,hall=this.musicHall||this.music;
-  if([0,3,6,8,11,14].includes(b)){this.oscillator(140,t,.19,'sine',.75,sat,36);this.noise(t,.025,.10,1100,this.music,'lowpass');}
-  if(b===4||b===12){this.noise(t,.16,.32,2100,hall,'bandpass');this.oscillator(185,t,.09,'triangle',.20,hall,105);}
-  this.noise(t,b===15?.09:.03,b%2?.10:.05,7800,this.music,'highpass');
-  if(b===15)this.noise(t+.055,.03,.07,7800,this.music,'highpass');
-  const roots=[38,38,41,41,43,43,36,36],root=roots[bar];
-  const bass=[0,null,null,0,null,null,7,null,0,null,10,null,12,null,7,null];
-  if(bass[b]!==null){const f=440*2**((root+bass[b]-69)/12);this.oscillator(f,t,.18,'sine',.34,sat,f*.99);this.oscillator(f*2,t,.12,'sawtooth',.06,sat,f*1.98);}
-  if(b===0||b===8){for(const note of [0,3,7])this.oscillator(440*2**((root+24+note-69)/12),t,.42,'sawtooth',.035,hall);}
-  const hook=[12,null,15,null,19,null,17,null,15,null,14,null,12,null,10,null];
-  if(bar>=1&&hook[b]!==null){const f=440*2**((root+24+hook[b]-69)/12);this.oscillator(f,t,.16,'triangle',.09,hall);this.oscillator(f*1.5,t,.11,'square',.025,hall);}
+  if(b===0||b===8)this.oscillator(105,t,.38,'sine',.8,sat,30);
+  if(b===4||b===12){this.noise(t,.11,.18,1100,hall,'bandpass');this.oscillator(140,t,.06,'sine',.14,hall,72);}
+  if(b%2===1)this.noise(t,.025,.035,4200,this.music,'highpass');
+  const roots=[38,38,36,36,34,34,36,36],root=roots[bar];
+  if(b%2===0){const f=440*2**((root+(b%4===2?7:0)-69)/12);this.oscillator(f,t,.24,'sine',.36,sat,f*.99);this.oscillator(f*2,t,.20,'triangle',.10,hall,f*1.99);}
+  if(b===0){for(const note of [0,7,15])this.oscillator(440*2**((root+12+note-69)/12),t,.95,'sawtooth',.028,hall);}
  }
  spatialBus(position={}){const c=this.ctx,g=c.createGain(),p=c.createStereoPanner(),f=c.createBiquadFilter(),mix=spatialMix(position);g.gain.value=mix.gain;p.pan.value=mix.pan;f.type='lowpass';f.frequency.value=mix.frequency;g.connect(f).connect(p).connect(this.effects);setTimeout(()=>{g.disconnect();f.disconnect();p.disconnect();},3000);return g;}
  gunshot(enemy=false,position={},weapon='rifle'){const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),voice=shotProfiles[weapon]||shotProfiles.rifle,clips=this.shots[(shotProfiles[weapon]?weapon:'rifle')+':'+(position?.space==='room'?'room':'open')];s.buffer=clips[Math.floor(Math.random()*clips.length)];s.playbackRate.value=1+(Math.random()-.5)*.035;g.gain.value=(enemy?.70:1)*voice.gain;s.connect(g).connect(enemy?this.spatialBus(position):this.effects);s.onended=()=>{s.disconnect();g.disconnect();};s.start();this.duckUntil=c.currentTime+.35;}
