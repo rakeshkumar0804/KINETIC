@@ -1,8 +1,8 @@
-import {batchMeshSiblings} from './render-budget.js?v=31.2';
-import {buildRamp} from './terrain-view.js?v=31.2';
-import {coverVolumes} from './terrain.js?v=31.2';
-import {buildRockMesh} from './rock-view.js?v=31.2';
-import {MAP,ARENA,COVER,PLATFORMS,RAMPS,ROOFS,ZONES} from './world.js?v=31.2';
+import {batchMeshSiblings} from './render-budget.js?v=31.3';
+import {buildRamp} from './terrain-view.js?v=31.3';
+import {coverVolumes} from './terrain.js?v=31.3';
+import {buildRockMesh} from './rock-view.js?v=31.3';
+import {MAP,ARENA,COVER,PLATFORMS,RAMPS,ROOFS,ZONES} from './world.js?v=31.3';
 
 export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat}){
  const existing=new Set(scene.children);

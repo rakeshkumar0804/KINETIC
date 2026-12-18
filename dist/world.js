@@ -1,11 +1,11 @@
-import * as district from './world-district.js?v=31.2';
-import {CITADEL} from './world-citadel.js?v=31.2';
-import {SUBSTATION} from './world-substation.js?v=31.2';
-import {HARBOR,QUARRY} from './world-expeditions.js?v=31.2';
-import {TRAINING_WORLD} from './world-training.js?v=31.2';
-import {COMBAT_WORLD} from './world-combat.js?v=31.2';
-import {MAPS,TRAINING_MAP,COMBAT_MAP,resolveMapId} from './map-catalog.js?v=31.2';
-import {rampHeight} from './terrain.js?v=31.2';
+import * as district from './world-district.js?v=31.3';
+import {CITADEL} from './world-citadel.js?v=31.3';
+import {SUBSTATION} from './world-substation.js?v=31.3';
+import {HARBOR,QUARRY} from './world-expeditions.js?v=31.3';
+import {TRAINING_WORLD} from './world-training.js?v=31.3';
+import {COMBAT_WORLD} from './world-combat.js?v=31.3';
+import {MAPS,TRAINING_MAP,COMBAT_MAP,resolveMapId} from './map-catalog.js?v=31.3';
+import {rampHeight} from './terrain.js?v=31.3';
 // A map change navigates to a fresh page, resetting simulation and GPU resources together.
 export const MAP=[...MAPS,TRAINING_MAP,COMBAT_MAP].find(m=>m.id===resolveMapId(globalThis.location?.search||''));
 const data=MAP.combatTraining?COMBAT_WORLD:MAP.training?TRAINING_WORLD:MAP.id==='harbor'?HARBOR:MAP.id==='quarry'?QUARRY:MAP.id==='citadel'?CITADEL:MAP.id==='substation'?SUBSTATION:district;
