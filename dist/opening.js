@@ -29,7 +29,7 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  });
  // The brand ident is drawn with CSS; entering the lobby never waits for artwork.
- $('opening-enter').disabled=false;$('opening-enter-label').textContent='ENTER LOBBY';$('opening-loading').textContent='KEYBOARD + MOUSE';
+ $('opening-enter').disabled=false;$('opening-enter-label').textContent='ENTER LOBBY';$('opening-loading').textContent='WASD MOVE · MOUSE AIM · CLICK FIRE · TOUCH READY';
  document.addEventListener('visibilitychange',()=>{wasHidden=true;if(document.hidden)sound.stopIntro();else if(flow.state==='playing'){sound.beginIntro();sound.introCue(flow.shot);}});
  function update(dt){
   if(flow.state!=='playing')return;
