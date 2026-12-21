@@ -2,7 +2,7 @@
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
-**Version 1.0 · 4-chapter Black Signal story · 6-weapon armory · 6 enemy roles · Endless Frontline & Wave Defense · custom keybinds & touch controls · 5 combat maps · Solo PvE**
+**Version 0.28.1 · 4-chapter Black Signal story · 6-weapon armory · 6 enemy roles · Endless Frontline & Wave Defense · custom keybinds & touch controls · 5 combat maps · Solo PvE**
 
 **Play live:** https://rakeshkumar0804.github.io/KINETIC/
 
@@ -36,7 +36,7 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 ### Character asset credits
 
-The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0. The separate tactical-suit source by DanlyVostok is retained with attribution but is not used in the current player build. Full provenance is recorded in `dist/assets/characters/SOURCES.txt`.
+The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC BY 4.0. Full provenance is recorded in `dist/assets/characters/SOURCES.txt`.
 
 ## Quick start
 
@@ -69,7 +69,7 @@ Serve `dist/` over HTTP rather than opening `index.html` as a `file://` URL. It 
 
 ### First session
 
-1. Enter the lobby. The four-second intro can be skipped or replayed.
+1. Enter the lobby. The eight-second intro can be skipped or replayed.
 2. Choose a map, mode, starting weapon, magazine, and difficulty.
 3. Press **Play**, then click the game view to capture the mouse.
 4. Use **Esc** to pause. **Controls** in the lobby opens the field guide.
@@ -187,7 +187,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The **0.22.1 baseline had 154 passing automated tests**. Version 0.25.0 rebuilds the playable operator's body proportions and clothing while retaining the stable weapon rig and TPP firing path. Run the checks below to validate the updated source. Coverage includes:
+The current suite has **209 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.

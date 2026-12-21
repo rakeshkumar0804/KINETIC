@@ -5,16 +5,14 @@ import {readFileSync,statSync} from 'node:fs';
 import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart,chooseOperatorAnimationClips,chooseNativeJumpClip,splitRigClip} from '../dist/player-view.js';
 globalThis.THREE=THREE;
 
-test('KINETIC uses one cohesive tactical soldier model and retains both asset attributions',()=>{
- for(const name of ['soldier.glb','soldier_tac.glb']){
+test('KINETIC uses one cohesive tactical soldier model and retains its asset attribution',()=>{
+ for(const name of ['soldier.glb']){
   const bytes=readFileSync('dist/assets/characters/'+name);
   assert.equal(bytes.readUInt32LE(0),0x46546c67,name+' must contain GLB magic');
   assert(bytes.length>500000,name+' unexpectedly small');
  }
  const soldierSources=readFileSync('dist/assets/characters/SOURCES.txt','utf8');
  assert.match(soldierSources,/BAMEN[\s\S]*Creative Commons Attribution 4\.0/i);
- assert.match(soldierSources,/DanlyVostok[\s\S]*Creative Commons Attribution 4\.0/i);
- assert.match(soldierSources,/Military tactical suit/i);
 });
 
 test('rigged locomotion chooses idle, walk, run, sprint, crouch and jump states',()=>{

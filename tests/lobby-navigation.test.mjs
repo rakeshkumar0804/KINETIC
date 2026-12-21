@@ -5,9 +5,11 @@ test('every map choice leads to a playable mode, including from story',()=>{
  for(const id of ['district','harbor','quarry','citadel']){
   for(const mode of ['frontline','campaign','story']){
    const q=new URLSearchParams(mapDestination(id,mode));assert.equal(q.get('map'),id);
-   assert.equal(q.get('mode'),mode==='story'&&id!=='district'?'frontline':mode);
+   assert.equal(q.get('mode'),mode);
   }
  }
+ const substationStory=new URLSearchParams(mapDestination('substation','story'));
+ assert.equal(substationStory.get('map'),'district');assert.equal(substationStory.get('mode'),'story');
 });
 test('daily seed follows endless map changes without leaking into story or missions',()=>{
  assert.equal(new URLSearchParams(mapDestination('quarry','frontline',true)).get('challenge'),'daily');
@@ -22,6 +24,7 @@ test('training navigation opens a real facility and preserves the selected retur
  assert.equal(range.get('map'),'training');assert.equal(range.get('return'),'quarry');
  const combat=new URLSearchParams(trainingDestination('combat','citadel'));
  assert.equal(combat.get('map'),'combat');assert.equal(combat.get('return'),'citadel');
+ const substation=new URLSearchParams(trainingDestination('range','substation'));assert.equal(substation.get('return'),'substation');
  const safe=new URLSearchParams(trainingDestination('range','not-a-map'));
  assert.equal(safe.get('return'),'district');
 });
