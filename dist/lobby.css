@@ -209,3 +209,22 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 #opening[data-state=playing] .cinema-progress i{background:linear-gradient(90deg,#72e8ff,#f3b27e);box-shadow:0 0 16px #f3b27ecc}
 @keyframes intro-kenburns{0%{background-size:112% auto}100%{background-size:100% auto}}
 @media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:62px}}
+
+/* Title screen strengthening: stronger hierarchy, readable footer strip, clearer controls hint. */
+#opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 55%,#f6ddc4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 34px #000d)}
+#opening .cinema-entry h1>span{color:#f3b27e}
+.cinema-title-rule{display:flex;align-items:center;gap:14px}
+.cinema-title-rule::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,#f3b27e,transparent);flex:none}
+.cinema-kicker i{animation:cinema-pulse 1.8s ease-in-out infinite}
+@keyframes cinema-pulse{0%,100%{opacity:1;box-shadow:0 0 10px #f3b27e}50%{opacity:.45;box-shadow:0 0 3px #f3b27e}}
+.intro-actions{align-items:stretch}
+.cinema-entry #opening-enter{position:relative;overflow:hidden}
+.cinema-entry #opening-enter::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff59 50%,transparent 60%);transform:translateX(-120%);transition:transform .55s ease;pointer-events:none}
+.cinema-entry #opening-enter:hover::after{transform:translateX(120%)}
+.cinema-entry #opening-enter:focus-visible,.cinema-watch:focus-visible,.cinema-bottom button:focus-visible{outline:2px solid #ffd8b0;outline-offset:3px}
+.cinema-entry p{display:inline-block;margin-top:16px;padding:8px 12px;border-left:3px solid #f3b27e;background:#08121ab8;backdrop-filter:blur(6px);font:700 11px monospace;letter-spacing:1.8px;color:#d7e4ec}
+.cinema-bottom{left:0;right:0;bottom:0;padding:18px 5% 22px;border-top:1px solid #ffffff1f;background:linear-gradient(180deg,transparent,#04090fd9 45%)}
+.cinema-bottom .cinema-tagline{font:700 11px monospace;letter-spacing:2.2px;color:#e8d9c8}
+.cinema-bottom .cinema-build{font:700 10px monospace;letter-spacing:2.2px;color:#8fa6b4}
+@media(max-width:900px){.cinema-bottom .cinema-build{display:none}}
+@media(max-width:760px){.cinema-bottom{padding:14px 6% 18px}.cinema-entry p{font-size:10px;letter-spacing:1.2px}}
