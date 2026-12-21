@@ -18,6 +18,8 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    $('story-save-status').textContent=!storageOK?'Checkpoint storage unavailable · retries work until this page closes.':cp?`CHECKPOINT SAVED · ${stages[cp.stage].name}`:done?'CHAPTER COMPLETE · REPLAY AVAILABLE':'FOUR CHECKPOINTS · PROGRESS SAVES ON THIS BROWSER';
    $('story-new').hidden=!cp||cp.stage===0;$('story-new').textContent='Start chapter from the beginning';$('story-chapter-status').textContent=done?'COMPLETED / REPLAYABLE':cp?'IN PROGRESS':'AVAILABLE NOW';
    const board=$('story-board');board.querySelector('.chapter-number').textContent=chapter.number;board.querySelector('.chapter-art-caption span').textContent=chapter.mapName;board.querySelector('.chapter-art-caption b').textContent=chapter.name;board.querySelector('.chapter-coordinate').textContent=`BLACK SIGNAL / FIELD RECORD 00${Number(chapter.number)}`;board.querySelector('.chapter-brief p').textContent=stages[0].line;
+   const order=['district','harbor','quarry','citadel'],nextId=order[order.indexOf(map.id)+1],future=board.querySelector('.story-future');
+   if(future){if(nextId){const next=STORY_CHAPTERS[nextId];future.querySelector('b').textContent=`${next.number} / ${next.mapName}`;future.querySelector('small').textContent='Next chapter · playable now';}else{future.querySelector('b').textContent='CAMPAIGN COMPLETE';future.querySelector('small').textContent='The signal ends here';}}
    for(const [i,step]of Array.from($('story-route').children).entries()){const [title,sub]=chapter.route[i];step.querySelector('b').textContent=title;step.querySelector('small').textContent=sub;step.classList.toggle('done',!!cp&&i<cp.stage);step.classList.toggle('current',i===(cp?.stage||0));}
   },
   event(e){
@@ -31,7 +33,7 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    $('story-next').hidden=!won||map.id==='quarry'||map.id==='citadel';
    if(won&&map.id==='harbor'){const next=$('story-next');next.querySelector('h3').textContent='03 / Dustline';next.querySelector('p').textContent='Redstone Quarry. The inland relay. The story continues in Chapter 03.';const link=next.querySelector('a');if(link){link.href='?map=quarry&mode=story';link.textContent='PLAY CHAPTER 03: REDSTONE QUARRY →';}}
    if(won&&map.id==='quarry'){const next=$('story-next');next.hidden=false;next.querySelector('h3').textContent='04 / The Signal Source';next.querySelector('p').textContent='The Citadel. The command garrison. The end of the trail.';const link=next.querySelector('a');if(link){link.href='?map=citadel&mode=story';link.textContent='PLAY CHAPTER 04: THE CITADEL →';}}
-   if(won&&map.id==='citadel'){const credits=$('story-credits');if(credits)credits.hidden=false;}
+   {const credits=$('story-credits');if(credits)credits.hidden=!(won&&map.id==='citadel');}
    $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
    $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;

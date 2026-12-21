@@ -14,7 +14,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  $('frontline-fresh').onclick=()=>{daily=false;wave=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;wave=false;onModeChange();};$('frontline-wave').onclick=()=>{daily=false;wave=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
  $('result-frontline').onclick=()=>{selectedMode='frontline';onTitle();};
- const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,day})];
+ const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,wave,day})];
  const renderScoreboard=()=>{
   const box=$('frontline-scoreboard'),list=$('frontline-scoreboard-list');
   if(!box||!list)return;
@@ -60,7 +60,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('frontline-panel-title').textContent=r?newBest?'Your new benchmark.':'Another run awaits.':'Take a breath.';
    $('frontline-panel-score').textContent=Math.floor(g.stats.score).toLocaleString();$('frontline-panel-time').textContent=formatCombatTime(f.elapsed);$('frontline-panel-kills').textContent=g.stats.kills;$('frontline-panel-zones').textContent=f.zones;
    $('frontline-panel-detail').textContent=`Pressure ${f.tier} · best streak ${f.bestStreak} · ${g.stats.headshots} headshot eliminations · ${r?.accuracy??(g.stats.shots?Math.round(g.stats.hits/g.stats.shots*100):0)}% accuracy`;
-   const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,day:f.day})];
+   const best=records.runs[frontlineRecordKey({map:map.id,difficulty:g.difficulty,daily:f.daily,wave:f.wave,day:f.day})];
    $('frontline-panel-note').textContent=r?`${newBest?'NEW PERSONAL BEST · ':''}Best score ${(best?.score||0).toLocaleString()} · longest run ${formatCombatTime(best?.seconds||0)}. ${f.daily?'Retry today’s seed or return to change the map.':'Fresh run = new zone order and squads.'}`:'The clock and enemies are paused. Bank this run to save your score, or resume the fight.';
    $('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
    $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':'START A FRESH RUN ↗';

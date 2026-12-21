@@ -3,7 +3,7 @@
   "version": "0.28.1",
   "private": true,
   "type": "module",
-  "description": "KINETIC: Breach — Black Signal story chapter, checkpoint saves, four maps and endless Frontline.",
+  "description": "KINETIC: Breach — four-chapter Black Signal story, checkpoint saves, five maps, Endless Frontline and Wave Defense.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check-source.mjs"

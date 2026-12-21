@@ -17,7 +17,7 @@ export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,o
   $('campaign-board').hidden=true;$('training-menu').hidden=false;$('training-link').hidden=true;$('practice').hidden=true;
   document.querySelector('.difficulty-row').hidden=true;document.querySelector('.mode-tag').textContent='RANGE';
   $('menu-location').textContent='TRAINING GROUND / SOLO PRACTICE';document.querySelector('.menu-copy h1').innerHTML='KINETIC<span>TRAINING GROUND</span>';document.querySelector('.tagline').textContent='Find your rhythm.';document.querySelector('.intro').innerHTML='Aim. Track. Control. Repeat.<br>Your own space to get better.';
-  $('survival-note').textContent='Safe training · no incoming damage';$('deployment-name').textContent=drill().name.toUpperCase();$('deployment-detail').textContent='ALL FOUR WEAPONS · '+drill().tag;$('start').disabled=false;$('start').querySelector('span').textContent='ENTER TRAINING GROUND';$('range-return').href='?map='+returnId;cards('training-menu-options');
+  $('survival-note').textContent='Safe training · no incoming damage';$('deployment-name').textContent=drill().name.toUpperCase();$('deployment-detail').textContent='ALL SIX WEAPONS · '+drill().tag;$('start').disabled=false;$('start').querySelector('span').textContent='ENTER TRAINING GROUND';$('range-return').href='?map='+returnId;cards('training-menu-options');
  }
  $('range-menu-button').onclick=()=>onOpen();$('range-refill').onclick=onRefill;$('range-close').onclick=onResume;$('range-clear').onclick=onClear;$('range-launch').onclick=()=>{choice=options();onLaunch(choice);};
  for(const id of ['range-distance','range-speed','range-unlimited'])$(id).onchange=()=>{choice=options();};

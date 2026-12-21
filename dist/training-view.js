@@ -37,7 +37,7 @@ export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLab
  box(19,.03,5,29,.05,.06,materials.rangeSteel,root);
  for(const r of GRENADE_RINGS){for(const [radius,colour]of [[5,materials.rangePaint],[3,materials.rangeOrange],[1.5,materials.rangeTeal]]){const mesh=ring(r.x,.05,r.z,radius,.055,colour,root);mesh.rotation.x=-Math.PI/2;}const marker=label(r.label,r.x,.07,r.z,3,.8,'#edf2dc','#38716e',100);marker.rotation.x=-Math.PI/2;}
  const walk=label('ARMORY  /  T STATIONS  /  B REFILL',-15,.04,28,24,1,'#355454',null,82);walk.rotation.x=-Math.PI/2;
- label('ALL FOUR WEAPONS',-32,2.8,27.1,6,.5,'#e5f5e7','#30494c',75);
+ label('ALL SIX WEAPONS',-32,2.8,27.1,6,.5,'#e5f5e7','#30494c',75);
  for(const x of [-34,-32,-30]){box(x,1.02,27,1.35,.14,.22,materials.rangeDark,root);box(x-.65,1.08,27,.55,.07,.07,materials.rangeSteel,root);box(x+.2,1.11,27,.1,.18,.15,materials.rangeOrange,root);}
  for(const station of TRAINING_STATIONS)label(station.name.toUpperCase(),station.x,2.15,station.z+.36,3.9,.3,'#eff9e3','#30494c',78);
  // Low-cost scenery outside the collision boundary.

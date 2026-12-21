@@ -27,7 +27,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
   for(const name of ['armory','training','deployment'])$('lobby-'+name+'-pane').hidden=name!==which;
   const titles={armory:'Weapon details',training:'Training',deployment:map.training?'Target range':map.combatTraining?'Combat academy':getRunMode()==='story'?'Black Signal':getRunMode()==='frontline'?'Endless: rules & records':'Mission briefing'};
   $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='KINETIC / '+map.name.toUpperCase();
-  $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–5 in a match.':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
+  $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–6 in a match.':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
   $('lobby-armory').setAttribute('aria-expanded',String(which==='armory'));$('lobby-training').setAttribute('aria-expanded',String(which==='training'));
   $('lobby-drawer-close').focus();$('lobby-drawer').querySelector('.drawer-scroll').scrollTop=0;
   if(which==='armory'){preview??=createArmoryPreview($('lobby-weapon-canvas'));preview.show(settings.weapon,settings.extendedMags);}
@@ -62,7 +62,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
    const o=document.createElement('option');o.value=b.dataset.mission;o.textContent=String(+b.dataset.mission+1).padStart(2,'0')+' · '+b.querySelector('strong').textContent+(b.classList.contains('locked')?' — locked':b.classList.contains('cleared')?' ✓':'');o.disabled=b.classList.contains('locked');o.selected=b.getAttribute('aria-pressed')==='true';return o;
   }));
   for(const link of $('map-options').querySelectorAll('a')){const id=new URL(link.href).searchParams.get('map');link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true');}
-  $('lobby-map-note').textContent=story?'Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Quarry (Ch. 03) → Citadel (Ch. 04). Progress saves on this browser.':training?'Choose any battlefield above to return to the game.':'Every map supports Endless and Missions.';
+  $('lobby-map-note').textContent=story?'Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Redstone (Ch. 03) → Citadel (Ch. 04). Progress saves on this browser.':training?'Choose any battlefield above to return to the game.':'Every map supports Endless and Missions.';
   $('lobby-configure-label').textContent=training?'Training guide':story?'Chapter details & checkpoint':frontline?'Rules & personal records':'Mission briefing & objectives';
   $('lobby-deployment-note').textContent=story?$('story-save-status').textContent:'';
   const start=$('start').querySelector('span');

@@ -46,7 +46,7 @@ function fieldReward(g){
 export function finishFrontline(g,reason='banked'){
  const f=g.frontline;if(!f||f.result)return false;
  f.state='complete';g.phase='frontlineComplete';Object.assign(g.player,{vx:0,vz:0,healing:0,reload:0,lean:0,peek:0,dash:0});g.triggerHeld=false;g.triggerQueued=false;
- f.result={reason,score:Math.floor(g.stats.score),seconds:f.elapsed,kills:g.stats.kills,headshots:g.stats.headshots,zones:f.zones,tier:f.tier,bestStreak:f.bestStreak,accuracy:g.stats.shots?Math.min(100,Math.round(g.stats.hits/g.stats.shots*100)):0,map:g.mapId,difficulty:g.difficulty,daily:f.daily,day:f.day,seed:f.initialSeed};
+ f.result={reason,score:Math.floor(g.stats.score),seconds:f.elapsed,kills:g.stats.kills,headshots:g.stats.headshots,zones:f.zones,tier:f.tier,bestStreak:f.bestStreak,accuracy:g.stats.shots?Math.min(100,Math.round(g.stats.hits/g.stats.shots*100)):0,map:g.mapId,difficulty:g.difficulty,daily:f.daily,wave:!!f.wave,day:f.day,seed:f.initialSeed};
  g.events.push({type:'frontlineComplete',result:f.result});return true;
 }
 export function updateFrontline(g,dt,spawn,updateEnemies,sight){

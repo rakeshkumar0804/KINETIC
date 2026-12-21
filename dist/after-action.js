@@ -1,4 +1,4 @@
-const WEAPON_NAMES={rifle:'K-30',smg:'V-9',shotgun:'B-8',marksman:'M-14'};
+const WEAPON_NAMES={rifle:'K-30',smg:'V-9',shotgun:'B-8',marksman:'M-14',lmg:'M-60',sidearm:'P-9'};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const integer=n=>Math.max(0,Math.floor(Number.isFinite(Number(n))?Number(n):0));
 export function buildAfterActionReport(input={}){

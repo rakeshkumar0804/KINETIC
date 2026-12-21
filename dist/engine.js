@@ -1,4 +1,4 @@
-import {startStory,updateStory,finishStory,STORY_STAGES} from './story.js?v=31.6';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=31.6';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
 import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=31.6';
 import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=31.6';
@@ -76,7 +76,7 @@ function prepareMission(g){
 }
 function spawnHostile(g,initial=false){
  const m=currentMission(g),p=g.player;if(g.missionSpawned>=m.target)return false;
- const entries=g.story?STORY_STAGES[g.story.stage].entries:SPAWNS;
+ const entries=g.story?(storyChapter(g.story.mapId||g.mapId)||STORY_CHAPTERS.district).stages[g.story.stage].entries:SPAWNS;
  const pool=entries.filter(s=>len(s,p)>18&&!blocked(s.x,s.z,.42)&&!g.enemies.some(e=>e.hp>0&&len(e,s)<3));
  const hidden=pool.filter(s=>!lineOfSight(eye(p),{x:s.x,y:floorHeight(s.x,s.z)+1.62,z:s.z}));
  const choices=hidden.length?hidden:pool.filter(s=>initial||len(s,p)>34);if(!choices.length)return false;
