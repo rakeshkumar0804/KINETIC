@@ -1,5 +1,11 @@
 import {OpeningFlow,OPENING_DURATION,OPENING_SHOTS} from './opening-flow.js?v=31.6';
 const $=id=>document.getElementById(id);
+const CAPTIONS=[
+ ['04:17 · DISTRICT 09','Nine blocks went silent.'],
+ ['CONTROL / MIRA','No evacuation signal. You are going in.'],
+ ['BLACK SIGNAL','Hostiles on the ground. Move quiet.'],
+ ['OPERATION BREACH','Shoot loud.']
+];
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
  const flow=new OpeningFlow(safeStorage('localStorage'),safeStorage('sessionStorage'));
@@ -7,11 +13,12 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
  let lastShot=-1,wasHidden=false,ready=true;
  const reduced=()=>{root.classList.toggle('cinema-reduced',settings.reducedMotion);};
  const audioLabel=()=>{$('opening-audio').textContent=settings.sound?'SOUND ON':'SOUND OFF';$('opening-audio').setAttribute('aria-pressed',String(settings.sound));};
- const release=()=>{sound.stopIntro();root.dataset.state='closed';root.hidden=true;document.body.classList.remove('booting','opening-active');$('masthead').inert=false;$('menu').inert=false;onEnd();};
+ const caption=index=>{const el=$('opening-caption');if(!el)return;const [kicker,line]=CAPTIONS[Math.min(index,CAPTIONS.length-1)];el.querySelector('span').textContent=kicker;el.querySelector('strong').textContent=line;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');};
+ const release=()=>{$('opening-caption')?.classList.remove('show');sound.stopIntro();root.dataset.state='closed';root.hidden=true;document.body.classList.remove('booting','opening-active');$('masthead').inert=false;$('menu').inert=false;onEnd();};
  const finish=()=>{if(flow.finish())release();};
  const play=()=>{
   flow.play();lastShot=-1;reduced();root.dataset.state='playing';root.dataset.shot='ready';
-  $('opening-entry').hidden=true;$('opening-skip').textContent='SKIP INTRO  /  ESC';
+  $('opening-entry').hidden=true;$('opening-skip').textContent='SKIP INTRO  /  ESC';caption(0);
   sound.start();sound.beginIntro();audioLabel();$('opening-skip').focus();update(0);
  };
  const show=()=>{
@@ -35,7 +42,7 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
   if(flow.state!=='playing')return;
   reduced();if(document.hidden||wasHidden){wasHidden=false;return;}
   const ended=flow.tick(dt),index=flow.shot,shot=OPENING_SHOTS[index],progress=(flow.elapsed-shot.at)/(shot.until-shot.at);
-  if(index!==lastShot){lastShot=index;root.dataset.shot=shot.name;shots.forEach((el,i)=>el.classList.toggle('current',i===(index===3?2:index)));sound.introCue(index);}
+  if(index!==lastShot){lastShot=index;root.dataset.shot=shot.name;caption(index);shots.forEach((el,i)=>el.classList.toggle('current',i===(index===3?2:index)));sound.introCue(index);}
   root.style.setProperty('--shot-progress',progress.toFixed(4));root.style.setProperty('--film-progress',flow.elapsed/OPENING_DURATION);
   if(ended)finish();
  }

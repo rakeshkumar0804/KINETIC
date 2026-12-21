@@ -228,3 +228,13 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .cinema-bottom .cinema-build{font:700 10px monospace;letter-spacing:2.2px;color:#8fa6b4}
 @media(max-width:900px){.cinema-bottom .cinema-build{display:none}}
 @media(max-width:760px){.cinema-bottom{padding:14px 6% 18px}.cinema-entry p{font-size:10px;letter-spacing:1.2px}}
+
+/* Intro cinematic captions: story beat per shot, readable at a glance. */
+.cinema-caption{position:absolute;left:5%;bottom:96px;z-index:6;max-width:min(620px,86vw);padding:14px 18px 15px;border-left:3px solid #f3b27e;background:linear-gradient(90deg,#04090fd9,#04090f66 78%,transparent);opacity:0;transform:translateY(14px);pointer-events:none}
+.cinema-caption span{display:block;font:700 10px monospace;letter-spacing:2.6px;color:#f3b27e;margin-bottom:6px}
+.cinema-caption strong{display:block;font:800 clamp(20px,3.2vw,34px)/1.15 Arial;letter-spacing:.01em;color:#fff;text-shadow:0 3px 18px #000}
+.cinema-caption.show{animation:cinema-caption-in .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes cinema-caption-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#opening:not([data-state=playing]) .cinema-caption{display:none}
+@media(max-width:760px){.cinema-caption{left:6%;bottom:84px;padding:11px 13px}.cinema-caption strong{font-size:19px}}
+.cinema-reduced .cinema-caption.show{opacity:1;transform:none}

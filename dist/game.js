@@ -5,7 +5,7 @@ import {drawMapCard} from './map-preview.js?v=31.6';
 import {createLobbyUI} from './lobby.js?v=31.6';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=31.6';
-import {createOpening} from './opening.js?v=31.7';
+import {createOpening} from './opening.js?v=31.8';
 import {createFrontlineUI} from './frontline-ui.js?v=31.6';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
@@ -89,6 +89,7 @@ const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
 const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,sound,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
+let introTracerAt=0;
 function populateIntroSquad(){
  if(MAP.training||MAP.combatTraining||game.enemies.length>=10)return;
  const roles=['rifleman','rusher','marksman','heavy','grenadier','breacher'];
@@ -489,9 +490,14 @@ function frame(){
   if(mode==='opening'&&$('opening')?.dataset.state==='playing'&&!settings.reducedMotion){
    const p=Math.min(1,Math.max(0,parseFloat($('opening').style.getPropertyValue('--film-progress'))||0));
    const ease=p*p*(3-2*p),angle=ease*1.25;
-   const rx=view.x-view.tx,rz=view.z-view.tz,radius=Math.max(18,Math.hypot(rx,rz)*(1-ease*.38)),baseAngle=Math.atan2(rx,rz);
-   camera.position.set(view.tx+Math.sin(baseAngle+angle)*radius,Math.max(6,view.y*(1-ease*.35)),view.tz+Math.cos(baseAngle+angle)*radius);
-   camera.lookAt(view.tx,view.ty+1.5,view.tz);camera.fov=66-ease*9;camera.updateProjectionMatrix();
+   const rx=view.x-view.tx,rz=view.z-view.tz,radius=Math.max(15,Math.hypot(rx,rz)*(1-ease*.55)),baseAngle=Math.atan2(rx,rz);
+   camera.position.set(view.tx+Math.sin(baseAngle+angle)*radius,Math.max(4,view.y*(1-ease*.55)),view.tz+Math.cos(baseAngle+angle)*radius);
+   camera.lookAt(view.tx,view.ty+1,view.tz);camera.fov=68-ease*12;camera.updateProjectionMatrix();
+   // Patrols and distant tracer fire: the map is occupied, not empty.
+   const patrol=game.enemies.filter(e=>e.id>=900);
+   for(const e of patrol){e.yaw+=Math.sin(time*.35+e.id)*dt*.18;e.vx=-Math.sin(e.yaw)*1.15;e.vz=-Math.cos(e.yaw)*1.15;e.x+=e.vx*dt;e.z+=e.vz*dt;if(Math.abs(e.x)>42||Math.abs(e.z)>50)e.yaw+=Math.PI;e.y=floorHeight(e.x,e.z);}
+   if(p>.42&&patrol.length>2&&time>introTracerAt){introTracerAt=time+.85+Math.random()*.7;const a=patrol[Math.floor(Math.random()*patrol.length)],b=patrol[Math.floor(Math.random()*patrol.length)];if(a!==b){const from={x:a.x,y:(a.y||0)+1.45,z:a.z},to={x:b.x+(Math.random()-.5)*6,y:(b.y||0)+1.1,z:b.z+(Math.random()-.5)*6};ballistics.tracer(from,to,true);ballistics.burst(to,'#ffd39a',4);}}
+   ballistics.update(dt);
   }else{
    camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
   }
