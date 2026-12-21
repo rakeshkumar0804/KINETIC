@@ -238,3 +238,8 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 #opening:not([data-state=playing]) .cinema-caption{display:none}
 @media(max-width:760px){.cinema-caption{left:6%;bottom:84px;padding:11px 13px}.cinema-caption strong{font-size:19px}}
 .cinema-reduced .cinema-caption.show{opacity:1;transform:none}
+
+/* During the film, drop the repeated tagline/build text (already on the title
+   screen) and keep only the sound/skip controls. */
+#opening[data-state=playing] .cinema-tagline,#opening[data-state=playing] .cinema-build{display:none}
+#opening[data-state=playing] .cinema-bottom{justify-content:flex-end;border-top:0;background:linear-gradient(180deg,transparent,#04090f99 70%)}
