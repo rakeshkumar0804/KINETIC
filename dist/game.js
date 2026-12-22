@@ -481,9 +481,10 @@ function frame(){
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;
   medModel.visible=p.healing>0&&!thirdPersonActive;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!thirdPersonActive&&!p.healing&&!((w.id==='marksman'||w.id==='rifle'||w.id==='lmg')&&aimBlend>.55);
   // Wall proximity: retract and raise the viewmodel instead of clipping into geometry.
-  const clearance=worldDistance(eye(p),direction(p.yaw,p.pitch),1.15),pullTarget=thirdPersonActive?0:Math.max(0,Math.min(1,(1.05-clearance)/.75));
+  const eyePos=eye(p),clearance=worldDistance(eyePos,direction(p.yaw,p.pitch),1.15),sideClearance=worldDistance(eyePos,{x:Math.cos(p.yaw),y:0,z:-Math.sin(p.yaw)},.85);
+  const pullTarget=thirdPersonActive?0:Math.max(0,Math.min(1,Math.max((1.05-clearance)/.75,(.72-sideClearance)/.5)));
   wallPull+=(pullTarget-wallPull)*(1-Math.exp(-dt*14));
-  rifle.position.set(.28*(1-aimBlend)+sway+wallPull*.10,-.25+aimBlend*.121-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12-wallPull*.10,-.70+aimBlend*.15+recoil+tilt*.09+wallPull*.38);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4+wallPull*.55,.16*(1-aimBlend)-tilt*.25+wallPull*.18,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
+  rifle.position.set(.28*(1-aimBlend)+sway-wallPull*.16,-.25+aimBlend*.121-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12-wallPull*.10,-.70+aimBlend*.15+recoil+tilt*.09+wallPull*.38);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4+wallPull*.55,.16*(1-aimBlend)-tilt*.25+wallPull*.18,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
   const model=weaponModels.get(w.id);model.animateBolt(p.fire>0?Math.max(0,1-(w.interval-p.fire)/.07):0);model.animateReload(p,w,reloadT);if(model.handguard){const cycle=w.interval-p.fire;model.handguard.position.z=w.id==='shotgun'&&!p.reload&&p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;}recoil*=Math.exp(-dt*(20/Math.sqrt(weight)));
   if(moving>1.5&&p.grounded){footsteps+=dt;if(footsteps>(moving>6?.29:.42)){sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});footsteps=0;}}
   ballistics.update(dt);
