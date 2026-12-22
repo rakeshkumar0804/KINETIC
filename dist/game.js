@@ -146,6 +146,14 @@ mat('gun','#4d5f53',.42,.4);mat('grip','#121b16',.1,.9);mat('glove','#485344',.0
 const weaponFill=new THREE.PointLight('#e4e8ed',2.2,2.3,2);weaponFill.position.set(-.25,.25,-.05);camera.add(weaponFill);
 const muzzleMat=new THREE.MeshBasicMaterial({color:'#ffdf9b',transparent:true,opacity:.9,depthWrite:false});
 const weaponModels=buildWeaponModels({THREE,camera,muzzleMat});
+// Viewmodel overlay: the held weapon renders in its own scene after a depth
+// clear, so it can never clip into walls or terrain (standard FPS practice).
+const viewScene=new THREE.Scene(),viewCamera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.01,10);
+viewScene.add(new THREE.AmbientLight('#cfe0ea',1.15));
+const viewKey=new THREE.DirectionalLight('#ffe2bd',1.6);viewKey.position.set(.6,1,.4);viewScene.add(viewKey);
+for(const model of weaponModels.values())viewScene.add(model.root);
+viewScene.add(weaponModels.get('rifle').light);viewScene.add(weaponFill);
+function renderFrame(){renderer.autoClear=true;renderer.render(scene,camera);renderer.autoClear=false;renderer.clearDepth();viewCamera.fov=camera.fov;viewCamera.aspect=camera.aspect;viewCamera.updateProjectionMatrix();renderer.render(viewScene,viewCamera);renderer.autoClear=true;}
 const playerView=buildPlayerView({THREE,scene,agents:agentModels,muzzleMat,renderer,camera});
 const initialModel=weaponModels.get('rifle');
 let rifle=initialModel.root,magazine=initialModel.magazine,muzzle=initialModel.muzzle,muzzleMesh=initialModel.flash,muzzleLight=initialModel.light,muzzleUntil=0;
@@ -153,7 +161,7 @@ function equipView(id){for(const model of weaponModels.values()){model.root.visi
 
 // Field dressing held in both hands while a medkit is applied.
 mat('medical','#dce6de',.1,.8);mat('medicalGreen','#63ddb0',.1,.5,'#3bba91',.4);
-const medModel=new THREE.Group();camera.add(medModel);
+const medModel=new THREE.Group();viewScene.add(medModel);
 box(0,0,0,.38,.23,.13,materials.medical,medModel);box(0,.015,.072,.20,.047,.012,materials.medicalGreen,medModel);box(0,.015,.073,.047,.16,.014,materials.medicalGreen,medModel);
 for(const x of [-.24,.24]){box(x,-.055,.01,.14,.13,.2,materials.glove,medModel);box(x,-.14,.15,.14,.15,.25,materials.enemyCloth,medModel);}
 medModel.visible=false;
@@ -479,7 +487,7 @@ function frame(){
   if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;
-  medModel.visible=p.healing>0&&!thirdPersonActive;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!thirdPersonActive&&!p.healing&&!((w.id==='marksman'||w.id==='rifle'||w.id==='lmg')&&aimBlend>.55);
+  medModel.visible=p.healing>0&&!thirdPersonActive;medModel.position.set(0,-.3+Math.sin(time*6)*.008,-.65);medModel.rotation.z=Math.sin(time*4)*.025;rifle.visible=!thirdPersonActive&&!p.healing&&!(w.id==='marksman'&&aimBlend>.55);
   // Wall proximity: retract and raise the viewmodel instead of clipping into geometry.
   const eyePos=eye(p),clearance=worldDistance(eyePos,direction(p.yaw,p.pitch),1.15),sideClearance=worldDistance(eyePos,{x:Math.cos(p.yaw),y:0,z:-Math.sin(p.yaw)},.85);
   const pullTarget=thirdPersonActive?0:Math.max(0,Math.min(1,Math.max((1.05-clearance)/.75,(.72-sideClearance)/.5)));
@@ -510,7 +518,7 @@ function frame(){
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'));
  explosionView.update(mode==='play'?dt:0,camera);stampDebugPhase('worldAndAgentSync');
- muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2.6:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzleMesh.scale.setScalar(.85+Math.random()*.4);muzzle.getWorldPosition(muzzleLight.position);camera.worldToLocal(muzzleLight.position);}
+ muzzle.visible=mode==='play'&&!thirdPersonActive&&time<muzzleUntil;muzzleLight.intensity=muzzle.visible?2.6:0;if(muzzle.visible){muzzleMesh.rotation.y=Math.random()*Math.PI;muzzleMesh.scale.setScalar(.85+Math.random()*.4);muzzle.getWorldPosition(muzzleLight.position);}
  const hit=mode==='play'?traceShot(game,eye(game.player),direction(game.player.yaw+(game.player.recoilYaw||0),game.player.pitch+(game.player.recoilPitch||0))):null;
  const visibleTarget=!!hit?.enemy&&!smokeObscures(game.smokes,eye(game.player),hit.point);
  $('target-readout').hidden=!visibleTarget||mode!=='play';if(visibleTarget){$('target-role').textContent=hit.enemy.trainingTarget?'RANGE TARGET · 100 HP':enemyProfile(hit.enemy.role).name+' · '+enemyProfile(hit.enemy.role).gun;$('target-health').style.width=Math.max(0,hit.enemy.hp/(hit.enemy.maxHp||100)*100)+'%';}
@@ -526,7 +534,7 @@ function frame(){
  localLighting.update(camera.position,dt,time);stampDebugPhase('hudAndLighting');
  renderer.shadowMap.needsUpdate=shadowBudget.update(now,renderProfile(settings.quality).shadowHz,mode==='play');
  const renderStarted=debugFrameStart?performance.now():0;
- sound.update(mode==='play'&&!endAt);renderer.render(scene,camera);
+ sound.update(mode==='play'&&!endAt);renderFrame();
  if(debugFrameStart){
   const renderMs=performance.now()-renderStarted;stampDebugPhase('render');
   const frameDiagnostic={phases:{...debugPhaseTimes},renderMs,frameMs:performance.now()-debugFrameStart};
@@ -545,7 +553,7 @@ function captureLobbyMap(){
  try{
   playerView.hide();const view=MAP.camera;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.aspect=2.7;camera.updateProjectionMatrix();
   renderer.setPixelRatio(1);renderer.setSize(1080,400,false);renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
-  environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderer.render(scene,camera);
+  environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderFrame();
   const img=$('lobby-map-preview');img.src=canvas.toDataURL('image/webp',.88);img.alt=MAP.name+' arena, captured from the game';img.hidden=false;
  }catch{
   const fallback=$('map-options').querySelector('.selected canvas');
