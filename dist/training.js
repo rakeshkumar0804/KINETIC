@@ -1,4 +1,4 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=31.6';
+import {WEAPONS,configuredWeapon} from './operations.js?v=32.5';
 import {RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=31.6';
 
 export const TRAINING_DRILLS=[

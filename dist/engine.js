@@ -6,7 +6,7 @@ import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKi
 // Fixed-step combat simulation. Metres; yaw 0 faces north (-Z).
 import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=31.6';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
-import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=31.6';
+import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=32.5';
 import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';

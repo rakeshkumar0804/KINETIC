@@ -1,4 +1,4 @@
-import {WEAPONS,configuredWeapon} from './operations.js?v=31.6';
+import {WEAPONS,configuredWeapon} from './operations.js?v=32.5';
 import {PLAYER_SPAWN,floorHeight} from './world.js?v=31.6';
 import {FRONTLINE_ZONES} from './frontline-zones.js?v=31.6';
 export const FRONTLINE_LIMITS=Object.freeze({zoneTime:75,pressureTime:90,hold:15,cache:30,pickups:24,pickupLife:45,maxEnemies:10});
