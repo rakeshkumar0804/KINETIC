@@ -7,7 +7,7 @@ import {startCombatTraining,updateCombatTraining,downCombatPlayer,recordCombatKi
 import {MAP,ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight} from './world.js?v=31.6';
 export {ARENA,PLAYER_SPAWN,ZONES,zoneAt,COVER,PLATFORMS,RAMPS,ROOFS,SUPPLIES,BARRELS,SPAWNS,floorHeight};
 import { MISSIONS, WEAPONS, weaponById, configuredWeapon, missionAt, DIFFICULTIES } from './operations.js?v=31.6';
-import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.6';
+import {recoilKick,handlingFor,settleWeapon,playerBulletDamage,stoppingTime} from './combat-feel.js?v=31.9';
 import {polygonPlanes,overlapsSolid,rayPrism} from './rock-shape.js?v=31.6';
 import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {SMOKE,smokeObscures} from './smoke.js?v=31.6';
@@ -16,7 +16,7 @@ import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
 import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=31.6';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
-export const RULES=Object.freeze({speed:7.8,sprint:11.2,crouchSpeed:3.9,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:65,maxMedkits:3,regenDelay:5,regenCap:70,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
+export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});
 const canFight=g=>combatCanFight(g)&&(!g.frontline||g.frontline.state==='fighting')&&(!g.story||g.story.state==='fighting');
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -49,7 +49,7 @@ export function worldImpact(origin,dir,max=160){
 export function lineOfSight(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);return d<.01||worldDistance(a,{x:(b.x-a.x)/d,y:(b.y-a.y)/d,z:(b.z-a.z)/d},d)>=d-.02;}
 export function smokeBlocks(g,a,b){return smokeObscures(g.smokes,a,b);}
 export function combatSight(g,a,b){return lineOfSight(a,b)&&!smokeBlocks(g,a,b);}
-function personHit(origin,dir,p,max=160){const e=eye(p),bodyTop=e.y-.20,offset=(p.peek||0)*.25,cx=p.x+Math.cos(p.yaw)*offset,cz=p.z-Math.sin(p.yaw)*offset;const head=rayBox(origin,dir,{x0:e.x-.245,x1:e.x+.245,z0:e.z-.245,z1:e.z+.245,y0:e.y-.22,y1:e.y+.22},max);const body=rayBox(origin,dir,{x0:cx-.34,x1:cx+.34,z0:cz-.28,z1:cz+.28,y0:p.y+.05,y1:bodyTop},max);return head<=body?{distance:head,head:true}:{distance:body,head:false};}
+function personHit(origin,dir,p,max=160){const e=eye(p),bodyTop=e.y-.20,offset=(p.peek||0)*.55,cx=p.x+Math.cos(p.yaw)*offset,cz=p.z-Math.sin(p.yaw)*offset;const head=rayBox(origin,dir,{x0:e.x-.245,x1:e.x+.245,z0:e.z-.245,z1:e.z+.245,y0:e.y-.22,y1:e.y+.22},max);const body=rayBox(origin,dir,{x0:cx-.34,x1:cx+.34,z0:cz-.28,z1:cz+.28,y0:p.y+.05,y1:bodyTop},max);return head<=body?{distance:head,head:true}:{distance:body,head:false};}
 export function traceShot(g,origin,dir){const surface=worldImpact(origin,dir);let distance=surface?.distance??160,enemy=null,head=false,barrel=null;for(const e of g.enemies){if(e.hp<=0)continue;const hit=personHit(origin,dir,e,distance);if(hit.distance<distance){distance=hit.distance;enemy=e;head=hit.head;}}
  for(const b of g.barrels){if(b.hp<=0)continue;const d=rayBox(origin,dir,{x0:b.x-.4,x1:b.x+.4,z0:b.z-.4,z1:b.z+.4,y0:b.y,y1:b.y+1.15},distance);if(d<distance){distance=d;enemy=null;head=false;barrel=b;}}
  return{distance,enemy,head,barrel,surface:enemy||barrel?null:surface,point:{x:origin.x+dir.x*distance,y:origin.y+dir.y*distance,z:origin.z+dir.z*distance}};
@@ -90,6 +90,7 @@ function spawnHostile(g,initial=false){
  Object.assign(e,{lastSeen:null,contactAge:99,radio:0,tacticTime:0,tacticGoal:null,searchGoal:{...patrols[0]},patrolRoute:patrols.slice(0,3),patrolIndex:0,patrolWait:0,reposition:0,stepTravel:0,roundsFired:0,reloadTime:0,stagger:0,staggerCooldown:0,stance:0,aimPitch:0,reloadTotal:0});
  if(g.combat){e.lastSeen={x:p.x,z:p.z};e.contactAge=0;e.searchGoal={x:p.x,z:p.z};e.alert=.6;e.deploy=1.2;}
  if(g.frontline||g.story){e.searchGoal={...m.focus};e.patrolRoute=[{...m.focus}];e.deploy=initial?0:1.2;}
+ e.yaw=Math.atan2(-(e.searchGoal.x-e.x),-(e.searchGoal.z-e.z));
  g.enemies.push(e);if(!initial)g.events.push({type:'reinforcement',id:e.id});return true;
 }
 function finishMission(g){
@@ -158,7 +159,7 @@ export function shoot(g,{ads=false,moving=false,perfect=false}={}){
  if(p.reload>0){if(w.shellTime&&p.ammo>0){p.reload=0;p.reloadShells=0;p.fire=.08;g.events.push({type:'reloadCancel'});}return null;}
  cancelHeal(g);if(p.ammo<=0){reload(g);return null;}if(!g.training?.infiniteAmmo)p.ammo--;p.fire=w.interval;g.stats.shots++;if(g.time-p.lastShotAt>.32)p.shotChain=0;const kick=recoilKick(w,p.shotChain++,ads,p.crouching);p.lastShotAt=g.time;if(w.id==='shotgun')p.pumpCue=.16;
  // Nearby opponents investigate an approximate gunshot location, even out of sight.
- for(const e of g.enemies)if(e.hp>0&&len(e,p)<34){e.lastSeen={x:Math.round(p.x/3)*3,z:Math.round(p.z/3)*3};e.contactAge=0;e.alert=Math.max(e.alert||0,.55);}
+ for(const e of g.enemies)if(e.hp>0&&len(e,p)<(w.id==='sidearm'?12:34)){e.lastSeen={x:Math.round(p.x/3)*3,z:Math.round(p.z/3)*3};e.contactAge=0;e.alert=Math.max(e.alert||0,.55);}
  const origin=eye(p),spread=perfect?0:((ads?w.adsSpread:w.spread)+(moving?w.moveSpread*(ads?.4:1):0)+(p.bloom||0)*handlingFor(w).bloom)*(p.crouching?.82:1),hits=[];let connected=false,representative=null,totalDamage=0,headHit=false,hitDistance=0;
  const pelletRotation=w.pellets>1?random(g)*Math.PI*2:0;
  for(let n=0;n<w.pellets;n++){
@@ -205,7 +206,12 @@ function updatePlayer(g,input,dt){const p=g.player;p.fire=Math.max(0,p.fire-dt);
  for(const item of g.pickups){if(!item.active||Math.hypot(p.x-item.x,p.z-item.z,p.y-(item.y||0))>1.3)continue;if(item.type==='medkit'&&p.medkits>=3||item.type==='ammo'&&ammoFull(p))continue;if(item.type==='health'&&p.hp>=100)continue;item.active=false;if(item.type==='medkit')p.medkits++;else if(item.type==='health')p.hp=Math.min(100,p.hp+35);else replenishAmmo(p,1);g.events.push({type:'pickup',item:item.type});}
  if(p.damageAgo>=RULES.regenDelay&&p.hp>0&&p.hp<RULES.regenCap&&!p.healing){const amount=Math.min(RULES.regenCap-p.hp,dt*RULES.regenRate);p.hp+=amount;g.stats.healed+=amount;}
 }
-function enemyTarget(g,e){const p=g.player,origin={x:e.x,y:e.y+(e.eye||1.62)-.17,z:e.z},body={x:p.x,y:p.y+p.eye*.72,z:p.z},head=eye(p);if(combatSight(g,origin,body))return body;if(combatSight(g,origin,head))return head;return null;}
+function enemyTarget(g,e){const p=g.player,origin={x:e.x,y:e.y+(e.eye||1.62)-.17,z:e.z},body={x:p.x,y:p.y+p.eye*.72,z:p.z},head=eye(p);
+ // Vision cone: an unalerted enemy cannot see behind itself, so flanking and
+ // the suppressed sidearm have a job. Engaged enemies track normally.
+ const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),facing=dist<6||e.alert>=1||(e.contactAge??99)<2||(-Math.sin(e.yaw)*dx-Math.cos(e.yaw)*dz)/Math.max(.01,dist)>.42;
+ if(!facing)return null;
+ if(combatSight(g,origin,body))return body;if(combatSight(g,origin,head))return head;return null;}
 export function enemyBulletDamage(g,e,distance=0){
  const profile=enemyProfile(e.role),base=profile.damage;
  const falloff=clamp(1-Math.max(0,distance-profile.falloff)/100,.65,1);
@@ -223,9 +229,9 @@ function enemyFire(g,e,target){
 }
 function shareContact(g,e){
  for(const ally of g.enemies){
-  if(ally===e||ally.hp<=0||len(ally,e)>27)continue;
+  if(ally===e||ally.hp<=0||len(ally,e)>22)continue;
   // Radio shares the observed location; it never follows a player behind cover.
-  ally.lastSeen={...e.lastSeen};ally.contactAge=0;ally.alert=Math.max(ally.alert,.65);
+  ally.lastSeen={x:Math.round(e.lastSeen.x/4)*4,z:Math.round(e.lastSeen.z/4)*4};ally.contactAge=0;ally.alert=Math.max(ally.alert,.55);
  }
  e.radio=1.25;
 }
@@ -332,7 +338,7 @@ function updateEnemies(g,dt){
   else{e.alert=Math.max(0,e.alert-dt*.12);if(e.contactAge>10)e.lastSeen=null;}
   const contact=e.lastSeen||e.searchGoal||currentMission(g).focus;
   e.yaw=Math.atan2(-(contact.x-e.x),-(contact.z-e.z));
-  if(e.stagger>0){e.stagger=Math.max(0,e.stagger-dt);e.state='staggered';e.aim=0;e.burst=0;e.cooldown=Math.max(e.cooldown,.3);continue;}
+  if(e.stagger>0){e.stagger=Math.max(0,e.stagger-dt);e.state='staggered';e.aim=0;e.burst=0;e.cooldown=Math.max(e.cooldown,.15);continue;}
   if(moveDefensively(g,e,dt))continue;
   if(e.reloadTime>0){e.state='reloading';e.reloadTime=Math.max(0,e.reloadTime-dt);e.aim=0;if(!e.reloadTime){e.roundsFired=0;e.cooldown=Math.max(e.cooldown,.3);}continue;}
   if(e.burst>0){

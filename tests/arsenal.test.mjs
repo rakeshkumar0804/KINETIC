@@ -39,7 +39,7 @@ test('The next mission retains the attachment and restores full extended magazin
 });
 test('Three actual rifle hits leave 88 HP, with a visible warning and spaced shots',()=>{
  const g=createGame({seed:12});g.practice=true;g.phase='active';g.events=[];Object.assign(g.player,{x:40,z:45});g.enemies=g.enemies.slice(0,1);
- Object.assign(g.enemies[0],{x:40,z:30,y:0,cooldown:0,alert:0});let hits=0,warned=false;const shots=[];
+ Object.assign(g.enemies[0],{x:40,z:30,y:0,cooldown:0,alert:0,yaw:Math.PI});let hits=0,warned=false;const shots=[];
  for(let i=0;i<120*10&&hits<3;i++){
   step(g,{},1/120);warned ||= g.enemies[0].state==='aiming';
   for(const e of g.events){if(e.type==='enemyShot'){assert.ok(warned);shots.push(g.time);}if(e.type==='damage'){assert.equal(e.amount,4);hits++;}}

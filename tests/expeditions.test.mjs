@@ -4,9 +4,9 @@ import {spawnSync} from 'node:child_process';
 import {createGame,step,damagePlayer,heal,RULES} from '../dist/engine.js';
 import {MAPS,resolveMapId,progressStorageKey} from '../dist/map-catalog.js';
 const advance=(g,s)=>{for(let t=0;t<s-1e-7;t+=1/120)step(g,{},1/120);};
-test('Recovery starts after five safe seconds, stops on damage, caps at 70 and leaves medkits useful',()=>{
- const g=createGame({practice:true});damagePlayer(g,60,{x:0,z:0});advance(g,4.9);assert.equal(g.player.hp,40);advance(g,.3);assert.ok(g.player.hp>41&&g.player.hp<42);
- damagePlayer(g,4,{x:0,z:0});const hp=g.player.hp;advance(g,4.9);assert.equal(g.player.hp,hp);advance(g,5);assert.equal(g.player.hp,70);assert.equal(g.player.medkits,2);assert.ok(heal(g));advance(g,RULES.healTime+.1);assert.equal(g.player.hp,100);assert.equal(g.player.medkits,1);
+test('Recovery starts after six safe seconds, stops on damage, caps at 55 and leaves medkits useful',()=>{
+ const g=createGame({practice:true});damagePlayer(g,60,{x:0,z:0});advance(g,5.9);assert.equal(g.player.hp,40);advance(g,.3);assert.ok(g.player.hp>41&&g.player.hp<42);
+ damagePlayer(g,4,{x:0,z:0});const hp=g.player.hp;advance(g,5.9);assert.equal(g.player.hp,hp);advance(g,5);assert.equal(g.player.hp,55);assert.equal(g.player.medkits,2);assert.ok(heal(g));advance(g,RULES.healTime+.1);assert.equal(g.player.hp,100);assert.equal(g.player.medkits,1);
  damagePlayer(g,100,{x:0,z:0});advance(g,20);assert.equal(g.player.hp,0);assert.equal(g.phase,'lost');
 });
 test('A full squad shares limited firing slots, giving the player a response window',()=>{

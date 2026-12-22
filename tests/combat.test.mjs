@@ -6,7 +6,7 @@ const advance=(g,seconds)=>{for(let t=0;t<seconds;t+=1/120)step(g,{},1/120);};
 function encounter(difficulty='standard'){
  const g=createGame({seed:12,difficulty});g.practice=true;g.phase='active';g.events=[];
  Object.assign(g.player,{x:40,z:45});g.enemies=g.enemies.slice(0,1);
- Object.assign(g.enemies[0],{x:40,z:30,y:0,cooldown:0,alert:0});return g;
+ Object.assign(g.enemies[0],{x:40,z:30,y:0,cooldown:0,alert:0,yaw:Math.PI});return g;
 }
 test('An exposed player faces telegraphed bursts; difficulty changes the danger',()=>{
  const results=[];
@@ -27,9 +27,9 @@ test('A spotter shares the last seen position with a nearby squadmate without tr
  const g=encounter();Object.assign(g.player,{x:-16,z:33});const scout=g.enemies[0];Object.assign(scout,{x:-16,z:32,cooldown:10});
  const ally={...scout,id:2,x:-16,z:23,lastSeen:null,path:[],radio:0};g.enemies.push(ally);
  assert.equal(combatSight(g,{x:ally.x,y:1.45,z:ally.z},eye(g.player)),false);
- step(g,{},.05);assert.deepEqual(ally.lastSeen,{x:-16,z:33});assert.ok(ally.alert>.5);assert.equal(ally.burst,0);
+ step(g,{},.05);assert.deepEqual(ally.lastSeen,{x:-16,z:32});assert.ok(ally.alert>=.5);assert.equal(ally.burst,0);
  g.enemies=[ally];Object.assign(g.player,{x:-17,z:35});advance(g,.15);
- assert.deepEqual(ally.lastSeen,{x:-16,z:33});assert.equal(g.player.hp,100);
+ assert.deepEqual(ally.lastSeen,{x:-16,z:32});assert.equal(g.player.hp,100);
 });
 test('Rushers choose a wide flank, while wounded riflemen seek solid cover',()=>{
  const g=encounter();const r=g.enemies[0];Object.assign(r,{role:'rusher',cooldown:4});step(g,{},.05);

@@ -26,7 +26,7 @@ import {buildObjectiveView} from './objective-view.js?v=31.6';
 import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=31.6';
 import { SPAWNS } from './world.js?v=31.6';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=31.6';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=31.9';
 import { buildLevel } from './level.js?v=31.6';
 import {buildBallistics} from './ballistics-view.js?v=31.6';
 import { CombatAudio,acousticSpace } from './audio.js?v=31.6';
@@ -34,7 +34,7 @@ import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configured
 import { buildWeaponModels } from './weapons-view.js?v=31.6';
 import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=31.6';
 import {MAP,ROOFS} from './world.js?v=31.6';
-import {handlingFor} from './combat-feel.js?v=31.6';
+import {handlingFor} from './combat-feel.js?v=31.9';
 import {rockOutline} from './rock-shape.js?v=31.6';
 import {MAPS,progressStorageKey} from './map-catalog.js?v=31.6';
 import * as districtLayout from './world-district.js?v=31.6';
@@ -404,13 +404,13 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{if(mode!=='play'||endAt)return;sound.start();if(document.pointerLockElement!==canvas){lookDragging=true;lock();}if(e.button===0){fireHeld=true;game.triggerHeld=true;if(game.player.weapon==='marksman'&&game.player.sprintRecovery>0)game.triggerQueued=true;shoot(game,{ads:aimHeld,moving:Math.hypot(game.player.vx,game.player.vz)>1});consumeEvents();}if(e.button===2)aimHeld=true;});
 addEventListener('mouseup',e=>{if(e.button===0){fireHeld=false;game.triggerHeld=false;}if(e.button===2)aimHeld=false;lookDragging=false;});
 addEventListener('wheel',e=>{if(mode!=='play'||endAt||!aimHeld)return;if(!['marksman','rifle','lmg'].includes(game.player.weapon))return;e.preventDefault();stepScopeZoom(e.deltaY<0?1:-1);},{passive:false});
-addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const zoomFactor=aimHeld&&['marksman','rifle','lmg'].includes(game.player.weapon)?Math.min(.64,1.2/scopeZoom):(aimHeld?.64:1);const scale=.002*settings.sensitivity*zoomFactor;game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
+addEventListener('mousemove',e=>{if(mode!=='play')return;if(document.pointerLockElement===canvas||lookDragging){const zoomFactor=aimHeld&&game.player.weapon==='marksman'?Math.min(.64,1.2/scopeZoom):(aimHeld?.64:1);const scale=.002*settings.sensitivity*zoomFactor;game.player.yaw-=e.movementX*scale;game.player.pitch=THREE.MathUtils.clamp(game.player.pitch-e.movementY*scale,-1.35,1.35);}});
 document.addEventListener('pointerlockchange',()=>{const locked=document.pointerLockElement===canvas;if(locked&&mode==='play')canvas.focus({preventScroll:true});$('pointer-hint').hidden=locked||mode!=='play';if(!locked&&lockWasActive&&mode==='play'&&!endAt)pause();lockWasActive=locked;});
 document.addEventListener('pointerlockerror',()=>{if(mode==='play')$('pointer-hint').hidden=false;});
 // Capture keyboard input before embedding-page shortcuts can consume it.
 window.addEventListener('keydown',e=>{
  const code=keyCode(e);if(listeningBind&&mode==='settings'){e.preventDefault();e.stopPropagation();if(code&&code!=='Escape'){settings.binds[listeningBind]=code;saveSettings();}listeningBind=null;renderBinds();return;}
- if(!e.repeat&&mode==='play'&&!endAt&&aimHeld&&['marksman','rifle','lmg'].includes(game.player.weapon)){if(e.code==='Equal'||e.code==='NumpadAdd'){e.preventDefault();stepScopeZoom(1);return;}if(e.code==='Minus'||e.code==='NumpadSubtract'){e.preventDefault();stepScopeZoom(-1);return;}if(e.code==='KeyY'){e.preventDefault();scopeClear=!scopeClear;say(scopeClear?'SCOPE: CLEAR':'SCOPE: FULL',1.1);return;}}
+ if(!e.repeat&&mode==='play'&&!endAt&&aimHeld&&game.player.weapon==='marksman'){if(e.code==='Equal'||e.code==='NumpadAdd'){e.preventDefault();stepScopeZoom(1);return;}if(e.code==='Minus'||e.code==='NumpadSubtract'){e.preventDefault();stepScopeZoom(-1);return;}if(e.code==='KeyY'){e.preventDefault();scopeClear=!scopeClear;say(scopeClear?'SCOPE: CLEAR':'SCOPE: FULL',1.1);return;}}
  if(!code)return;
  if(opening.active){if(code==='Escape'){e.preventDefault();opening.skip();}return;}
  if(lobby.active&&mode==='menu'){if(code==='Escape'){e.preventDefault();lobby.close();}return;}
@@ -475,7 +475,7 @@ function frame(){
    lookTarget:tppLookTarget,
    model:playerView.debugState()
   };
-  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));scopeZoomDisplay+=(scopeZoom-scopeZoomDisplay)*(1-Math.exp(-dt*14));const baseFov=thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76);const scopedAds=!thirdPersonActive&&(w.id==='marksman'||w.id==='rifle'||w.id==='lmg');const adsFov=scopedAds?Math.max(10,baseFov/scopeZoomDisplay):baseFov-w.zoom;const fov=(baseFov+(adsFov-baseFov)*aimBlend)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
+  aimBlend+=(Number(p.ads)-aimBlend)*(1-Math.exp(-dt*handlingFor(w).adsSpeed));scopeZoomDisplay+=(scopeZoom-scopeZoomDisplay)*(1-Math.exp(-dt*14));const baseFov=thirdPersonActive?Math.max(58,(settings.fov||76)-12):(settings.fov||76);const scopedAds=!thirdPersonActive&&w.id==='marksman';const adsFov=scopedAds?Math.max(10,baseFov/scopeZoomDisplay):baseFov-w.zoom;const fov=(baseFov+(adsFov-baseFov)*aimBlend)+(p.dash>0&&!settings.reducedMotion?8:0);camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*12));camera.updateProjectionMatrix();
   if(!settings.reducedMotion){camera.rotation.x+=Math.sin(time*63)*blastKick;camera.rotation.z+=Math.cos(time*49)*blastKick*.6;}blastKick*=Math.exp(-dt*13);
   sprintBlend+=((p.sprinting||p.sprintRecovery>0?1:0)-sprintBlend)*(1-Math.exp(-dt*10));
   const reloadT=p.reload>0?1-p.reload/p.reloadTotal:0,tilt=p.reload>0?Math.sin(Math.PI*reloadT):0,handling=handlingFor(w),sway=settings.reducedMotion?0:Math.sin(time*1.8)*.0025*handling.sway*(1-aimBlend*.85),weight=handling.weight;
@@ -502,7 +502,7 @@ function frame(){
    camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
   }
  }
- if(mode!=='play'){medModel.visible=false;playerView.hide();}const showScope=mode==='play'&&!thirdPersonActive&&(game.player.weapon==='marksman'||game.player.weapon==='rifle'||game.player.weapon==='lmg')&&aimBlend>.55&&!game.player.healing;$('scope-overlay').hidden=!showScope;$('crosshair').hidden=showScope;$('scope-overlay').classList.toggle('clear-scope',scopeClear);if(showScope){const swayScale=settings.reducedMotion?0:(game.player.crouching?1.4:3.6);$('scope-overlay').style.setProperty('--sway-x',`${Math.sin(time*1.5)*swayScale}px`);$('scope-overlay').style.setProperty('--sway-y',`${Math.cos(time*2.1)*swayScale*.75}px`);$('scope-label').textContent=`${currentWeapon(game).name} / ${scopeZoom}× OPTIC · SCROLL ZOOM · Y ${scopeClear?'FULL':'CLEAR'}`;}
+ if(mode!=='play'){medModel.visible=false;playerView.hide();}const showScope=mode==='play'&&!thirdPersonActive&&game.player.weapon==='marksman'&&aimBlend>.55&&!game.player.healing;$('scope-overlay').hidden=!showScope;$('crosshair').hidden=showScope;$('scope-overlay').classList.toggle('clear-scope',scopeClear);if(showScope){const swayScale=settings.reducedMotion?0:(game.player.crouching?1.4:3.6);$('scope-overlay').style.setProperty('--sway-x',`${Math.sin(time*1.5)*swayScale}px`);$('scope-overlay').style.setProperty('--sway-y',`${Math.cos(time*2.1)*swayScale*.75}px`);$('scope-label').textContent=`${currentWeapon(game).name} / ${scopeZoom}× OPTIC · SCROLL ZOOM · Y ${scopeClear?'FULL':'CLEAR'}`;}
  const animate=mode==='play'||mode==='menu'||mode==='opening'||mode==='help';if(animate){rotors.forEach(f=>f.rotation.z+=dt*3.5);dust.rotation.y=Math.sin(time*.02)*.015;}environment.update(time,camera,animate&&!settings.reducedMotion);
  syncBots(animate?dt:0);trainingTargets?.update(game,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'),camera);syncFieldProps();smokeView.update(game,settings.reducedMotion,!['menu','opening','help'].includes(mode)&&!(mode==='settings'&&panelFrom==='menu'));objectiveView.update(game,time,mode!=='menu'&&mode!=='opening'&&mode!=='help'&&!(mode==='settings'&&panelFrom==='menu'));
  explosionView.update(mode==='play'?dt:0,camera);stampDebugPhase('worldAndAgentSync');
