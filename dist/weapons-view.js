@@ -31,8 +31,8 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   mesh(new THREE.SphereGeometry(.003,8,6),new THREE.MeshBasicMaterial({color:'#ff9d6a',depthTest:false}),root,0,.19,-.181);
  }
  for(const id of ['rifle','smg','shotgun','marksman','lmg','sidearm']){
-  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',lmg=id==='lmg',sidearm=id==='sidearm',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(.68);root.visible=false;camera.add(root);
-  const finish=dmr?tan:smg||sidearm?black:lmg?polymer:steel,end=sidearm?-.68:smg?-.83:shotgun?-1.28:dmr?-1.38:lmg?-1.34:-1.13;
+  const smg=id==='smg',shotgun=id==='shotgun',dmr=id==='marksman',lmg=id==='lmg',sidearm=id==='sidearm',root=new THREE.Group();root.name=`weapon-${id}`;root.scale.setScalar(sidearm?.46:smg?.56:lmg?.74:dmr?.70:shotgun?.68:.66);root.visible=false;camera.add(root);
+  const accent=material(smg?'#2e7f86':lmg?'#8a7a3a':sidearm?'#3fae8c':'#6f7d5a',.3,.6),finish=dmr?tan:smg?material('#2e4a4d',.35,.55):sidearm?black:lmg?material('#5a6148',.3,.65):material('#4d5f53',.42,.5),end=sidearm?-.68:smg?-.83:shotgun?-1.28:dmr?-1.38:lmg?-1.34:-1.13;
   // Beveled receiver, lower assembly and adjustable shoulder stock.
   part(root,0,.015,-.13,.116,sidearm?.11:.15,sidearm?.34:smg?.42:.50,finish,.014);part(root,0,-.08,-.09,.105,.085,sidearm?.26:.36,black,.01);if(!sidearm)barrel(root,0,.026,.25,.037,.30,black);
   if(!sidearm){profile([[-.18,.055],[-.32,.06],[-.46,.03],[-.48,-.15],[-.42,-.18],[-.30,-.10],[-.21,-.10]],.09,shotgun?wood:polymer,root,0,.015,0);
@@ -65,10 +65,15 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
   for(let j=0;j<3;j++)for(const x of [-.033,.033])part(root,x,.018,end+.035-j*.026,.005,.028,.012,rubber,.002);
   ring(root,0,.018,end-.055,.027,.005,edge);mesh(new THREE.CircleGeometry(.022,20),rubber,root,0,.018,end-.057).rotation.y=Math.PI;
   if(!shotgun){part(root,0,.06,barrelStart-.025,.055,.06,.065,black,.006);barrel(root,0,.065,(front+barrelStart)/2,.007,Math.abs(front-barrelStart),edge);}
+  // Silhouette identity: each weapon reads differently at a glance.
+  if(smg){barrel(root,0,.018,end+.02,.045,.30,black);ring(root,0,.018,end-.12,.046,.006,accent);const fg=part(root,0,-.16,-.52,.07,.20,.08,accent,.012);fg.rotation.x=.18;part(root,0,.10,-.30,.05,.035,.30,accent,.008);}
+  if(lmg){for(const sign of[-1,1]){const leg=part(root,sign*.09,-.20,-.78,.035,.42,.05,black,.008);leg.rotation.z=sign*.42;leg.rotation.x=-.25;}part(root,0,.17,-.18,.045,.05,.42,black,.01);part(root,0,.115,-.36,.04,.07,.05,black,.008);part(root,0,.115,0,.04,.07,.05,black,.008);barrel(root,0,.018,end+.03,.042,.22,steel);}
+  if(id==='rifle'){part(root,0,-.13,-.58,.06,.14,.07,accent,.01).rotation.x=.3;part(root,.0,.105,-.62,.05,.03,.16,accent,.006);}
+  if(sidearm){part(root,0,.095,.02,.07,.035,.05,black,.006);part(root,0,.10,-.30,.018,.05,.02,accent,.004);}
   // Entire magazine moves during reload, including the extension and baseplate.
   const magazine=new THREE.Group();magazine.position.set(0,-.19,-.14);root.add(magazine);const standardMag=new THREE.Group(),extendedMag=new THREE.Group();magazine.add(standardMag,extendedMag);
   function makeMagazine(parent,extended){const length=smg?(extended?.37:.29):dmr?(extended?.27:.17):lmg?(extended?.28:.23):(extended?.36:.26),depth=smg?.105:dmr?.165:lmg?.21:.145;
-   profile([[depth/2,.11],[-depth/2,.11],[-depth/2-.012,-length*.55],[-depth/2-.055,-length+.08],[depth/2-.025,-length+.08],[depth/2+.012,-length*.55]],lmg?.135:.076,smg?black:dmr?steel:polymer,parent,0,0,0);
+   profile([[depth/2,.11],[-depth/2,.11],[-depth/2-.012,-length*.55],[-depth/2-.055,-length+.08],[depth/2-.025,-length+.08],[depth/2+.012,-length*.55]],lmg?.19:.076,lmg?accent:smg?black:dmr?steel:polymer,parent,0,0,0);
    for(let j=0;j<4;j++)for(const x of [-.041,.041])part(parent,x,-.025-j*length*.19,-.012-j*.008,.004,.01,depth*.72,edge,.002);
    part(parent,0,-length+.075,.025,.087,.024,depth*.95,black,.005).rotation.x=-.13;
    if(extended)part(parent,0,-length+.06,.027,.09,.025,depth,tan,.004).rotation.x=-.13;
@@ -81,10 +86,11 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
    const lensMat=glass.clone();lensMat.opacity=.68;mesh(new THREE.CircleGeometry(.049,28),lensMat,root,0,.19,.122);
    barrel(root,0,.26,-.23,.029,.055,black).rotation.x=Math.PI/2;barrel(root,.064,.19,-.23,.027,.047,black).rotation.y=Math.PI/2;
    for(let i=0;i<8;i++){const a=i*Math.PI/4;part(root,Math.cos(a)*.03,.28,Math.sin(a)*.03-.23,.006,.015,.006,edge,.001);}
-  }else if(shotgun){const rear=ring(root,0,.19,.065,.035,.008,black);part(root,0,.16,end+.12,.04,.06,.04,black,.004);mesh(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:'#c8ee9c'}),root,0,.195,end+.12);part(root,-.078,-.01,-.13,.033,.12,.29,black,.008);const shellFinish=material('#a64a36',.12,.7);for(let i=0;i<5;i++){const shell=barrel(root,-.10,-.01,-.24+i*.052,.018,.095,shellFinish);shell.rotation.x=-Math.PI/2;const cap=barrel(root,-.10,-.064,-.24+i*.052,.019,.014,tan);cap.rotation.x=-Math.PI/2;}}else reflex(root);
+  }else if(shotgun){const rear=ring(root,0,.19,.065,.035,.008,black);part(root,0,.16,end+.12,.04,.06,.04,black,.004);mesh(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:'#c8ee9c'}),root,0,.195,end+.12);part(root,-.078,-.01,-.13,.033,.12,.29,black,.008);const shellFinish=material('#a64a36',.12,.7);for(let i=0;i<5;i++){const shell=barrel(root,-.10,-.01,-.24+i*.052,.018,.095,shellFinish);shell.rotation.x=-Math.PI/2;const cap=barrel(root,-.10,-.064,-.24+i*.052,.019,.014,tan);cap.rotation.x=-Math.PI/2;}}else if(sidearm){/* iron sights added with identity parts */}else reflex(root);
   // The support hand leaves the fore-end to change magazines or insert shells.
   const triggerHand=hand(root,.036,-.22,.055,-.10),supportHand=hand(handguard,-.052,-.10,front+.02,.55),triggerArm=arm(root,[.06,-.28,.11],[.12,-.48,.49],.068,sleeve),supportArm=arm(root,[-.095,-.14,front+.08],[-.25,-.39,-.01],.062,sleeve),wrist=part(root,.06,-.29,.12,.10,.04,.08,black,.008);wrist.rotation.x=.25;
-  if(displayOnly)for(const o of [triggerHand,supportHand,triggerArm,supportArm,wrist])o.visible=false;
+  if(displayOnly||sidearm)for(const o of [supportHand,supportArm])o.visible=false;
+  if(displayOnly)for(const o of [triggerHand,triggerArm,wrist])o.visible=false;
   const reloadHand=new THREE.Group();root.add(reloadHand);hand(reloadHand,0,0,0,.4);const heldShell=barrel(reloadHand,.018,.04,-.055,.018,.065,tan);heldShell.visible=false;
   const reloadArm=arm(root,[-.12,-.3,-.15],[-.25,-.50,.16],.062,sleeve),handStart=new THREE.Vector3(),elbow=new THREE.Vector3(-.25,-.52,.16),armDelta=new THREE.Vector3(),armUp=new THREE.Vector3(0,1,0);reloadHand.visible=reloadArm.visible=false;
   const eject=new THREE.Group();eject.position.set(.085,.04,-.1);root.add(eject);
@@ -94,7 +100,7 @@ export function buildWeaponModels({THREE,camera,muzzleMat,displayOnly=false}){
    setExtended(value){standardMag.visible=!value;extendedMag.visible=value;tubeExtension.visible=shotgun&&value;},
    animateBolt(amount){bolt.position.z=-.10+amount*.065;},
    animateReload(p,w,t){
-    const loading=p.reload>0;supportHand.visible=supportArm.visible=!loading;reloadHand.visible=reloadArm.visible=loading;magazine.position.set(0,-.19,-.14);magazine.rotation.set(0,0,0);heldShell.visible=false;
+    const loading=p.reload>0;supportHand.visible=supportArm.visible=!loading&&!sidearm;reloadHand.visible=reloadArm.visible=loading;magazine.position.set(0,-.19,-.14);magazine.rotation.set(0,0,0);heldShell.visible=false;
     if(!loading)return;
     if(shotgun){const cycle=p.reloadShells>0?Math.max(0,Math.min(1,1-p.shellTimer/w.shellTime)):1,reach=Math.sin(cycle*Math.PI);reloadHand.position.set(-.11+reach*.09,-.34+reach*.17,-.10-reach*.055);reloadHand.rotation.set(-.3,0,.35);heldShell.visible=p.reloadShells>0&&cycle>.06&&cycle<.9;}
     else{const drop=t>.13&&t<.66?Math.sin((t-.13)/.53*Math.PI):0;magazine.position.y=-.19-drop*.36;magazine.rotation.x=-drop*.18;reloadHand.position.set(-.035,magazine.position.y-.14,-.11);reloadHand.rotation.set(0,0,.35);if(t>.78){const reach=Math.sin((t-.78)/.22*Math.PI);reloadHand.position.set(-.10,.03-reach*.03,.03);bolt.position.z=-.10+reach*.06;}}
