@@ -153,7 +153,7 @@ viewScene.add(new THREE.AmbientLight('#cfe0ea',1.15));
 const viewKey=new THREE.DirectionalLight('#ffe2bd',1.6);viewKey.position.set(.6,1,.4);viewScene.add(viewKey);
 for(const model of weaponModels.values())viewScene.add(model.root);
 viewScene.add(weaponModels.get('rifle').light);viewScene.add(weaponFill);
-function renderFrame(){renderer.autoClear=true;renderer.render(scene,camera);renderer.autoClear=false;renderer.clearDepth();viewCamera.fov=camera.fov;viewCamera.aspect=camera.aspect;viewCamera.updateProjectionMatrix();renderer.render(viewScene,viewCamera);renderer.autoClear=true;}
+function renderFrame(){renderer.autoClear=true;renderer.render(scene,camera);renderer.autoClear=false;renderer.clearDepth();viewCamera.fov=68;viewCamera.aspect=camera.aspect;viewCamera.updateProjectionMatrix();renderer.render(viewScene,viewCamera);renderer.autoClear=true;}
 const playerView=buildPlayerView({THREE,scene,agents:agentModels,muzzleMat,renderer,camera});
 const initialModel=weaponModels.get('rifle');
 let rifle=initialModel.root,magazine=initialModel.magazine,muzzle=initialModel.muzzle,muzzleMesh=initialModel.flash,muzzleLight=initialModel.light,muzzleUntil=0;
@@ -492,7 +492,7 @@ function frame(){
   const eyePos=eye(p),clearance=worldDistance(eyePos,direction(p.yaw,p.pitch),1.15),sideClearance=worldDistance(eyePos,{x:Math.cos(p.yaw),y:0,z:-Math.sin(p.yaw)},.85);
   const pullTarget=thirdPersonActive?0:Math.max(0,Math.min(1,Math.max((1.05-clearance)/.75,(.72-sideClearance)/.5)));
   wallPull+=(pullTarget-wallPull)*(1-Math.exp(-dt*14));
-  rifle.position.set(.28*(1-aimBlend)+sway-wallPull*.16,-.25+aimBlend*.121-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12-wallPull*.10,-.70+aimBlend*.15+recoil+tilt*.09+wallPull*.38);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4+wallPull*.55,.16*(1-aimBlend)-tilt*.25+wallPull*.18,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
+  rifle.position.set(.28*(1-aimBlend)+sway-wallPull*.16,-.25+aimBlend*.055-bob*.4*weight-tilt*.12-p.switching*.7-sprintBlend*.12-wallPull*.10,-.70+aimBlend*.15+recoil+tilt*.09+wallPull*.38);rifle.rotation.set(.14*(1-aimBlend)+recoil*.4+tilt*.35+sprintBlend*.35+sway*.4+wallPull*.55,.16*(1-aimBlend)-tilt*.25+wallPull*.18,tilt*-.45+(settings.reducedMotion?0:Math.sin(time*7)*.004*moving)*(1-aimBlend));
   const model=weaponModels.get(w.id);model.animateBolt(p.fire>0?Math.max(0,1-(w.interval-p.fire)/.07):0);model.animateReload(p,w,reloadT);if(model.handguard){const cycle=w.interval-p.fire;model.handguard.position.z=w.id==='shotgun'&&!p.reload&&p.fire>0&&cycle>.10&&cycle<.42?Math.sin((cycle-.10)/.32*Math.PI)*.18:0;}recoil*=Math.exp(-dt*(20/Math.sqrt(weight)));
   if(moving>1.5&&p.grounded){footsteps+=dt;if(footsteps>(moving>6?.29:.42)){sound.sound('step',{surface:MAP.id==='quarry'?'sand':game.player.y>.3?'metal':'concrete'});footsteps=0;}}
   ballistics.update(dt);
