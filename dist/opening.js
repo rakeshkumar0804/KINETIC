@@ -49,9 +49,17 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
  return{
   get active(){return flow.state!=='closed';},skip:finish,update,
   auto(direct=false){
+   const boot=typeof window!=='undefined'?window.__nbsBoot:null;
+   if(boot)boot.ready=true;
    if(!flow.auto(direct)){root.hidden=true;document.body.classList.remove('booting');return;}
-   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=false;$('opening-enter-label').textContent=ready?'ENTER LOBBY':'PREPARING';
-   if(ready)$('opening-enter').focus();else $('opening-watch').focus();
+   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=false;$('opening-enter-label').textContent='ENTER LOBBY';
+   $('opening-loading').textContent='WASD MOVE · MOUSE AIM · CLICK FIRE';
+   // Execute a click queued by the inline title-boot script while the
+   // engine modules were still downloading.
+   const intent=boot?.intent;if(boot)boot.intent=null;
+   if(intent==='enter')$('opening-enter').click();
+   else if(intent==='watch')replay();
+   else $('opening-enter').focus();
   }
  };
 }

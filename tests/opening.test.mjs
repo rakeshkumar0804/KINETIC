@@ -46,5 +46,27 @@ test('title hero artwork is not overridden by inline critical CSS',async()=>{
  const critical=html.match(/<style>[\s\S]*?<\/style>/)?.[0]||'';
  assert.ok(critical.includes("url('./assets/intro-hero.jpg')"),'critical CSS must carry the hero image, not a plain background shorthand that resets it');
  assert.ok(html.indexOf('<style>')<html.indexOf('lobby.css'),'critical CSS must precede lobby.css so lobby rules win the cascade');
- assert.match(html,/<link rel="preload" as="image" href="\.\/assets\/intro-hero\.jpg" fetchpriority="high">/);
+ assert.match(html,/<link rel="preload" as="image" href="\.\/assets\/intro-hero\.jpg" fetchpriority="low">/,'hero preload must not starve the engine modules of bandwidth');
+});
+
+test('title buttons are usable before the engine modules finish loading',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+ const opening=await readFile(new URL('../dist/opening.js',import.meta.url),'utf8');
+ const playerView=await readFile(new URL('../dist/player-view.js',import.meta.url),'utf8');
+ // Static HTML must not gate the button behind module execution.
+ assert.match(html,/<button id="opening-enter"><span id="opening-enter-label">ENTER LOBBY<\/span>/);
+ assert.doesNotMatch(html,/opening-enter" disabled/);
+ assert.doesNotMatch(html,/PREPARING/);
+ // Inline boot script queues clicks with progress; opening.js executes them.
+ assert.match(html,/window\.__nbsBoot=\{intent:null,ready:false\}/);
+ assert.match(html,/LOADING ENGINE/);
+ assert.ok(html.indexOf('__nbsBoot')<html.indexOf('<script type="module"'),'boot script must run before the game module');
+ assert.match(opening,/boot\.ready=true/);
+ assert.match(opening,/intent==='enter'/);
+ assert.match(opening,/intent==='watch'/);
+ // GLTF loader chain stays off the title critical path.
+ assert.doesNotMatch(html,/modulepreload" href="\.\/vendor\/GLTFLoader\.js/);
+ assert.doesNotMatch(playerView,/^import \{GLTFLoader\}/m);
+ assert.match(playerView,/import\('\.\/vendor\/GLTFLoader\.js/);
 });

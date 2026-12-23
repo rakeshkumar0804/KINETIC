@@ -1,7 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import {buildWeaponModels} from './weapons-view.js?v=32.4';
-import {GLTFLoader} from './vendor/GLTFLoader.js?v=31.6';
-import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=31.6';
+// GLTFLoader + MeshoptDecoder are dynamically imported inside
+// loadRiggedOperator() so ~190KB of loader code stays off the
+// title-screen critical path; the model itself is already deferred.
 
 const rigBoneKey=name=>name.replace(/^mixamorig:?/,'').replace(/_\\d+$/,'');
 const RIG_UPPER=/(Spine|Neck|Head|Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Pinky|spine_|neck_|head|clavicle_|upperarm_|lowerarm_|hand_|thumb_|index_|middle_|ring_|pinky_)/i;
@@ -459,7 +460,6 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  let active=guns.get('rifle'),fireUntil=0;
  const rigged={root:new THREE.Group(),ready:false,prewarmed:false,prewarmMs:0,mixer:null,lowerActions:{},upperActions:{},actionWeights:new Map(),weaponMount:null,body:null,leftHand:null,rightHand:null,handDriven:false,parts:[],animationSource:'none',loadError:null,debugMetrics:null};
  rigged.root.name='player-rigged-operator';rigged.root.visible=false;scene.add(rigged.root);
- const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  const assetRoot=new URL('./assets/characters/',import.meta.url);
 
  function createRiggedActions(body,clips){
@@ -511,6 +511,11 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
  async function loadRiggedOperator(){
   let source=null,bodyScene=null;
   try{
+   const [{GLTFLoader},{MeshoptDecoder}]=await Promise.all([
+    import('./vendor/GLTFLoader.js?v=31.6'),
+    import('./vendor/meshopt_decoder.module.js?v=31.6')
+   ]);
+   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
    // Use the complete soldier with its own native animation rig. The separate
    // tactical-suit GLB has an incompatible skeleton and is not retargeted.
    source=await loader.loadAsync(new URL('soldier.glb',assetRoot).href);
