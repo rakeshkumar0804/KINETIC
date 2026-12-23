@@ -4,9 +4,9 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 **Version 0.28.1 · 4-chapter Black Signal story · 6-weapon armory · 6 enemy roles · Endless Frontline & Wave Defense · custom keybinds & touch controls · 5 combat maps · Solo PvE**
 
-**Play live:** https://rakeshkumar0804.github.io/KINETIC/
+**Play live:** https://rakeshkumar0804.github.io/NBS/
 
-[Live game](https://rakeshkumar0804.github.io/KINETIC/) · [Hosted mirror](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
+[Live game](https://rakeshkumar0804.github.io/NBS/) · [Hosted mirror](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
 > Public browser release — play directly via the live link or run locally with no build step. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
@@ -48,13 +48,13 @@ The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC B
 | Input | Keyboard and mouse, or touchscreen controls |
 | Local server | Python 3 for the command below, or another static HTTP server |
 | Validation | Node.js with its built-in test runner; the development environment uses Node.js 24 |
-| Repository access | Public GitHub repository (`rakeshkumar0804/KINETIC`) |
+| Repository access | Public GitHub repository (`rakeshkumar0804/NBS`) |
 
 Clone the repository:
 
 ```sh
-git clone https://github.com/rakeshkumar0804/KINETIC.git
-cd KINETIC
+git clone https://github.com/rakeshkumar0804/NBS.git
+cd NBS
 ```
 
 Serve the game locally:
@@ -213,7 +213,7 @@ The map verifier accepts `district`, `harbor`, `quarry`, and `citadel`; omitting
 - **Session state:** an active Endless or Combat Academy run is not restored after a page reload. Story uses explicit saved checkpoints.
 - **Single-player:** opponents are AI-controlled. Online multiplayer, matchmaking, and shared leaderboards are not implemented.
 - **Input support:** desktop keyboard & mouse and on-screen touchscreen controls are supported; hardware gamepads are not implemented.
-- **Public release:** hosted live via GitHub Pages at [rakeshkumar0804.github.io/KINETIC](https://rakeshkumar0804.github.io/KINETIC/) and built directly from `dist/`.
+- **Public release:** hosted live via GitHub Pages at [rakeshkumar0804.github.io/NBS](https://rakeshkumar0804.github.io/NBS/) and built directly from `dist/`.
 
 ## Third-party notices
 
