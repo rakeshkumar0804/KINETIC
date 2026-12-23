@@ -3,7 +3,7 @@ import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 export function buildSubstation({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials,hazardMat}){
  const root=new THREE.Group();root.name='substation-grid';scene.add(root);
- const label=(...args)=>{const sign=makeLabel(...args);sign.material.side=THREE.FrontSide;return sign;};
+ const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};
  scene.background=new THREE.Color('#7b93a8');scene.fog=new THREE.Fog('#7b93a8',95,215);
  scene.add(new THREE.HemisphereLight('#c8e2f5','#3e4b52',1.6));
  const sun=new THREE.DirectionalLight('#ffe8c8',2.8);sun.position.set(44,54,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-72,right:72,top:72,bottom:-72,near:1,far:180});sun.shadow.bias=-.0003;sun.shadow.normalBias=.05;scene.add(sun,sun.target);

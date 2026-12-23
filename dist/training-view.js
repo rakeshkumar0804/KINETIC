@@ -2,7 +2,7 @@ import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './worl
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 
 export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
- const label=(...args)=>{const sign=makeLabel(...args);sign.material.side=THREE.FrontSide;return sign;};
+ const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};
  const root=new THREE.Group();root.name='training-ground';scene.add(root);
  scene.background=new THREE.Color('#afc9d1');scene.fog=new THREE.Fog('#afc9d1',85,175);
  scene.add(new THREE.HemisphereLight('#d3ebf0','#82755f',2));

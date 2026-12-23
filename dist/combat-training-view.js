@@ -4,7 +4,7 @@ import {buildRamp} from './terrain-view.js?v=31.6';
 
 export function buildCombatAcademy({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const root=new THREE.Group();root.name='combat-academy';scene.add(root);
- const label=(...args)=>{const sign=makeLabel(...args);sign.material.side=THREE.FrontSide;return sign;};
+ const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};
  scene.background=new THREE.Color('#b8ced1');scene.fog=new THREE.Fog('#b8ced1',80,175);
  scene.add(new THREE.HemisphereLight('#d9eaf1','#8a795e',1.8));
  const sun=new THREE.DirectionalLight('#ffe1b1',3.1);sun.position.set(-38,58,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:145});sun.shadow.bias=-.0003;sun.shadow.normalBias=.045;scene.add(sun,sun.target);

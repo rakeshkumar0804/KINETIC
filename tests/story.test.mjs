@@ -53,4 +53,8 @@ test('Chapter 04 (The Citadel) has separate checkpoints and is playable end-to-e
  assert.equal(cp4.stage,2);assert.equal(S.cleanCheckpoint(cp4,S.STORY_ID_CH03),null);
  const result=execFileSync(process.execPath,['scripts/verify-story.mjs','standard','citadel'],{encoding:'utf8',timeout:60000});
  assert.match(result,/\"map\":\"citadel\".*\"result\":\"extracted\"/);
+});test('Chapter 01 stage 1 has a mid-route patrol so the walk to the relay is not quiet',()=>{
+ const stage=S.STORY_STAGES[0];assert.equal(stage.wave,6);assert.equal(stage.roles.length,6);
+ assert.ok(stage.entries.some(e=>e.z>0&&e.z<20),'patrol entry between spawn and terminal');
+ assert.ok(stage.entries.every(e=>Math.hypot(e.x-stage.spawn.x,e.z-stage.spawn.z)>18),'no entry spawns on the player');
 });

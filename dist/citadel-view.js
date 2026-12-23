@@ -3,7 +3,7 @@ import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 export function buildCitadel({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
  const root=new THREE.Group();root.name='citadel-garrison';scene.add(root);
- const label=(...args)=>{const sign=makeLabel(...args);sign.material.side=THREE.FrontSide;return sign;};
+ const label=(...args)=>{const sign=makeLabel(...args);sign.traverse(o=>{if(o.isMesh)o.material.side=THREE.FrontSide;});return sign;};
  scene.background=new THREE.Color('#8da4b0');scene.fog=new THREE.Fog('#8da4b0',95,220);
  scene.add(new THREE.HemisphereLight('#c9e1f0','#4c5545',1.65));
  const sun=new THREE.DirectionalLight('#ffe4bb',2.7);sun.position.set(-42,55,24);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-76,right:76,top:72,bottom:-72,near:1,far:180});sun.shadow.bias=-.0003;sun.shadow.normalBias=.05;scene.add(sun,sun.target);

@@ -1,4 +1,4 @@
-import {storyGoal} from './story.js?v=31.6';
+import {storyGoal} from './story.js?v=33.4';
 import {missionAt} from './operations.js?v=32.5';
 import {floorHeight} from './world.js?v=31.6';
 export function createObjectives(){return{index:0,progress:0,extractionTime:0,extracted:false,contested:false,engaged:false,stage:'field'};}
