@@ -1,8 +1,8 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=31.6';
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
-import {buildPlayerView} from './player-view.js?v=31.6';
+import {buildPlayerView} from './player-view.js?v=33.6';
 import {drawMapCard} from './map-preview.js?v=31.6';
-import {createLobbyUI} from './lobby.js?v=32.8';
+import {createLobbyUI} from './lobby.js?v=33.6';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=33.5';
 import {createOpening} from './opening.js?v=32.9';
@@ -102,7 +102,9 @@ function populateIntroSquad(){
   game.enemies.push({id:900+i,x:s.x,y:floorHeight(s.x,s.z),z:s.z,yaw:i*.9,vx:0,vz:0,hp:100,maxHp:100,role,state:'patrol',aim:0,deploy:0,hit:0,deadFor:0,reloadTime:0,reloadTotal:2,aimPitch:0,stance:0});
  }
 }
-const opening=createOpening({settings,sound,onEnableAudio:enabled=>setAudio(enabled),onBegin:()=>{lobby.close(false);populateIntroSquad();mode='opening';$('menu').hidden=true;},onEnd:()=>{mode='menu';$('menu').hidden=false;lastFrameTime=performance.now();lobby.render();$('start').focus();}});
+let lobbyBootDone=false;
+function ensureLobbyBoot(){if(lobbyBootDone)return;lobbyBootDone=true;renderMapPicker();renderMenu();captureLobbyMap();}
+const opening=createOpening({settings,sound,onEnableAudio:enabled=>setAudio(enabled),onBegin:()=>{ensureLobbyBoot();lobby.close(false);populateIntroSquad();mode='opening';$('menu').hidden=true;},onEnd:()=>{ensureLobbyBoot();mode='menu';$('menu').hidden=false;lastFrameTime=performance.now();lobby.render();$('start').focus();}});
 const keys=new MovementInput(),bots=new Map(),drops=new Map(),rotors=[],cacheMeshes=new Map(),barrelMeshes=new Map();
 const temp=new THREE.Vector3(),temp2=new THREE.Vector3(),muzzleWorld=new THREE.Vector3();
 const materials={};
@@ -551,7 +553,13 @@ function frame(){
   const previous=window.__kineticTPPFramePerfMax;if(!previous||frameDiagnostic.frameMs>previous.frameMs)window.__kineticTPPFramePerfMax=frameDiagnostic;
  }
 }
-renderMapPicker();renderMenu();captureLobbyMap();opening.auto(MAP.training||MAP.combatTraining);
+if(MAP.training||MAP.combatTraining)ensureLobbyBoot();
+opening.auto(MAP.training||MAP.combatTraining);
+// Lobby picker/menu and the captured arena preview are not needed for the
+// title screen; build them once the browser is idle so ENTER LOBBY is
+// responsive immediately. ensureLobbyBoot() also runs synchronously if the
+// player enters before the idle callback fires.
+if(typeof requestIdleCallback==='function')requestIdleCallback(ensureLobbyBoot,{timeout:1500});else setTimeout(ensureLobbyBoot,350);
 Promise.allSettled([agentModels.prepare(renderer,camera),explosionView.prepare(renderer,camera),ballistics.prepare(renderer,camera),trainingTargets?.prepare(renderer,camera)]);
 frame();
 

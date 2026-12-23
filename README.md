@@ -10,9 +10,9 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 > Public browser release — play directly via the live link or run locally with no build step. Best with desktop keyboard & mouse; basic touchscreen controls are included (crouch and peek are keyboard-only for now). Requires WebGL 2.
 
-![Game lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
+![NBS: Nine Blocks Silent title screen](docs/screenshots/lobby.jpg)
 
-*The lobby, with Substation selected; the large map preview is captured from the actual game scene. (Screenshot predates the NBS rename — the in-game branding now reads NBS.)*
+*The NBS title screen — five battlefields, six weapons, Wave Defense and the four-chapter Black Signal story.*
 
 ## Overview
 

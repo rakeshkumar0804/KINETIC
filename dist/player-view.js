@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {buildWeaponModels} from './weapons-view.js?v=31.6';
+import {buildWeaponModels} from './weapons-view.js?v=32.4';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=31.6';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js?v=31.6';
 
@@ -604,7 +604,14 @@ export function buildPlayerView({THREE,scene,agents,muzzleMat,renderer,camera}){
    if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('kinetic:operator-fallback',{detail:{reason:rigged.loadError}}));
   }
  }
- loadRiggedOperator();
+ // Defer the 3.1MB operator model until the page has loaded and gone idle,
+ // so it never competes with the title screen artwork or module downloads.
+ // start() already refuses politely until isAvailable() turns true.
+ if(typeof window==='undefined'||typeof document==='undefined')loadRiggedOperator();
+ else{
+  const beginLoad=()=>{if(typeof requestIdleCallback==='function')requestIdleCallback(()=>loadRiggedOperator(),{timeout:2000});else setTimeout(loadRiggedOperator,600);};
+  if(document.readyState==='complete')beginLoad();else window.addEventListener('load',beginLoad,{once:true});
+ }
  return{
   agent,
   isAvailable(){return rigged.ready||!!rigged.loadError;},
