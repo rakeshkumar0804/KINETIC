@@ -89,13 +89,15 @@ const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
 const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,sound,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
-let introTracerAt=0;
+let introTracerAt=0,introLight=null;
 function populateIntroSquad(){
  if(MAP.training||MAP.combatTraining||game.enemies.length>=10)return;
  const roles=['rifleman','rusher','marksman','heavy','grenadier','breacher'];
- for(let i=0;i<SPAWNS.length&&game.enemies.length<10;i++){
-  const s=SPAWNS[(i*2)%SPAWNS.length];
-  if(game.enemies.some(e=>Math.hypot(e.x-s.x,e.z-s.z)<5))continue;
+ // Intro patrols gather near the camera target so "Hostiles on the ground" reads on screen.
+ const focus=MAP.camera,near=[...SPAWNS].sort((a,b)=>Math.hypot(a.x-focus.tx,a.z-focus.tz)-Math.hypot(b.x-focus.tx,b.z-focus.tz));
+ for(let i=0;i<near.length&&game.enemies.length<8;i++){
+  const s=near[i];
+  if(game.enemies.some(e=>Math.hypot(e.x-s.x,e.z-s.z)<7))continue;
   const role=roles[i%roles.length];
   game.enemies.push({id:900+i,x:s.x,y:floorHeight(s.x,s.z),z:s.z,yaw:i*.9,vx:0,vz:0,hp:100,maxHp:100,role,state:'patrol',aim:0,deploy:0,hit:0,deadFor:0,reloadTime:0,reloadTotal:2,aimPitch:0,stance:0});
  }
@@ -501,16 +503,20 @@ function frame(){
   playerView.hide();const view=MAP.camera;
   if(mode==='opening'&&$('opening')?.dataset.state==='playing'&&!settings.reducedMotion){
    const p=Math.min(1,Math.max(0,parseFloat($('opening').style.getPropertyValue('--film-progress'))||0));
-   const ease=p*p*(3-2*p),angle=ease*1.25;
-   const rx=view.x-view.tx,rz=view.z-view.tz,radius=Math.max(15,Math.hypot(rx,rz)*(1-ease*.55)),baseAngle=Math.atan2(rx,rz);
-   camera.position.set(view.tx+Math.sin(baseAngle+angle)*radius,Math.max(4,view.y*(1-ease*.55)),view.tz+Math.cos(baseAngle+angle)*radius);
+   const ease=p*p*(3-2*p),angle=ease*1.05;
+   const rx=view.x-view.tx,rz=view.z-view.tz,radius=Math.max(15,Math.hypot(rx,rz)*(1-ease*.40)),baseAngle=Math.atan2(rx,rz);
+   camera.position.set(view.tx+Math.sin(baseAngle+angle)*radius,Math.max(8.5,view.y*(1-ease*.25)),view.tz+Math.cos(baseAngle+angle)*radius);
    camera.lookAt(view.tx,view.ty+1,view.tz);camera.fov=68-ease*12;camera.updateProjectionMatrix();
    // Patrols and distant tracer fire: the map is occupied, not empty.
    const patrol=game.enemies.filter(e=>e.id>=900);
    for(const e of patrol){e.yaw+=Math.sin(time*.35+e.id)*dt*.18;e.vx=-Math.sin(e.yaw)*1.15;e.vz=-Math.cos(e.yaw)*1.15;e.x+=e.vx*dt;e.z+=e.vz*dt;if(Math.abs(e.x)>42||Math.abs(e.z)>50)e.yaw+=Math.PI;e.y=floorHeight(e.x,e.z);}
-   if(p>.42&&patrol.length>2&&time>introTracerAt){introTracerAt=time+.85+Math.random()*.7;const a=patrol[Math.floor(Math.random()*patrol.length)],b=patrol[Math.floor(Math.random()*patrol.length)];if(a!==b){const from={x:a.x,y:(a.y||0)+1.45,z:a.z},to={x:b.x+(Math.random()-.5)*6,y:(b.y||0)+1.1,z:b.z+(Math.random()-.5)*6};ballistics.tracer(from,to,true);ballistics.burst(to,'#ffd39a',4);}}
+   if(p>.42&&patrol.length>2&&time>introTracerAt){introTracerAt=time+(p<.85?.4+Math.random()*.35:.85+Math.random()*.7);const a=patrol[Math.floor(Math.random()*patrol.length)],b=patrol[Math.floor(Math.random()*patrol.length)];if(a!==b){const from={x:a.x,y:(a.y||0)+1.45,z:a.z},to={x:b.x+(Math.random()-.5)*6,y:(b.y||0)+1.1,z:b.z+(Math.random()-.5)*6};ballistics.tracer(from,to,true);ballistics.burst(from,'#ffd39a',5);ballistics.burst(to,'#ffd39a',8);}}
+   // Warm rim light behind the patrol so the figures read against the dusk; intro only.
+   if(!introLight){introLight=new THREE.PointLight('#ffb066',0,52,1.6);scene.add(introLight);}
+   if(patrol.length){const cx=patrol.reduce((s,e)=>s+e.x,0)/patrol.length,cz=patrol.reduce((s,e)=>s+e.z,0)/patrol.length,dx=cx-camera.position.x,dz=cz-camera.position.z,dl=Math.hypot(dx,dz)||1;introLight.position.set(cx+dx/dl*7,6.5,cz+dz/dl*7);introLight.intensity=110*Math.min(1,Math.max(0,(p-.42)/.14))*(p>.92?Math.max(0,(1-p)/.08):1);}
    ballistics.update(dt);
   }else{
+   if(introLight)introLight.intensity=0;
    camera.position.set(view.x+(settings.reducedMotion?0:Math.sin(time*.08)*.8),view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.updateProjectionMatrix();
   }
  }
