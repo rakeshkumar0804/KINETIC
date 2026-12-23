@@ -65,10 +65,10 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('frontline-resume').hidden=!!r;$('frontline-bank').hidden=!!r;$('frontline-retry').hidden=!r;$('frontline-title').hidden=!r;
    $('frontline-retry').textContent=f.daily?'RETRY DAILY CHALLENGE ↗':'START A FRESH RUN ↗';
   },
-  update(){const g=getGame(),f=g.frontline;$('frontline-hud').hidden=!f||getMode()!=='play';if(!f)return;
+  update(){const g=getGame(),f=g.frontline;$('frontline-hud').hidden=!f||getMode()!=='play';const panel=$('assignment-panel');if(f&&panel.parentElement!==$('frontline-hud'))$('frontline-hud').appendChild(panel);else if(!f&&panel.parentElement===$('frontline-hud'))$('hud').appendChild(panel);if(!f)return;
    $('practice-badge').hidden=true;$('round').textContent=String(f.tier).padStart(2,'0');$('objective').textContent=f.zone.label;$('remaining').textContent=Math.floor(g.stats.score).toLocaleString();$('target-label').textContent='RUN SCORE';$('objective-fill').style.width=(1-f.zoneLeft/75)*100+'%';
    $('enemy-pressure').textContent=`${g.enemies.filter(e=>e.hp>0).length} / ${f.plan.cap} ACTIVE · ${f.squad.name.toUpperCase()}`;
-   $('frontline-clock').textContent=formatCombatTime(f.elapsed);$('frontline-live-streak').textContent=`×${f.multiplier}`;$('frontline-live-zones').textContent=f.zones;$('frontline-live-next').textContent=`${Math.ceil(f.zoneLeft)}s`;
+   $('frontline-clock').textContent=formatCombatTime(f.elapsed);$('frontline-live-streak').textContent=`×${f.multiplier}`;$('frontline-live-zones').textContent=f.zones;$('frontline-live-next').textContent=`${Math.ceil(f.zoneLeft)}s`;$('frontline-live-kills').textContent=g.stats.kills;$('frontline-live-score').textContent=Math.floor(g.stats.score).toLocaleString();
    $('frontline-streak-note').textContent=f.streak?`${f.streak} KILL STREAK · ${Math.ceil(f.streakLeft)}s TO CHAIN`:'CHAIN KILLS FOR UP TO ×3 SCORE';
    $('timer').textContent=formatCombatTime(f.elapsed);const waiting=f.state==='countdown';$('round-banner').hidden=!waiting;
    if(waiting){$('banner-label').textContent=(f.daily?'DAILY CHALLENGE':'FRONTLINE')+' / GET READY';$('banner-main').textContent=Math.ceil(f.timer);$('banner-detail').textContent='One life. Hold the amber zone for supplies. T pauses or banks the run.';}

@@ -57,7 +57,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   label('NBS / PACIFIC',16,2.5,-40.4,24,1.1,'#c8d8db','#273d4b',90);
   box(16.5,15,-26,46,.7,1.1,materials.cargoOrange);box(16.5,16.4,-26,46,.25,.45,materials.cargoOrange);
   for(let x=-5;x<39;x+=4){const brace=box(x+1.5,15.7,-26,.13,2.7,.13,materials.edge);brace.rotation.z=-.9;}
-  box(18,14,-26,3,1.5,2.2,materials.yellow);cylinder(18,10.2,-26,.04,6.3,materials.dark);ring(18,7,-26,.5,.1,materials.dark);
+  box(18,14,-26,3,1.5,2.2,materials.yellow);cylinder(18,11.7,-26,.04,3.4,materials.edge);ring(18,9.8,-26,.34,.07,materials.yellow);
   label('DRY DOCK / 04',16.5,13,-25.35,19,1.3,'#e2d9c0','#314757',86);
   label('WAREHOUSE / SOUTH',10,5.1,6.57,18,.8,'#d5e9e6','#315668',83).rotation.y=Math.PI;
   label('CONTROL',50,4.2,-.58,9,.7,'#d5e9e6','#315668',90);

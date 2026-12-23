@@ -8,7 +8,7 @@ import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=31.6';
 import {buildFoundry} from './foundry.js?v=31.6';
 import {buildEnvironment} from './environment.js?v=31.6';
 import {MAP} from './world.js?v=31.6';
-import {buildExpedition} from './expedition-view.js?v=32.8';
+import {buildExpedition} from './expedition-view.js?v=33.3';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);
@@ -49,7 +49,7 @@ export function buildLevel(args){
  for(const r of RAMPS)buildRamp({THREE,scene,box},r,materials.wall,materials.yellow);
  // Gantry, warehouse roofs, pipes and industrial landmarks above combat lanes.
  for(const x of [-21,21]){box(x,7,-43,.6,14,.65,materials.orange);box(x,13.7,-39,.6,.5,12,materials.orange);}for(const z of [-43,-34])box(0,14,z,43,.55,.7,materials.orange);for(let x=-20;x<=20;x+=5)box(x,14,-38.5,.12,.12,9,materials.edge);
- box(-4,12.6,-38.5,4,1.6,2.7,materials.yellow);cylinder(-4,9,-38.5,.035,5.5,materials.dark);ring(-4,6.2,-38.5,.4,.08,materials.dark);
+ box(-4,12.6,-38.5,4,1.6,2.7,materials.yellow);cylinder(-4,10.5,-38.5,.035,2.6,materials.edge);ring(-4,9.1,-38.5,.3,.06,materials.yellow);
  for(const x of [-39,-29]){cylinder(x,9,-28,1.0,7,materials.brick);cylinder(x,12.6,-28,1.14,.35,materials.edge);}
  for(const x of [32,40]){const pipe=cylinder(x,5.1,9,.19,18,materials.orange);pipe.rotation.x=Math.PI/2;for(const z of [1,17]){box(x,2.5,z,.24,5.0,.24,materials.dark);box(x,4.95,z,.54,.14,.28,materials.edge);}}
  for(const z of [-44,-10,25,48])for(const x of [-46,46]){box(x,5,z,.2,10,.2,materials.dark);box(x-Math.sign(x)*.8,9.9,z,1.8,.16,.6,materials.edge);box(x-Math.sign(x)*.8,9.8,z,1.5,.08,.5,materials.light);}
