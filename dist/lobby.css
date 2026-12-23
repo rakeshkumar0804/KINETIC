@@ -211,7 +211,7 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 @media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:96px}}
 
 /* Title screen strengthening: stronger hierarchy, readable footer strip, clearer controls hint. */
-#opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 0 48%,#dde6ea 52% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 0%,#dde6ea 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* Title screen: no corner logo repeat, no skip (Enter lobby covers it); skip appears only during the intro film. */
 #opening[data-state=title] .cinema-top{display:none}
 #opening[data-state=title] #opening-skip{display:none}
