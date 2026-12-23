@@ -6,13 +6,13 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 **Play live:** https://rakeshkumar0804.github.io/NBS/
 
-[Live game](https://rakeshkumar0804.github.io/NBS/) · [Hosted mirror](https://kinetic-motion.chitichitirobot018.chatgpt.site) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
+[Live game](https://rakeshkumar0804.github.io/NBS/) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
-> Public browser release — play directly via the live link or run locally with no build step. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
+> Public browser release — play directly via the live link or run locally with no build step. Best with desktop keyboard & mouse; basic touchscreen controls are included (crouch and peek are keyboard-only for now). Requires WebGL 2.
 
-![NBS lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
+![Game lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
 
-*The current lobby, with Substation selected. The large map preview is captured from the actual game scene.*
+*The lobby, with Substation selected; the large map preview is captured from the actual game scene. (Screenshot predates the NBS rename — the in-game branding now reads NBS.)*
 
 ## Overview
 
@@ -24,13 +24,13 @@ The game runs entirely in the browser using JavaScript ES modules, Three.js, and
 
 - **Tactical movement:** faster operator movement, a higher jump, sprinting, crouching, directional dashing, and left/right peeking with collision checks.
 - **Tactical operator:** uses one cohesive tactical-soldier model rather than layering a separate skin body under jacket/jeans meshes. Retargeted lower-body clips drive walking, running, sprinting, and jumping while the upper body keeps the rifle-ready aim pose; the TPP weapon stays on a stable shoulder/torso mount instead of chasing swinging hands.
-- **Four-chapter Black Signal story:** District 09 (Ch. 01 Dead Air), Dry Dock (Ch. 02 Unlisted Cargo), Redstone Quarry (Ch. 03 Dustline), and The Citadel (Ch. 04 The Signal Source), with per-chapter checkpoints, radio dialogue, and end-of-campaign credits.
+- **Four-chapter Black Signal story:** District 09 (Ch. 01 Dead Air), Dry Dock (Ch. 02 Unlisted Cargo), Redstone Quarry (Ch. 03 Dustline), and The Citadel (Ch. 04 The Signal Source), with per-chapter checkpoints, radio dialogue, a reserve wave guarding each extraction, and end-of-campaign credits. A short story-caption intro (“Nine blocks went silent… Shoot loud.”) sets up Chapter 01.
 - **Six-weapon armory:** the K-30, V-9, B-8, M-14, M-60 LMG, and P-9 suppressed sidearm are displayed in the 3D weapon details panel; tap any weapon to select it or switch with `1–6` in a match.
-- **Distinct weapon handling:** recoil, aiming, range falloff, magnified scopes (`1.5×–8×` zoom + `Y` clear/full optic view on K-30, M-14, and M-60), extended magazines, visible reload animations, and a shotgun that loads individual shells.
+- **Distinct weapon handling:** each weapon has its own silhouette, scale, and accent identity, plus recoil, aiming, and range falloff. Only the M-14 has a true variable scope (`1.5×–8×` zoom + `Y` clear/full optic view); the K-30, V-9, and M-60 get reflex zoom levels (`1× / 1.5× / 2×`, mouse wheel while aiming). Extended magazines, visible reload animations, a shotgun that loads individual shells, and a viewmodel that never clips into walls.
 - **Combat equipment:** medkits, smoke that blocks enemy sight, bouncing frag grenades, and resupply caches.
-- **Role-based opponents:** riflemen, flankers, marksmen, armoured gunners, Sapper grenadiers, and close-quarters Breachers with finite ammunition, reload breaks, cover seeking, and reactions to visible grenades.
-- **Replayable modes & killstreaks:** 40 authored missions (8 per map), endless Frontline survival with 3×/6×/10× killstreak rewards, Wave Defense, a daily seeded challenge, a career scoreboard with copyable summary, and safe or live-fire training.
-- **Customization & audio:** custom keybindings, FOV slider (65°–100°), save export/import, per-map ambient audio, and virtual thumbstick / touch controls for touchscreens.
+- **Role-based opponents:** riflemen, flankers, marksmen, armoured gunners, Sapper grenadiers, and close-quarters Breachers with finite ammunition, reload breaks, cover seeking, vision cones (flanking and a suppressed P-9 genuinely help), and reactions to visible grenades.
+- **Replayable modes & killstreaks:** 40 authored missions (8 per map), endless Frontline survival with 3×/6×/10× killstreak rewards, Wave Defense, a daily seeded challenge, a career scoreboard with copyable summary, and safe or live-fire training. Active zones and objectives are marked by a bright light beam and ground ring with a large on-screen prompt, so the next objective is always findable.
+- **Customization & audio:** custom keybindings, FOV slider (65°–100°), save export/import, per-map ambient audio, and virtual thumbstick / touch controls for touchscreens (move, look, fire, aim, jump, sprint, dash, and equipment; crouch and peek are not on touch yet).
 - **Tactical debriefs:** campaign mission results include a graded after-action report with weapon accuracy, damage dealt, objective completion, health, and field notes.
 - **Clear match setup:** all five maps, game modes, starting weapons, magazine options, difficulty, and Play are available directly from the lobby.
 
@@ -45,7 +45,7 @@ The visible operator is "FREE [Military Soldier] RIGGED" by BAMEN, licensed CC B
 | Component | Requirement |
 | --- | --- |
 | Browser | Desktop browser with WebGL 2 and hardware acceleration available |
-| Input | Keyboard and mouse, or touchscreen controls |
+| Input | Keyboard and mouse (recommended), or basic touchscreen controls without crouch/peek |
 | Local server | Python 3 for the command below, or another static HTTP server |
 | Validation | Node.js with its built-in test runner; the development environment uses Node.js 24 |
 | Repository access | Public GitHub repository (`rakeshkumar0804/NBS`) |
@@ -69,7 +69,7 @@ Serve `dist/` over HTTP rather than opening `index.html` as a `file://` URL. It 
 
 ### First session
 
-1. Enter the lobby. The eight-second intro can be skipped or replayed.
+1. Enter the lobby. The eight-second story intro can be skipped (skip shows during the intro) or replayed.
 2. Choose a map, mode, starting weapon, magazine, and difficulty.
 3. Press **Play**, then click the game view to capture the mouse.
 4. Use **Esc** to pause. **Controls** in the lobby opens the field guide.
@@ -128,9 +128,9 @@ Medkits restore health after an uninterrupted use period. Automatic recovery res
 | **Z** | Swap TPP camera shoulder |
 | **Mouse** | Look |
 | **Left mouse** | Fire; hold for automatic/pump fire, click each M-14 or P-9 shot |
-| **Right mouse, hold** | Aim down sights; K-30, M-14, and M-60 enter the magnified tactical scope |
-| **Scroll / `+` / `-`** | Step scope magnification (`1.5×–8×`) while scoped |
-| **Y** | Toggle scope view between Full and Clear |
+| **Right mouse, hold** | Aim down sights; the M-14 enters its magnified tactical scope |
+| **Scroll / `+` / `-`** | While aiming: step M-14 scope magnification (`1.5×–8×`), or K-30 / V-9 / M-60 reflex zoom (`1× / 1.5× / 2×`) |
+| **Y** | Toggle M-14 scope view between Full and Clear |
 | **1–6** | Switch weapons |
 | **R** | Reload |
 | **Shift** | Sprint |
@@ -187,7 +187,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The current suite has **209 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
+The current suite has **215 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
@@ -212,7 +212,7 @@ The map verifier accepts `district`, `harbor`, `quarry`, and `citadel`; omitting
 - **Browser-local saves:** settings, mission unlocks, story checkpoints, and personal records use browser storage. They do not sync between devices or between local and hosted origins. Clearing site data removes them.
 - **Session state:** an active Endless or Combat Academy run is not restored after a page reload. Story uses explicit saved checkpoints.
 - **Single-player:** opponents are AI-controlled. Online multiplayer, matchmaking, and shared leaderboards are not implemented.
-- **Input support:** desktop keyboard & mouse and on-screen touchscreen controls are supported; hardware gamepads are not implemented.
+- **Input support:** desktop keyboard & mouse is the full experience. On-screen touchscreen controls cover movement, aiming, firing, and equipment, but crouch and peek are keyboard-only for now; hardware gamepads are not implemented.
 - **Public release:** hosted live via GitHub Pages at [rakeshkumar0804.github.io/NBS](https://rakeshkumar0804.github.io/NBS/) and built directly from `dist/`.
 
 ## Third-party notices
