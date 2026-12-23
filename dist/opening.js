@@ -36,7 +36,7 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
  });
  // The brand ident is drawn with CSS; entering the lobby never waits for artwork.
- $('opening-enter').disabled=false;$('opening-enter-label').textContent='ENTER LOBBY';$('opening-loading').textContent='WASD MOVE · MOUSE AIM · CLICK FIRE · TOUCH READY';
+ $('opening-enter').disabled=false;$('opening-enter-label').textContent='ENTER LOBBY';$('opening-loading').textContent='WASD MOVE · MOUSE AIM · CLICK FIRE';
  document.addEventListener('visibilitychange',()=>{wasHidden=true;if(document.hidden)sound.stopIntro();else if(flow.state==='playing'){sound.beginIntro();sound.introCue(flow.shot);}});
  function update(dt){
   if(flow.state!=='playing')return;
@@ -50,8 +50,8 @@ export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){
   get active(){return flow.state!=='closed';},skip:finish,update,
   auto(direct=false){
    if(!flow.auto(direct)){root.hidden=true;document.body.classList.remove('booting');return;}
-   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=false;$('opening-enter-label').textContent=ready?'ENTER LOBBY':'PREPARING';$('opening-skip').textContent='SKIP TO LOBBY  /  ESC';
-   if(ready)$('opening-enter').focus();else $('opening-skip').focus();
+   show();root.dataset.state='title';$('opening-entry').hidden=false;$('opening-watch').hidden=false;$('opening-enter-label').textContent=ready?'ENTER LOBBY':'PREPARING';
+   if(ready)$('opening-enter').focus();else $('opening-watch').focus();
   }
  };
 }

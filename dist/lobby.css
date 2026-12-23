@@ -181,8 +181,8 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 .intro-hero{display:flex;flex-direction:column;align-items:flex-start;max-width:620px;z-index:4}
 .cinema-kicker{display:inline-flex;align-items:center;gap:9px;padding:5px 11px;border-left:3px solid #f3b27e;background:#08121acc;color:#f3d2b0;font:700 10px monospace;letter-spacing:2.4px}
 .cinema-kicker i{width:6px;height:6px;border-radius:50%;background:#f3b27e;box-shadow:0 0 10px #f3b27e}
-.cinema-entry h1{font:900 italic clamp(96px,15vw,210px)/.86 Arial;letter-spacing:.02em;margin:16px 0 10px;color:#fff;text-shadow:0 10px 34px #000d,0 0 36px #f3b27e24}
-.cinema-entry h1>span{display:block;font:800 normal clamp(13px,2.2vw,22px)/1.2 monospace;letter-spacing:clamp(4px,1.4vw,16px);color:#f3b27e;padding:12px 0 0 3px;text-shadow:0 2px 16px #000c}
+.cinema-entry h1{font:900 italic clamp(96px,15vw,210px)/.86 Arial;letter-spacing:.02em;margin:16px 0 10px;padding-right:.09em;color:#fff}
+.cinema-entry h1>span{display:block;font:800 normal clamp(13px,2.2vw,22px)/1.2 monospace;letter-spacing:clamp(4px,1.4vw,16px);color:#f3b27e;padding:12px 0 0 3px}
 .cinema-title-rule{margin:6px 0 26px;font:700 10px monospace;letter-spacing:2px;color:#c2d2dc;text-shadow:0 1px 6px #000}
 .intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .cinema-entry #opening-enter{min-width:250px;padding:17px 26px;border-radius:2px;background:linear-gradient(135deg,#ffc48c,#f09854);color:#111920;box-shadow:0 0 0 1px #ffd8b088,0 14px 38px #0009;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
@@ -211,7 +211,10 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 @media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:96px}}
 
 /* Title screen strengthening: stronger hierarchy, readable footer strip, clearer controls hint. */
-#opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 55%,#f6ddc4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 34px #000d)}
+#opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 0 48%,#dde6ea 52% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Title screen: no corner logo repeat, no skip (Enter lobby covers it); skip appears only during the intro film. */
+#opening[data-state=title] .cinema-top{display:none}
+#opening[data-state=title] #opening-skip{display:none}
 #opening .cinema-entry h1>span{color:#f3b27e}
 .cinema-title-rule{display:flex;align-items:center;gap:14px}
 .cinema-title-rule::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,#f3b27e,transparent);flex:none}
