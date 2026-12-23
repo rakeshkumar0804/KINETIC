@@ -30,7 +30,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const copyBtn=$('copy-scoreboard');
  if(copyBtn)copyBtn.onclick=async()=>{
   const top=Object.values(records.runs).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
-  const text=['KINETIC: Breach — Career Scoreboard',...top.map((r,i)=>`#${i+1} ${r.map.toUpperCase()} (${r.difficulty}${r.daily?' daily':''}): ${r.score.toLocaleString()} pts | ${formatCombatTime(r.seconds)} | ${r.kills} kills`)].join('\n');
+  const text=['NBS: Nine Blocks Silent — Career Scoreboard',...top.map((r,i)=>`#${i+1} ${r.map.toUpperCase()} (${r.difficulty}${r.daily?' daily':''}): ${r.score.toLocaleString()} pts | ${formatCombatTime(r.seconds)} | ${r.kills} kills`)].join('\n');
   try{await navigator.clipboard.writeText(text);copyBtn.textContent='COPIED ✓';setTimeout(()=>{copyBtn.textContent='COPY SUMMARY';},2000);}catch{copyBtn.textContent='COPY FAILED';}
  };
  return {

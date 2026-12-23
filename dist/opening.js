@@ -4,7 +4,7 @@ const CAPTIONS=[
  ['04:17 · DISTRICT 09','Nine blocks went silent.'],
  ['CONTROL / MIRA','No evacuation signal. You are going in.'],
  ['BLACK SIGNAL','Hostiles on the ground. Move quiet.'],
- ['OPERATION BREACH','Shoot loud.']
+ ['OPERATION NBS','Shoot loud.']
 ];
 const safeStorage=name=>{try{return window[name];}catch{return null;}};
 export function createOpening({settings,sound,onBegin,onEnd,onEnableAudio}){

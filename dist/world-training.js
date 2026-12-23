@@ -18,5 +18,5 @@ export const TRAINING_WORLD={
   ...[-31,-2,5,34].map(x=>wall(x,22,.16,.16,4.3,'support'))],
  PLATFORMS:[],RAMPS:[],ROOFS:[{x:-16.5,z:23,w:30,d:8,y:4.4},{x:19.5,z:23,w:30,d:8,y:4.4}],
  SUPPLIES:[],BARRELS:[],SPAWNS:[],PATROLS:[],
- MISSIONS:[{id:'range',name:'Training ground',area:'KINETIC RANGE',target:0,cap:0,threat:0,spawn:{x:-24,z:18,yaw:0},focus:{x:-24,z:8},tasks:[],extraction:{x:-24,z:18,label:'Range exit'},brief:'Set your pace. Make every shot count.',intel:'T opens practice settings. B refills ammunition and equipment.'}]
+ MISSIONS:[{id:'range',name:'Training ground',area:'NBS RANGE',target:0,cap:0,threat:0,spawn:{x:-24,z:18,yaw:0},focus:{x:-24,z:8},tasks:[],extraction:{x:-24,z:18,label:'Range exit'},brief:'Set your pace. Make every shot count.',intel:'T opens practice settings. B refills ammunition and equipment.'}]
 };

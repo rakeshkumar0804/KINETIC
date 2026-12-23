@@ -1,4 +1,4 @@
-import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=31.6';
+import {TRAINING_WORLD,RANGE_LANES,GRENADE_RINGS,TRAINING_STATIONS} from './world-training.js?v=32.8';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 
 export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLabel,mat,materials}){
@@ -28,7 +28,7 @@ export function buildTrainingGround({THREE,scene,box,cylinder,ring,label:makeLab
  label('02 / TRACKING + REFLEX',19,4.9,19.4,24,.8,'#d6f3eb','#30494c',85);
  label('03 / UTILITY YARD',20,4.1,-1.3,18,.75,'#f4ebce','#30494c',85).rotation.y=Math.PI;
  label('02 / TRACKING + REFLEX',20,4.1,-.7,18,.75,'#d6f3eb','#30494c',85);
- label('KINETIC / TRAINING FACILITY',-16,5.2,-38,25,1.1,'#e9ead5','#30494c',85);
+ label('NBS / TRAINING FACILITY',-16,5.2,-38,25,1.1,'#e9ead5','#30494c',85);
  label('RECOIL WALL',-32,3,6.3,6,.45,'#eef0de','#30494c',80);
  // Wall grid stays on the actual collision face; bullet marks show the spray.
  for(let i=-3;i<=3;i++)box(-32+i,.0+1.65,6.27,.018,2.6,.015,materials.rangePaint,root);

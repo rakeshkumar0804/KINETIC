@@ -54,7 +54,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   mat('hull','#273d4b',.25,.85);box(17,1,-47,65,6,13,materials.hull);box(17,4.1,-47,63,.3,12,materials.edge);
   for(const x of [-8,6,20,34])for(const z of [-43,-48,-53])box(x,5.75,z,11,3.1,4.6,x%3?materials.cargoBlue:materials.cargoOrange);
   box(44,8,-47,8,7,10,materials.cargoWhite);box(44,11,-47,9,1.4,11,materials.glass);cylinder(44,15,-47,.15,8,materials.dark);
-  label('KINETIC / PACIFIC',16,2.5,-40.4,24,1.1,'#c8d8db','#273d4b',90);
+  label('NBS / PACIFIC',16,2.5,-40.4,24,1.1,'#c8d8db','#273d4b',90);
   box(16.5,15,-26,46,.7,1.1,materials.cargoOrange);box(16.5,16.4,-26,46,.25,.45,materials.cargoOrange);
   for(let x=-5;x<39;x+=4){const brace=box(x+1.5,15.7,-26,.13,2.7,.13,materials.edge);brace.rotation.z=-.9;}
   box(18,14,-26,3,1.5,2.2,materials.yellow);cylinder(18,10.2,-26,.04,6.3,materials.dark);ring(18,7,-26,.5,.1,materials.dark);

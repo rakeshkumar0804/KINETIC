@@ -1,4 +1,4 @@
-# KINETIC: Breach
+# NBS: Nine Blocks Silent
 
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
@@ -10,13 +10,13 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 > Public browser release — play directly via the live link or run locally with no build step. Supports desktop keyboard & mouse as well as touchscreen controls, and requires WebGL 2.
 
-![KINETIC lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
+![NBS lobby with Substation selected, five visible map cards, six starting weapons, and Wave Defense](docs/screenshots/lobby.jpg)
 
 *The current lobby, with Substation selected. The large map preview is captured from the actual game scene.*
 
 ## Overview
 
-KINETIC combines first-person movement and gunplay with readable enemy behavior, cover, field objectives, and extraction. Players can complete missions, follow the Black Signal story chapter, compete against their own survival records, or practise in dedicated training facilities.
+NBS combines first-person movement and gunplay with readable enemy behavior, cover, field objectives, and extraction. Players can complete missions, follow the Black Signal story chapter, compete against their own survival records, or practise in dedicated training facilities.
 
 The game runs entirely in the browser using JavaScript ES modules, Three.js, and the Web Audio API. Its simulation can also run under Node.js for automated testing. No application backend, API keys, package installation, or build step is required to run the local game.
 

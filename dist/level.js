@@ -1,6 +1,6 @@
 import {buildCitadel} from './citadel-view.js?v=31.6';
 import {buildSubstation} from './substation-view.js?v=31.6';
-import {buildTrainingGround} from './training-view.js?v=31.6';
+import {buildTrainingGround} from './training-view.js?v=32.8';
 import {buildCombatAcademy} from './combat-training-view.js?v=31.6';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
@@ -8,7 +8,7 @@ import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=31.6';
 import {buildFoundry} from './foundry.js?v=31.6';
 import {buildEnvironment} from './environment.js?v=31.6';
 import {MAP} from './world.js?v=31.6';
-import {buildExpedition} from './expedition-view.js?v=31.6';
+import {buildExpedition} from './expedition-view.js?v=32.8';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);

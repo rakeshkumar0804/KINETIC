@@ -5,7 +5,7 @@ import {readFileSync,statSync} from 'node:fs';
 import {riggedMotionWeights,applyOperatorPalette,updateRiggedWeaponMount,retargetRigClips,rebindSkinnedPart,chooseOperatorAnimationClips,chooseNativeJumpClip,splitRigClip} from '../dist/player-view.js';
 globalThis.THREE=THREE;
 
-test('KINETIC uses one cohesive tactical soldier model and retains its asset attribution',()=>{
+test('NBS uses one cohesive tactical soldier model and retains its asset attribution',()=>{
  for(const name of ['soldier.glb']){
   const bytes=readFileSync('dist/assets/characters/'+name);
   assert.equal(bytes.readUInt32LE(0),0x46546c67,name+' must contain GLB magic');

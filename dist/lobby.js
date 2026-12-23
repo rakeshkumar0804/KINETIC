@@ -26,7 +26,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
   $('lobby-drawer').hidden=false;$('lobby-shell').inert=true;$('masthead').inert=true;
   for(const name of ['armory','training','deployment'])$('lobby-'+name+'-pane').hidden=name!==which;
   const titles={armory:'Weapon details',training:'Training',deployment:map.training?'Target range':map.combatTraining?'Combat academy':getRunMode()==='story'?'Black Signal':getRunMode()==='frontline'?'Endless: rules & records':'Mission briefing'};
-  $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='KINETIC / '+map.name.toUpperCase();
+  $('lobby-drawer-title').textContent=titles[which];$('lobby-drawer-eyebrow').textContent='NBS / '+map.name.toUpperCase();
   $('lobby-drawer-summary').textContent=which==='armory'?'Choose your weapon in the lobby. Switch with 1–6 in a match.':which==='training'?'Choose a dedicated aim range, live-fire arena or free-roam route.':'Your progress is saved on this browser.';
   $('lobby-armory').setAttribute('aria-expanded',String(which==='armory'));$('lobby-training').setAttribute('aria-expanded',String(which==='training'));
   $('lobby-drawer-close').focus();$('lobby-drawer').querySelector('.drawer-scroll').scrollTop=0;
