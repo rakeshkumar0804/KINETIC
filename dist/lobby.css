@@ -174,6 +174,9 @@ body:not(.playing) #masthead .logo{width:28px;height:28px;font-size:22px;border-
 
 /* Tactical FPS game intro screen (#opening) — full-bleed key-art shooter title screen. */
 #opening{background:url('./assets/intro-hero.jpg') center/cover no-repeat,#060a0f}
+/* Higher specificity than the inline critical #opening shorthand, so a stale
+   or plain inline background can never reset the hero image away again. */
+#opening[data-state=title]{background-image:url('./assets/intro-hero.jpg');background-position:center;background-size:cover;background-repeat:no-repeat}
 #opening .cinema-title-art{background:linear-gradient(90deg,#05090ef0 0,#05090eb8 38%,#05090e33 68%,#05090e66 100%),linear-gradient(180deg,#05090ecc 0,transparent 22%,transparent 76%,#05090ee6 100%)}
 #opening .cinema-title-art i{display:none}
 #opening:after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0,#0000 2px,#00000018 3px);z-index:2}
@@ -206,7 +209,7 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 #opening[data-state=playing] .cinema-progress{height:4px;background:#ffffff1a}
 #opening[data-state=playing] .cinema-progress i{background:linear-gradient(90deg,#f09854,#f3b27e);box-shadow:0 0 16px #f3b27ecc}
 @keyframes intro-kenburns{0%{background-size:112% auto}100%{background-size:100% auto}}
-@media(max-width:760px){#opening{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:96px}}
+@media(max-width:760px){#opening[data-state=title]{background-position:72% center}.cinema-entry{padding:0 6%}.cinema-entry h1{font-size:96px}}
 
 /* Title screen strengthening: stronger hierarchy, readable footer strip, clearer controls hint. */
 #opening .cinema-entry h1{background:linear-gradient(180deg,#ffffff 0%,#dde6ea 100%);-webkit-background-clip:text;background-clip:text;color:transparent}

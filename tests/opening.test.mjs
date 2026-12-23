@@ -42,6 +42,7 @@ test('title hero artwork is not overridden by inline critical CSS',async()=>{
  const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
  const lobby=await readFile(new URL('../dist/lobby.css',import.meta.url),'utf8');
  assert.match(lobby,/#opening\{background:url\('\.\/assets\/intro-hero\.jpg'\)/);
+ assert.match(lobby,/#opening\[data-state=title\]\{background-image:url\('\.\/assets\/intro-hero\.jpg'\)/,'title-state hero rule must out-specify any inline #opening background shorthand');
  const critical=html.match(/<style>[\s\S]*?<\/style>/)?.[0]||'';
  assert.ok(critical.includes("url('./assets/intro-hero.jpg')"),'critical CSS must carry the hero image, not a plain background shorthand that resets it');
  assert.ok(html.indexOf('<style>')<html.indexOf('lobby.css'),'critical CSS must precede lobby.css so lobby rules win the cascade');
