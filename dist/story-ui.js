@@ -1,4 +1,4 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=33.4';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=33.5';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -37,6 +37,8 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
    $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;
+   const nextLink=$('story-next').querySelector('a'),hasNext=won&&!$('story-next').hidden&&!!nextLink;
+   if(nextLink)nextLink.className=hasNext?'primary':'secondary';$('story-replay').className=hasNext?'secondary':'primary';
   },
   update(){const g=getGame(),s=g.story,playing=getMode()==='play';$('story-hud').hidden=!s||!playing;$('story-radio').hidden=!s||!playing||s.elapsed>radioUntil;if(!s)return;
    $('round').textContent=String(s.stage+1).padStart(2,'0');document.querySelector('.round-chip > span').textContent=`CHAPTER ${chapter.number}`;$('objective').textContent=stages[s.stage].name;$('remaining').textContent=`${s.stage+1} / 4`;$('target-label').textContent='STORY BEATS';$('objective-fill').style.width=(s.stage+Math.min(1,g.objectives.progress/stages[s.stage].seconds))/4*100+'%';$('enemy-pressure').textContent=s.stage===2?`${Math.max(0,s.plan.target-g.missionSpawned)+g.enemies.filter(e=>e.hp>0).length} ATTACKERS LEFT · HOLD THE UPLINK`:'FOLLOW THE OBJECTIVE DIAMOND · M FOR MAP';$('timer').textContent=clock(s.elapsed);

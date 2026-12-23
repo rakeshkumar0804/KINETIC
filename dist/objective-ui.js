@@ -1,4 +1,4 @@
-import {objectiveGoal,objectiveInRange} from './objectives.js?v=33.4';
+import {objectiveGoal,objectiveInRange} from './objectives.js?v=33.5';
 import {missionAt} from './operations.js?v=32.5';
 const $=id=>document.getElementById(id);
 export function updateObjectiveUI(g,mode,camera,THREE){

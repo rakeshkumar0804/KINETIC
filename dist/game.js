@@ -4,14 +4,14 @@ import {buildPlayerView} from './player-view.js?v=31.6';
 import {drawMapCard} from './map-preview.js?v=31.6';
 import {createLobbyUI} from './lobby.js?v=32.8';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
-import {createStoryUI} from './story-ui.js?v=33.4';
+import {createStoryUI} from './story-ui.js?v=33.5';
 import {createOpening} from './opening.js?v=32.9';
 import {createFrontlineUI} from './frontline-ui.js?v=33.3';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
 import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?v=31.6';
-import {buildTrainingTargets} from './training-view.js?v=33.4';
+import {buildTrainingTargets} from './training-view.js?v=33.5';
 import {createCombatTrainingUI} from './combat-training-ui.js?v=32.8';
 import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=31.6';
 import {createTrainingUI} from './training-ui.js?v=32.8';
@@ -22,12 +22,12 @@ import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {buildExplosionView} from './explosion-view.js?v=31.6';
 import {buildSmokeView} from './smoke-view.js?v=31.6';
 import {smokeVolume,smokeExposure,smokeObscures} from './smoke.js?v=31.6';
-import {buildObjectiveView} from './objective-view.js?v=33.4';
-import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=33.4';
+import {buildObjectiveView} from './objective-view.js?v=33.5';
+import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=33.5';
 import { SPAWNS } from './world.js?v=31.6';
 import * as THREE from './vendor/three.module.js';
-import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=33.4';
-import { buildLevel } from './level.js?v=33.4';
+import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=33.5';
+import { buildLevel } from './level.js?v=33.5';
 import {buildBallistics} from './ballistics-view.js?v=31.6';
 import { CombatAudio,acousticSpace } from './audio.js?v=31.6';
 import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=32.5';
@@ -201,7 +201,7 @@ function pause(){if(mode!=='play')return;if(game.story){openStory();return;}if(g
 function resume(){if(game.combat?.result||game.frontline?.result||game.story?.result)return;lastFrameTime=performance.now();mode='play';hidePanels();clearInput();sound.start();lock();}
 function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}
 function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';hintsShownAt=time;$('hud').classList.remove('hints-faded');$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
-function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume').focus();}
+function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');const nextLink=game.story.result?.reason==='extracted'&&!$('story-next').hidden?$('story-next').querySelector('a'):null;(nextLink||$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume')).focus();}
 function openFrontline(){if(!game.frontline||!['play','pause','frontline'].includes(mode))return;mode='frontline';clearInput();unlock();frontlineUI.show();showPanel('frontline-session-panel');$(game.frontline.result?'frontline-retry':'frontline-resume').focus();}
 function openCombat(){if(!game.combat||!['play','pause','combat'].includes(mode))return;mode='combat';clearInput();unlock();combatUI.show();showPanel('combat-session-panel');$(game.combat.result?'combat-retry':'combat-resume').focus();}
 function openRange(station){if(!game.training||!['play','pause','range'].includes(mode))return;mode='range';clearInput();unlock();rangeUI.show(station);showPanel('range-panel');$('range-launch').focus();}

@@ -1,4 +1,4 @@
-import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=33.4';
+import {startStory,updateStory,finishStory,storyChapter,STORY_CHAPTERS} from './story.js?v=33.5';
 import {FRAG,fragDamage} from './frag.js?v=31.6';
 import {startFrontline,updateFrontline,recordFrontlineKill,finishFrontline,FRONTLINE_LIMITS} from './frontline.js?v=31.6';
 import {startTraining,updateTraining,trainingCanShoot,recordTrainingShot,trainingTargetDown,trainingBlast} from './training.js?v=31.6';
@@ -13,7 +13,7 @@ import {enemyProfile} from './enemy-profiles.js?v=31.6';
 import {SMOKE,smokeObscures} from './smoke.js?v=31.6';
 import {PATROLS} from './world.js?v=31.6';
 import {rampPlane,coverVolumes} from './terrain.js?v=31.6';
-import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=33.4';
+import {createObjectives,objectiveGoal,objectiveInRange,updateObjectives} from './objectives.js?v=33.5';
 export {objectiveGoal,objectiveInRange};
 export { MISSIONS, WEAPONS, weaponById, missionAt, DIFFICULTIES };
 export const RULES=Object.freeze({speed:6.9,sprint:9.6,crouchSpeed:3.5,radius:.32,eye:1.64,crouchEye:1.08,gravity:23,jump:7.8,magazine:30,reserve:150,fireInterval:.105,reload:1.85,damage:34,headDamage:100,dashCooldown:6,dashTime:.17,dashSpeed:23,rounds:8,healTime:2.6,healAmount:55,maxMedkits:3,regenDelay:6,regenCap:55,regenRate:8,peekDistance:.62,smokeTime:SMOKE.duration,smokeRadius:SMOKE.radius});

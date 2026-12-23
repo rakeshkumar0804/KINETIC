@@ -58,3 +58,21 @@ test('Chapter 04 (The Citadel) has separate checkpoints and is playable end-to-e
  assert.ok(stage.entries.some(e=>e.z>0&&e.z<20),'patrol entry between spawn and terminal');
  assert.ok(stage.entries.every(e=>Math.hypot(e.x-stage.spawn.x,e.z-stage.spawn.z)>18),'no entry spawns on the player');
 });
+test('Extraction stages hold a reserve wave that triggers near the beacon, so the finish is not quiet',()=>{
+ for(const chapter of Object.values(S.STORY_CHAPTERS)){
+  const stage=chapter.stages[3];assert.equal(stage.kind,'extract');
+  assert.equal(stage.reserve,3,`${chapter.number} reserve size`);
+  assert.equal(stage.roles.length,stage.wave+stage.reserve,`${chapter.number} roles cover reserve`);
+  const near=stage.entries.filter(e=>{const d=Math.hypot(e.x-stage.x,e.z-stage.z);return d>stage.radius&&d<=20;});
+  assert.ok(near.length>=2,`${chapter.number} has reserve entries near but outside the beacon`);
+ }
+ // Behaviour: reserve does not spawn while the player is far, then triggers inside reserveAt.
+ const g=isolated(3);let spawns=0;const spawn=()=>{spawns++;g.missionSpawned++;return true;};
+ g.missionSpawned=4;g.player.x=-35;g.player.z=-20; // stage spawn, ~41m from beacon
+ for(let t=0;t<3;t+=.05)S.updateStory(g,{},.05,spawn,()=>{},()=>true);
+ assert.equal(g.story.reserveTriggered,false);assert.equal(spawns,0,'no reserve spawns before the approach');
+ g.player.x=0;g.player.z=-20;g.player.y=0; // 22m from beacon, inside reserveAt
+ for(let t=0;t<3&&g.missionSpawned<7;t+=.05)S.updateStory(g,{},.05,spawn,()=>{},()=>true);
+ assert.equal(g.story.reserveTriggered,true);assert.equal(g.missionSpawned,7,'all three reserve enemies spawn');
+ assert.ok(g.events.some(e=>e.type==='storyRadio'&&e.line.includes('Pickup is hot')));
+});
