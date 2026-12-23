@@ -37,3 +37,13 @@ test('cinematic sound has isolated buses, respects music volume, and releases on
  audio.beginIntro();assert.notEqual(audio.introEffects,oldEffects);audio.stopIntro();settings.sound=false;audio.beginIntro();assert.equal(audio.introEffects,null);
  await new Promise(resolve=>setTimeout(resolve,110));assert.equal(events.filter(e=>e[0]==='disconnect').length,4);
 });
+test('title hero artwork is not overridden by inline critical CSS',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+ const lobby=await readFile(new URL('../dist/lobby.css',import.meta.url),'utf8');
+ assert.match(lobby,/#opening\{background:url\('\.\/assets\/intro-hero\.jpg'\)/);
+ const critical=html.match(/<style>[\s\S]*?<\/style>/)?.[0]||'';
+ assert.ok(critical.includes("url('./assets/intro-hero.jpg')"),'critical CSS must carry the hero image, not a plain background shorthand that resets it');
+ assert.ok(html.indexOf('<style>')<html.indexOf('lobby.css'),'critical CSS must precede lobby.css so lobby rules win the cascade');
+ assert.match(html,/<link rel="preload" as="image" href="\.\/assets\/intro-hero\.jpg" fetchpriority="high">/);
+});
