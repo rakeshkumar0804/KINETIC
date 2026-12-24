@@ -2,18 +2,45 @@ import {utcDay} from './frontline.js?v=31.6';
 import {formatCombatTime} from './combat-training.js?v=31.6';
 import {FRONTLINE_RECORDS_KEY,frontlineRecordKey,cleanFrontlineRecords,recordFrontlineRun} from './frontline-records.js?v=31.6';
 const $=id=>document.getElementById(id);
+export const LOBBY_MODE_KEY='kinetic-lobby-mode-v1';
+const STORY_MAPS=['district','harbor','quarry','citadel'];
+// First-visit players land on Story (guided) with a START HERE tag; an
+// explicit ?mode= link always wins, then the player's remembered choice,
+// then returning players keep the old Endless default.
+export function resolveInitialMode({requestedMode,mapId,savedMode,returning}){
+ const storyOk=STORY_MAPS.includes(mapId);
+ if(requestedMode==='campaign')return{mode:'campaign',startHere:false};
+ if(requestedMode==='story'&&storyOk)return{mode:'story',startHere:false};
+ if(requestedMode==='frontline')return{mode:'frontline',startHere:false};
+ if(savedMode==='campaign')return{mode:'campaign',startHere:false};
+ if(savedMode==='story')return{mode:storyOk?'story':'frontline',startHere:false};
+ if(savedMode==='frontline')return{mode:'frontline',startHere:false};
+ if(!returning)return{mode:storyOk?'story':'frontline',startHere:true};
+ return{mode:'frontline',startHere:false};
+}
+const RETURNING_KEYS=['kinetic-black-signal-v1','kinetic-black-signal-ch02-v1','kinetic-black-signal-ch03-v1','kinetic-black-signal-ch04-v1',FRONTLINE_RECORDS_KEY,'kinetic-training-records-v1'];
+function hasReturningProgress(){
+ try{
+  if(RETURNING_KEYS.some(key=>localStorage.getItem(key)))return true;
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith('kinetic-missions'))return true;}
+ }catch{}
+ return false;
+}
 export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
  const requestedMode=new URLSearchParams(location.search).get('mode');
  const challenge=new URLSearchParams(location.search).get('challenge');
- let selectedMode=requestedMode==='campaign'?'campaign':['district','harbor','quarry','citadel'].includes(map.id)&&requestedMode==='story'?'story':'frontline',daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
+ let savedMode=null;try{savedMode=localStorage.getItem(LOBBY_MODE_KEY);}catch{}
+ const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning:hasReturningProgress()});
+ let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
- const choose=mode=>{selectedMode=mode;const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
- $('mode-story').onclick=()=>{if(!['district','harbor','quarry','citadel'].includes(map.id)){location.href='?map=district&mode=story';return;}choose('story');};
+ const rememberMode=()=>{startHere=false;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
+ const choose=mode=>{selectedMode=mode;rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
+ $('mode-story').onclick=()=>{if(!STORY_MAPS.includes(map.id)){try{localStorage.setItem(LOBBY_MODE_KEY,'story');}catch{}location.href='?map=district&mode=story';return;}choose('story');};
  $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
  $('frontline-fresh').onclick=()=>{daily=false;wave=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;wave=false;onModeChange();};$('frontline-wave').onclick=()=>{daily=false;wave=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;
- $('result-frontline').onclick=()=>{selectedMode='frontline';onTitle();};
+ $('result-frontline').onclick=()=>{selectedMode='frontline';rememberMode();onTitle();};
  const recordFor=(difficulty,day=utcDay())=>records.runs[frontlineRecordKey({map:map.id,difficulty,daily,wave,day})];
  const renderScoreboard=()=>{
   const box=$('frontline-scoreboard'),list=$('frontline-scoreboard-list');
@@ -34,12 +61,13 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
   try{await navigator.clipboard.writeText(text);copyBtn.textContent='COPIED ✓';setTimeout(()=>{copyBtn.textContent='COPY SUMMARY';},2000);}catch{copyBtn.textContent='COPY FAILED';}
  };
  return {
-  choose,
+  choose,rememberMode,
   options(){return{runMode:supported?selectedMode:'campaign',daily,wave,day:utcDay()};},
   menu(difficulty){
    $('game-mode-switch').hidden=!supported;if(!supported)return;
    const active=selectedMode==='frontline';const url=new URL(location.href);url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
    $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));
+   const startTag=$('mode-story-tag');if(startTag)startTag.hidden=!startHere;
    $('campaign-board').hidden=selectedMode==='story';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
    for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
    document.querySelector('.round-chip > span').textContent=active?(wave?'WAVE':'PRESSURE'):'MISSION';

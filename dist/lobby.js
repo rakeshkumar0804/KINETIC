@@ -1,6 +1,14 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
 import {mapDestination,trainingDestination} from './lobby-navigation.js?v=31.6';
 const $=id=>document.getElementById(id);
+// Banner line follows the selected mode so it never describes story flow
+// while Endless/Missions is selected.
+export function bannerLine(map,runMode){
+ if(map.training||map.combatTraining)return map.route||map.description;
+ if(runMode==='story')return map.route||map.description;
+ if(runMode==='campaign')return 'Eight operations → clear objectives → earn your exit';
+ return 'Survive → hold zones → bank your score';
+}
 export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
  let pane=null,returnFocus=null,preview=null;
  const move=(id,slot)=>$(slot).append($(id));
@@ -48,6 +56,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
  function render(weapon){
   document.body.classList.toggle('lobby-reduced',settings.reducedMotion);
   const run=getRunMode(),training=map.training||map.combatTraining,story=!training&&run==='story',frontline=!training&&run==='frontline',missions=!training&&run==='campaign';
+  $('lobby-map-description').textContent=bannerLine(map,run);
   const returnMap=training?(new URLSearchParams(location.search).get('return')||'district'):map.id;
   $('training-link').hidden=false;$('training-link').href=trainingDestination('range',returnMap);
   $('lobby-combat-link').href=trainingDestination('combat',returnMap);

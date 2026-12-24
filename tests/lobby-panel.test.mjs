@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {drawMapCard,mapCardBoxes,MAP_CARD_PALETTES} from '../dist/map-preview.js';
+import {resolveInitialMode,LOBBY_MODE_KEY} from '../dist/frontline-ui.js';
+import {bannerLine} from '../dist/lobby.js';
+import {MAPS} from '../dist/map-catalog.js';
 import {CITADEL} from '../dist/world-citadel.js';
 import {SUBSTATION} from '../dist/world-substation.js';
 
@@ -30,15 +33,64 @@ test('drawMapCard paints boxes and zone landmarks for sparse maps',()=>{
  }
 });
 
-test('deploy panel is grouped into steps with current cache versions',()=>{
+test('deploy panel is grouped without step numbers, current cache versions',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  assert.equal((html.match(/class="deploy-group/g)||[]).length,3);
- assert.match(html,/deploy-step">1</);
- assert.match(html,/deploy-step">2</);
- assert.match(html,/lobby\.css\?v=34\.0/);
+ assert.doesNotMatch(html,/deploy-step/,'incomplete step numbers removed');
+ assert.match(html,/lobby\.css\?v=34\.1/);
  assert.match(html,/map-preview\.js\?v=34\.0/);
- assert.match(html,/game\.js\?v=34\.0/);
+ assert.match(html,/game\.js\?v=34\.1/);
+ assert.match(html,/lobby\.js\?v=34\.1/);
+ assert.match(html,/frontline-ui\.js\?v=34\.1/);
  const css=readFileSync(new URL('../dist/lobby.css',import.meta.url),'utf8');
  assert.match(css,/\.deploy-panel \.deploy-group\{/);
  assert.doesNotMatch(css,/^\.deploy-group\{/m,'group rules stay scoped to the deploy panel');
+ assert.doesNotMatch(css,/deploy-step/,'step number styles removed with the numbers');
+});
+
+test('first visit defaults to Story with START HERE, choice is remembered',()=>{
+ assert.deepEqual(resolveInitialMode({mapId:'district',returning:false}),{mode:'story',startHere:true});
+ // Substation has no story chapter: Endless default, tag still guides to Story.
+ assert.deepEqual(resolveInitialMode({mapId:'substation',returning:false}),{mode:'frontline',startHere:true});
+ // Returning players keep the old Endless default and see no tag.
+ assert.deepEqual(resolveInitialMode({mapId:'district',returning:true}),{mode:'frontline',startHere:false});
+ // Remembered choice wins over both defaults.
+ assert.deepEqual(resolveInitialMode({mapId:'district',savedMode:'campaign',returning:false}),{mode:'campaign',startHere:false});
+ assert.deepEqual(resolveInitialMode({mapId:'district',savedMode:'frontline',returning:false}),{mode:'frontline',startHere:false});
+ assert.deepEqual(resolveInitialMode({mapId:'harbor',savedMode:'story',returning:true}),{mode:'story',startHere:false});
+ // Saved Story on a non-story map falls back safely.
+ assert.deepEqual(resolveInitialMode({mapId:'substation',savedMode:'story',returning:true}),{mode:'frontline',startHere:false});
+ assert.equal(LOBBY_MODE_KEY,'kinetic-lobby-mode-v1','kinetic- prefix keeps save export/import working');
+ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.match(html,/id="mode-story-tag" class="start-here" hidden>START HERE</);
+ const ui=readFileSync(new URL('../dist/frontline-ui.js',import.meta.url),'utf8');
+ assert.match(ui,/localStorage\.setItem\(LOBBY_MODE_KEY,selectedMode\)/,'explicit choice persists');
+ const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ assert.match(game,/frontlineUI\.rememberMode\(\)/,'playing persists the mode too');
+});
+
+test('explicit ?mode= link wins over first-visit and saved defaults',()=>{
+ assert.deepEqual(resolveInitialMode({requestedMode:'frontline',mapId:'district',returning:false}),{mode:'frontline',startHere:false});
+ assert.deepEqual(resolveInitialMode({requestedMode:'campaign',mapId:'district',savedMode:'story',returning:false}),{mode:'campaign',startHere:false});
+ assert.deepEqual(resolveInitialMode({requestedMode:'story',mapId:'district',savedMode:'frontline',returning:true}),{mode:'story',startHere:false});
+ // Invalid/story-on-substation params fall through to saved/default logic.
+ assert.deepEqual(resolveInitialMode({requestedMode:'story',mapId:'substation',returning:false}),{mode:'frontline',startHere:true});
+ assert.deepEqual(resolveInitialMode({requestedMode:'bogus',mapId:'district',returning:false}),{mode:'story',startHere:true});
+});
+
+test('banner line matches the selected mode on every map',()=>{
+ for(const map of MAPS){
+  assert.equal(bannerLine(map,'story'),map.route,map.id+' story keeps its route line');
+  assert.match(bannerLine(map,'frontline'),/hold zones/);
+  assert.doesNotMatch(bannerLine(map,'frontline'),/sabotage|extract/);
+  assert.match(bannerLine(map,'campaign'),/Eight operations/);
+ }
+});
+
+test('small grey lobby text is brighter and larger, scoped to the lobby',()=>{
+ const css=readFileSync(new URL('../dist/lobby.css',import.meta.url),'utf8');
+ assert.match(css,/#lobby-map-slot \.map-choice small\{font-size:10px;color:#b9cdd8/);
+ assert.match(css,/\.lobby-shell \.lobby-footer\{font-size:12px;color:#a9bfcc\}/);
+ assert.match(css,/\.lobby-shell \.lobby-footer>span:last-child\{font-size:11px/);
+ assert.match(css,/\.deploy-panel \.game-mode-switch \.start-here\{/);
 });
