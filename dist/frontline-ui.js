@@ -27,7 +27,10 @@ function hasReturningProgress(){
  return false;
 }
 export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,onRestart,onTitle,onModeChange}){
- const requestedMode=new URLSearchParams(location.search).get('mode');
+ // Arrival param captured by the inline boot script before any replaceState:
+ // a mode param the game wrote itself must never count as an explicit link.
+ const boot=typeof window!=='undefined'?window.__nbsBoot:null;
+ const requestedMode=boot&&'arrivalMode' in boot?boot.arrivalMode:new URLSearchParams(location.search).get('mode');
  const challenge=new URLSearchParams(location.search).get('challenge');
  let savedMode=null;try{savedMode=localStorage.getItem(LOBBY_MODE_KEY);}catch{}
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning:hasReturningProgress()});
@@ -62,14 +65,14 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  };
  return {
   choose,rememberMode,
-  options(){return{runMode:supported?selectedMode:'campaign',daily,wave,day:utcDay()};},
+  options(){return{runMode:supported?selectedMode:'campaign',daily,wave,day:utcDay(),startHere};},
   menu(difficulty){
    $('game-mode-switch').hidden=!supported;if(!supported)return;
-   const active=selectedMode==='frontline';const url=new URL(location.href);url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
+   const active=selectedMode==='frontline';const url=new URL(location.href);if(startHere)url.searchParams.delete('mode');else url.searchParams.set('mode',selectedMode);if(daily)url.searchParams.set('challenge','daily');else if(wave)url.searchParams.set('challenge','wave');else url.searchParams.delete('challenge');history.replaceState(null,'',url);document.body.classList.toggle('frontline-menu',active);
    $('mode-frontline').setAttribute('aria-pressed',String(active));$('mode-campaign').setAttribute('aria-pressed',String(selectedMode==='campaign'));$('mode-story').setAttribute('aria-pressed',String(selectedMode==='story'));
    const startTag=$('mode-story-tag');if(startTag)startTag.hidden=!startHere;
    $('campaign-board').hidden=selectedMode==='story';$('campaign-missions').hidden=selectedMode!=='campaign';$('frontline-brief').hidden=!active;
-   for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
+   for(const a of $('map-options').querySelectorAll('a')){const u=new URL(a.href);if(startHere)u.searchParams.delete('mode');else u.searchParams.set('mode',selectedMode);if(daily)u.searchParams.set('challenge','daily');else if(wave)u.searchParams.set('challenge','wave');else u.searchParams.delete('challenge');a.href=u.href;}
    document.querySelector('.round-chip > span').textContent=active?(wave?'WAVE':'PRESSURE'):'MISSION';
    document.querySelector('.tagline').textContent=active?'One life. Another reason to drop in.':'Plan your route. Earn your exit.';
    document.querySelector('.intro').innerHTML=active?'Claim a zone. Break the next squad.<br>Five maps. A fight that keeps changing.':'Breach. Recover. Hold. Extract.<br>Five maps. Eight operations in each.';

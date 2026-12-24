@@ -1,5 +1,5 @@
 import {createArmoryPreview} from './armory-preview.js?v=33.6';
-import {mapDestination,trainingDestination} from './lobby-navigation.js?v=31.6';
+import {mapDestination,trainingDestination} from './lobby-navigation.js?v=34.2';
 const $=id=>document.getElementById(id);
 // Banner line follows the selected mode so it never describes story flow
 // while Endless/Missions is selected.
@@ -9,7 +9,7 @@ export function bannerLine(map,runMode){
  if(runMode==='campaign')return 'Eight operations → clear objectives → earn your exit';
  return 'Survive → hold zones → bank your score';
 }
-export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
+export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeaponSelect}){
  let pane=null,returnFocus=null,preview=null;
  const move=(id,slot)=>$(slot).append($(id));
  move('game-mode-switch','lobby-mode-slot');move('start','lobby-start-slot');move('map-options','lobby-map-slot');
@@ -70,7 +70,7 @@ export function createLobbyUI({map,settings,getRunMode,sound,onWeaponSelect}){
   $('lobby-mission-select').replaceChildren(...[...$('mission-list').querySelectorAll('button')].map(b=>{
    const o=document.createElement('option');o.value=b.dataset.mission;o.textContent=String(+b.dataset.mission+1).padStart(2,'0')+' · '+b.querySelector('strong').textContent+(b.classList.contains('locked')?' — locked':b.classList.contains('cleared')?' ✓':'');o.disabled=b.classList.contains('locked');o.selected=b.getAttribute('aria-pressed')==='true';return o;
   }));
-  for(const link of $('map-options').querySelectorAll('a')){const id=new URL(link.href).searchParams.get('map');link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true');}
+  for(const link of $('map-options').querySelectorAll('a')){const id=new URL(link.href).searchParams.get('map');link.href=mapDestination(id,training?'frontline':run,$('frontline-daily').getAttribute('aria-pressed')==='true',!!getStartHere?.());}
   $('lobby-map-note').textContent=story?'Story: District 09 (Ch. 01) → Dry Dock (Ch. 02) → Redstone (Ch. 03) → Citadel (Ch. 04). Progress saves on this browser.':training?'Choose any battlefield above to return to the game.':'Every map supports Endless and Missions.';
   $('lobby-configure-label').textContent=training?'Training guide':story?'Chapter details & checkpoint':frontline?'Rules & personal records':'Mission briefing & objectives';
   $('lobby-deployment-note').textContent=story?$('story-save-status').textContent:'';

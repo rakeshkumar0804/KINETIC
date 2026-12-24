@@ -60,7 +60,7 @@ test('title buttons are usable before the engine modules finish loading',async()
  assert.doesNotMatch(html,/opening-enter" disabled/);
  assert.doesNotMatch(html,/PREPARING/);
  // Inline boot script queues clicks with progress; opening.js executes them.
- assert.match(html,/window\.__nbsBoot=\{intent:null,ready:false\}/);
+ assert.match(html,/window\.__nbsBoot=\{intent:null,ready:false,arrivalMode:/);
  assert.match(html,/LOADING ENGINE/);
  assert.ok(html.indexOf('__nbsBoot')<html.indexOf('<script type="module"'),'boot script must run before the game module');
  assert.match(opening,/boot\.ready=true/);

@@ -2,11 +2,11 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard} from './map-preview.js?v=34.0';
-import {createLobbyUI} from './lobby.js?v=34.1';
+import {createLobbyUI} from './lobby.js?v=34.2';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=33.5';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.1';
+import {createFrontlineUI} from './frontline-ui.js?v=34.2';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -88,7 +88,7 @@ const rangeUI=createTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen
 const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openCombat,onRestart:difficulty=>start(true,0,'deployment',difficulty),onResume:resume,onTitle:title,onLeave:()=>{finishCombatTraining(game);consumeEvents();updateHud();},onRefill:()=>{refillCombatTraining(game);consumeEvents();updateHud();}});
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
-const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,sound,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
+const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,getStartHere:()=>frontlineUI.options().startHere,sound,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
 let introTracerAt=0,introLight=null;
 function populateIntroSquad(){
  if(MAP.training||MAP.combatTraining||game.enemies.length>=10)return;

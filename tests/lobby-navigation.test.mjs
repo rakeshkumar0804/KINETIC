@@ -28,3 +28,8 @@ test('training navigation opens a real facility and preserves the selected retur
  const safe=new URLSearchParams(trainingDestination('range','not-a-map'));
  assert.equal(safe.get('return'),'district');
 });
+
+test('first-visit map links omit mode so the Story default survives navigation',()=>{
+ const q=new URLSearchParams(mapDestination('harbor','story',false,true));
+ assert.equal(q.get('map'),'harbor');assert.equal(q.has('mode'),false);
+});
