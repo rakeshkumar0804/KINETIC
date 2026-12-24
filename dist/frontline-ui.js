@@ -30,21 +30,32 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  // Arrival param captured by the inline boot script before any replaceState:
  // a mode param the game wrote itself must never count as an explicit link.
  const boot=typeof window!=='undefined'?window.__nbsBoot:null;
- const requestedMode=boot&&'arrivalMode' in boot?boot.arrivalMode:new URLSearchParams(location.search).get('mode');
- const challenge=new URLSearchParams(location.search).get('challenge');
- let savedMode=null;try{savedMode=localStorage.getItem(LOBBY_MODE_KEY);}catch{}
- const returning=hasReturningProgress();
+ const params=new URLSearchParams(location.search);
+ // ?fresh=1 simulates a brand-new player for verification: saved mode and
+ // progress are ignored for this load only, and nothing is written back.
+ const fresh=params.get('fresh')==='1';
+ const requestedMode=fresh?null:(boot&&'arrivalMode' in boot?boot.arrivalMode:params.get('mode'));
+ const challenge=params.get('challenge');
+ let savedMode=null;if(!fresh)try{savedMode=localStorage.getItem(LOBBY_MODE_KEY);}catch{}
+ const returning=fresh?false:hasReturningProgress();
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
  // Debug aid: lets a fresh-browser retest prove which branch fired.
- const reason=requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
- if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,reason,version:'34.3'};
+ const reason=fresh?'fresh simulation':requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'34.4'};
  console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
+ if(params.get('debug')==='1'&&typeof document!=='undefined'&&document.body){
+  const badge=document.createElement('div');
+  badge.className='nbs-debug-badge';
+  badge.textContent=`DEBUG v34.4 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
+  badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#000c;color:#ffd9b8;font:12px monospace;padding:6px 8px;border:1px solid #f3b27e;pointer-events:none';
+  document.body.appendChild(badge);
+ }
  let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
- const rememberMode=()=>{startHere=false;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
+ const rememberMode=()=>{startHere=false;if(fresh)return;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
  const choose=mode=>{selectedMode=mode;rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
- $('mode-story').onclick=()=>{if(!STORY_MAPS.includes(map.id)){try{localStorage.setItem(LOBBY_MODE_KEY,'story');}catch{}location.href='?map=district&mode=story';return;}choose('story');};
+ $('mode-story').onclick=()=>{if(!STORY_MAPS.includes(map.id)){if(!fresh)try{localStorage.setItem(LOBBY_MODE_KEY,'story');}catch{}location.href='?map=district&mode=story';return;}choose('story');};
  $('mode-frontline').onclick=()=>choose('frontline');$('mode-campaign').onclick=()=>choose('campaign');
  $('frontline-fresh').onclick=()=>{daily=false;wave=false;onModeChange();};$('frontline-daily').onclick=()=>{daily=true;wave=false;onModeChange();};$('frontline-wave').onclick=()=>{daily=false;wave=true;onModeChange();};
  $('frontline-menu-button').onclick=onOpen;$('frontline-resume').onclick=onResume;$('frontline-bank').onclick=onBank;$('frontline-retry').onclick=onRestart;$('frontline-title').onclick=onTitle;

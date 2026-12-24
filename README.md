@@ -187,7 +187,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The current suite has **227 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
+The current suite has **232 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.
