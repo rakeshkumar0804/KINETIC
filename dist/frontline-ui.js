@@ -33,7 +33,12 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const requestedMode=boot&&'arrivalMode' in boot?boot.arrivalMode:new URLSearchParams(location.search).get('mode');
  const challenge=new URLSearchParams(location.search).get('challenge');
  let savedMode=null;try{savedMode=localStorage.getItem(LOBBY_MODE_KEY);}catch{}
- const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning:hasReturningProgress()});
+ const returning=hasReturningProgress();
+ const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
+ // Debug aid: lets a fresh-browser retest prove which branch fired.
+ const reason=requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,reason,version:'34.3'};
+ console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
  let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
  try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
