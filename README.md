@@ -6,13 +6,17 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 **Play live:** https://rakeshkumar0804.github.io/NBS/
 
+> ### 🆕 New: the official NBS website is live
+>
+> NBS now has its own website — **[rakeshkumar0804.github.io/NBS/site](https://rakeshkumar0804.github.io/NBS/site/)**. Watch real combat clips from all five battlefields, meet the six weapons, read the Black Signal story chapters, and jump straight into the game from any Play button. No download, no sign-up — the site and the game both run in your browser.
+
 [Live game](https://rakeshkumar0804.github.io/NBS/) · [Quick start](#quick-start) · [Game modes](#game-modes) · [Architecture](#architecture) · [Validation](#validation)
 
 > Public browser release — play directly via the live link or run locally with no build step. Best with desktop keyboard & mouse; basic touchscreen controls are included (crouch and peek are keyboard-only for now). Requires WebGL 2.
 
 ![NBS: Nine Blocks Silent lobby — Story mode, Chapter 01 on District 09](docs/screenshots/lobby.jpg)
 
-*The NBS title screen — five battlefields, six weapons, Wave Defense and the four-chapter Black Signal story.*
+*The NBS lobby — Story mode selected, Chapter 01 on District 09, later chapters locked until cleared.*
 
 ## Overview
 
