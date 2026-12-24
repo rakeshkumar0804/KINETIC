@@ -278,3 +278,5 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
 .lobby-shell .lobby-footer{font-size:12px;color:#a9bfcc}
 .lobby-shell .lobby-footer>span:last-child{font-size:11px;color:#a9bfcc}
 .lobby-shell .lobby-footer #opening-replay{font-size:12px;color:#c3d5df}
+#lobby-map-slot .map-choice.chapter-locked canvas{filter:grayscale(.7) brightness(.75)}
+#lobby-map-slot .map-choice.chapter-locked small::after{content:' · LOCKED';color:#f3b27e;font-weight:700}

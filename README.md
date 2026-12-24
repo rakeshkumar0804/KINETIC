@@ -74,7 +74,7 @@ Serve `dist/` over HTTP rather than opening `index.html` as a `file://` URL. It 
 3. Press **Play**, then click the game view to capture the mouse.
 4. Use **Esc** to pause. **Controls** in the lobby opens the field guide.
 
-First visits default to **Story** (marked **START HERE**) so new players get the guided campaign first; the lobby then remembers the mode you pick or play. Map cards select in place without reloading — in Story they preview the route while your chapter stays on your saved progress, and Play loads a newly chosen map straight into the run. Preview banners are real in-game captures of each map, rendered in the background while you browse the lobby. The **Training** navigation opens a dedicated panel for **Target range**, **Combat academy**, and enemy-free free roam.
+First visits default to **Story** (marked **START HERE**) so new players get the guided campaign first; the lobby then remembers the mode you pick or play. Map cards select in place without reloading — in Story the picked map is the chapter Play starts (District 09 = Ch. 01, Dry Dock = Ch. 02, Redstone = Ch. 03, Citadel = Ch. 04), later chapters stay locked until the previous chapter is cleared on any difficulty, and Substation (no story chapter) plays Endless. Play loads a newly chosen map straight into the run. Preview banners are real in-game captures of each map, rendered in the background while you browse the lobby. The **Training** navigation opens a dedicated panel for **Target range**, **Combat academy**, and enemy-free free roam.
 
 ## Game modes
 
@@ -84,7 +84,7 @@ First visits default to **Story** (marked **START HERE**) so new players get the
 | **Wave Defense** | Clear escalating squad waves (`6 + wave × 3` hostiles) with 5-second supply breaks (`+35 HP` and reserve ammo) between waves. | Available on all five combat maps under Frontline. |
 | **Daily Challenge** | Play Endless with a shared initial seed for the current UTC date, map, and difficulty. | Same initial zone order and squad mix for that combination. Scores remain personal browser records. |
 | **Missions** | Meet the kill target, complete intel/sabotage/hold objectives, and reach extraction. | Eight missions on each combat map. Unlocks and best results are separate for each map and difficulty. Cleared missions can be replayed. |
-| **Story: Black Signal** | Follow the four-chapter Black Signal campaign across District 09, Dry Dock, Redstone Quarry, and The Citadel. | Four playable chapters with checkpoints, radio dialogue, per-difficulty saves, and end-of-campaign credits. |
+| **Story: Black Signal** | Follow the four-chapter Black Signal campaign across District 09, Dry Dock, Redstone Quarry, and The Citadel. | Four chapters with checkpoints, radio dialogue, per-difficulty saves, and end-of-campaign credits. Pick a chapter by its map in the lobby; each chapter unlocks when the previous one is cleared. |
 | **Target range** | Practise precision shots, moving targets, a timed reflex drill, or grenade placement. | Separate training facility with configurable drills, unlimited-ammo options, and no incoming damage. |
 | **Combat academy** | Fight armed opponents in **The Yard**, a dedicated training arena. | Endless reinforcements, automatic respawns, and an elapsed-time counter. The session ends when you choose to leave. |
 
@@ -187,7 +187,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The current suite has **246 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
+The current suite has **247 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.

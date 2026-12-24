@@ -1,4 +1,4 @@
-import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=33.5';
+import {STORY_ID,STORY_SAVE_KEY,STORY_STAGES,STORY_CHAPTERS,storyChapter,cleanStorySave,STORY_ID_CH04} from './story.js?v=34.9';
 const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
@@ -21,7 +21,7 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    $('story-new').hidden=!cp||cp.stage===0;$('story-new').textContent='Start chapter from the beginning';$('story-chapter-status').textContent=done?'COMPLETED / REPLAYABLE':cp?'IN PROGRESS':'AVAILABLE NOW';
    const board=$('story-board');board.querySelector('.chapter-number').textContent=chapter.number;board.querySelector('.chapter-art-caption span').textContent=chapter.mapName;board.querySelector('.chapter-art-caption b').textContent=chapter.name;board.querySelector('.chapter-coordinate').textContent=`BLACK SIGNAL / FIELD RECORD 00${Number(chapter.number)}`;board.querySelector('.chapter-brief p').textContent=stages[0].line;
    const order=['district','harbor','quarry','citadel'],nextId=order[order.indexOf(map.id)+1],future=board.querySelector('.story-future');
-   if(future){if(nextId){const next=STORY_CHAPTERS[nextId];future.querySelector('b').textContent=`${next.number} / ${next.mapName}`;future.querySelector('small').textContent='Next chapter · playable now';}else{future.querySelector('b').textContent='CAMPAIGN COMPLETE';future.querySelector('small').textContent='The signal ends here';}}
+   if(future){if(nextId){const next=STORY_CHAPTERS[nextId];future.querySelector('b').textContent=`${next.number} / ${next.mapName}`;future.querySelector('small').textContent='Next chapter · clear this chapter to unlock';}else{future.querySelector('b').textContent='CAMPAIGN COMPLETE';future.querySelector('small').textContent='The signal ends here';}}
    for(const [i,step]of Array.from($('story-route').children).entries()){const [title,sub]=chapter.route[i];step.querySelector('b').textContent=title;step.querySelector('small').textContent=sub;step.classList.toggle('done',!!cp&&i<cp.stage);step.classList.toggle('current',i===(cp?.stage||0));}
   },
   event(e){
@@ -36,15 +36,15 @@ export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResum
    if(won&&map.id==='harbor'){const next=$('story-next');next.querySelector('h3').textContent='03 / Dustline';next.querySelector('p').textContent='Redstone Quarry. The inland relay. The story continues in Chapter 03.';const link=next.querySelector('a');if(link){link.href='?map=quarry&mode=story&play=1';link.textContent='PLAY CHAPTER 03: REDSTONE QUARRY →';}}
    if(won&&map.id==='quarry'){const next=$('story-next');next.hidden=false;next.querySelector('h3').textContent='04 / The Signal Source';next.querySelector('p').textContent='The Citadel. The command garrison. The end of the trail.';const link=next.querySelector('a');if(link){link.href='?map=citadel&mode=story&play=1';link.textContent='PLAY CHAPTER 04: THE CITADEL →';}}
    {const credits=$('story-credits');if(credits)credits.hidden=!(won&&map.id==='citadel');}
-   $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`${s.stage+1} / 4`;
+   $('story-panel-time').textContent=clock(s.elapsed);$('story-panel-kills').textContent=g.stats.kills;$('story-panel-stage').textContent=`CHECKPOINT ${s.stage+1} / 4`;
    $('story-radio-log').replaceChildren();for(const entry of log){const row=document.createElement('p'),name=document.createElement('strong');name.textContent=entry.speaker;row.append(name,document.createTextNode(entry.line));$('story-radio-log').append(row);}
    $('story-log-details').hidden=won||!log.length;$('story-resume').hidden=!!r;$('story-retry').hidden=won;$('story-replay').hidden=!won;$('story-replay').textContent=`REPLAY CHAPTER ${chapter.number} ↗`;$('story-frontline').hidden=!won;
    const nextLink=$('story-next').querySelector('a'),hasNext=won&&!$('story-next').hidden&&!!nextLink;
    if(nextLink)nextLink.className=hasNext?'primary':'secondary';$('story-replay').className=hasNext?'secondary':'primary';
   },
   update(){const g=getGame(),s=g.story,playing=getMode()==='play';$('story-hud').hidden=!s||!playing;$('story-radio').hidden=!s||!playing||s.elapsed>radioUntil;if(!s)return;
-   $('round').textContent=String(s.stage+1).padStart(2,'0');document.querySelector('.round-chip > span').textContent=`CHAPTER ${chapter.number}`;$('objective').textContent=stages[s.stage].name;$('remaining').textContent=`${s.stage+1} / 4`;$('target-label').textContent='STORY BEATS';$('objective-fill').style.width=(s.stage+Math.min(1,g.objectives.progress/stages[s.stage].seconds))/4*100+'%';$('enemy-pressure').textContent=s.stage===2?`${Math.max(0,s.plan.target-g.missionSpawned)+g.enemies.filter(e=>e.hp>0).length} ATTACKERS LEFT · HOLD THE UPLINK`:'FOLLOW THE OBJECTIVE DIAMOND · M FOR MAP';$('timer').textContent=clock(s.elapsed);
-   $('story-hud-stage').textContent=`${chapter.number} / ${chapter.name} · CHECKPOINT ${s.stage+1}`;$('story-checkpoint-flash').hidden=s.elapsed>Number($('story-checkpoint-flash').dataset.until||0);
+   $('round').innerHTML=`${s.stage+1} <small>/ 4</small>`;document.querySelector('.round-chip > span').textContent='CHECKPOINT';$('objective').textContent=stages[s.stage].name;$('remaining').textContent=`CH. ${chapter.number}`;$('target-label').textContent='CHAPTER';$('objective-fill').style.width=(s.stage+Math.min(1,g.objectives.progress/stages[s.stage].seconds))/4*100+'%';$('enemy-pressure').textContent=s.stage===2?`${Math.max(0,s.plan.target-g.missionSpawned)+g.enemies.filter(e=>e.hp>0).length} ATTACKERS LEFT · HOLD THE UPLINK`:'FOLLOW THE OBJECTIVE DIAMOND · M FOR MAP';$('timer').textContent=clock(s.elapsed);
+   $('story-hud-stage').textContent=`CHAPTER ${chapter.number} / ${chapter.name} · CHECKPOINT ${s.stage+1} / 4`;$('story-checkpoint-flash').hidden=s.elapsed>Number($('story-checkpoint-flash').dataset.until||0);
    $('round-banner').hidden=s.state!=='countdown';if(s.state==='countdown'){$('banner-label').textContent=`BLACK SIGNAL / ${chapter.mapName}`;$('banner-main').textContent=Math.ceil(s.timer);$('banner-detail').textContent='WASD to move · Follow the diamond · Hold F to interact · T to pause';}
   }
  };

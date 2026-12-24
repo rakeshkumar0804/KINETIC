@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createLobbyUI} from '../dist/lobby.js';
 import {playDestination} from '../dist/lobby-navigation.js';
+import {storyChapterAccess} from '../dist/story.js';
 
-// Rakesh video 2026-12-24 18:41 IST: in Story (Chapter 01, District 09)
-// clicking the Citadel card reloaded the page, flashed the title screen,
-// showed Endless + INITIALIZING + empty weapons, then jumped to Chapter 04.
-// Map cards must select in place; in Story they preview only and the
-// chapter follows saved progress, never the clicked card.
-function bootLobby({runMode='story',saved={}}={}){
+// Rakesh video 2026-12-24 18:41 IST: map click reloaded the page and
+// flashed the title screen — cards must select in place. His 20:00 design:
+// in Story the picked map IS the chapter Play starts, later chapters lock
+// until the previous is cleared, Substation (no chapter) plays Endless.
+function bootLobby({runMode='story',saved={},fresh=false}={}){
  const elements=new Map(),replaced=[];
  const makeEl=()=>{
   const classes=new Set();
@@ -27,7 +27,7 @@ function bootLobby({runMode='story',saved={}}={}){
  };
  const store=new Map(Object.entries(saved));
  globalThis.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k),key:i=>[...store.keys()][i]??null,get length(){return store.size;}};
- globalThis.location={search:'?map=district&mode='+runMode,href:'https://rakeshkumar0804.github.io/NBS/?map=district&mode='+runMode};
+ globalThis.location={search:'?map=district&mode='+runMode+(fresh?'&fresh=1':''),href:'https://rakeshkumar0804.github.io/NBS/?map=district&mode='+runMode+(fresh?'&fresh=1':'')};
  globalThis.history={replaceState:(s,t,u)=>{replaced.push(String(u));globalThis.location.href=String(u);}};
  const body=makeEl();
  const docQs=new Map();
@@ -70,31 +70,64 @@ function bootLobby({runMode='story',saved={}}={}){
  return {lobby,elements,cards,replaced,click,$,setMode:m=>{mode=m;lobby.render();}};
 }
 
-test('story map click previews in place: no navigation, chapter stays at progress',()=>{
- const {lobby,click,replaced,$,cards}=bootLobby({runMode:'story'});
- const event=click('citadel');
- assert.equal(event.defaultPrevented,true,'plain click intercepted, page does not reload');
- assert.equal(lobby.selectedMapId,'citadel');
- const url=new URL(replaced.at(-1));
- assert.equal(url.searchParams.get('map'),'citadel');
- assert.equal(url.searchParams.get('mode'),'story');
- assert.equal($('lobby-map-name').textContent,'Citadel','banner previews the clicked map');
- assert.equal($('lobby-selection-tag').textContent,'CHAPTER 01','chapter does not jump to 04');
- assert.equal($('lobby-selection-name').textContent,'Black Signal');
- assert.match($('lobby-selection-detail').textContent,/District 09/);
- assert.match($('lobby-map-note').textContent,/Previewing Citadel — CHAPTER 01 on District 09 stays selected/);
- assert.equal($('start').querySelector('span').textContent,'REPLAY STORY','Play still targets Chapter 01');
- assert.equal($('lobby-map-preview').src,'data:thumb-citadel');
- assert.ok(cards.find(c=>c.dataset.map==='citadel').classList.contains('selected'));
- assert.ok(!cards.find(c=>c.dataset.map==='district').classList.contains('selected'));
- // Previewing Substation (no chapter) also keeps the chapter.
- click('substation');
+const doneSave=(chapter,difficulty='standard')=>JSON.stringify({version:1,checkpoints:{},completed:{[difficulty]:{score:100,seconds:240,kills:18}}});
+const CH01_DONE={'kinetic-black-signal-v1':doneSave('black-signal-01')};
+
+test('story map pick is the chapter Play starts, locked until previous cleared',()=>{
+ // Rakesh's save: Chapter 01 complete -> Ch.02 open, Ch.03/04 locked.
+ const {lobby,click,replaced,$,cards}=bootLobby({runMode:'story',saved:CH01_DONE});
  assert.equal($('lobby-selection-tag').textContent,'CHAPTER 01');
- assert.match($('lobby-map-note').textContent,/Previewing Substation/);
- // Back to the loaded map: preview state clears.
+ assert.equal($('start').querySelector('span').textContent,'REPLAY CH. 01');
+ const event=click('harbor');
+ assert.equal(event.defaultPrevented,true,'plain click intercepted, page does not reload');
+ assert.equal(lobby.selectedMapId,'harbor');
+ const url=new URL(replaced.at(-1));
+ assert.equal(url.searchParams.get('map'),'harbor');assert.equal(url.searchParams.get('mode'),'story');
+ assert.equal($('lobby-map-name').textContent,'Dry Dock');
+ assert.equal($('lobby-selection-tag').textContent,'CHAPTER 02','panel follows picked map');
+ assert.equal($('lobby-selection-name').textContent,'Unlisted Cargo');
+ assert.match($('lobby-selection-detail').textContent,/Chapter 02 on Dry Dock/);
+ assert.equal($('start').querySelector('span').textContent,'PLAY CH. 02');
+ assert.equal($('start').disabled,false);
+ click('quarry');
+ assert.equal($('lobby-selection-tag').textContent,'CHAPTER 03 · LOCKED');
+ assert.match($('lobby-selection-detail').textContent,/Clear Chapter 02 first/);
+ assert.equal($('start').querySelector('span').textContent,'CLEAR CHAPTER 02 FIRST');
+ assert.equal($('start').disabled,true,'locked chapter cannot start');
+ assert.ok(cards.find(c=>c.dataset.map==='quarry').classList.contains('chapter-locked'));
+ click('citadel');
+ assert.equal($('start').querySelector('span').textContent,'CLEAR CHAPTER 03 FIRST');
+ assert.equal($('start').disabled,true);
+ click('substation');
+ assert.equal($('lobby-selection-tag').textContent,'NO STORY CHAPTER');
+ assert.match($('lobby-map-note').textContent,/no story chapter — Play starts Endless/);
+ assert.equal($('start').querySelector('span').textContent,'PLAY ENDLESS');
+ assert.equal($('start').disabled,false);
  click('district');
- assert.equal($('lobby-map-name').textContent,'District 09');
+ assert.equal($('start').querySelector('span').textContent,'REPLAY CH. 01');
  assert.doesNotMatch($('lobby-map-note').textContent,/Previewing/);
+});
+
+test('chapter locking matrix: no save, progress, all done, fresh, any difficulty',()=>{
+ const none=bootLobby({runMode:'story'});
+ assert.equal(none.$('start').querySelector('span').textContent,'PLAY CH. 01');
+ none.click('harbor');
+ assert.equal(none.$('start').querySelector('span').textContent,'CLEAR CHAPTER 01 FIRST');
+ assert.equal(none.$('start').disabled,true);
+ const all=bootLobby({runMode:'story',saved:{...CH01_DONE,
+  'kinetic-black-signal-ch02-v1':doneSave('black-signal-02','recruit'),
+  'kinetic-black-signal-ch03-v1':doneSave('black-signal-03','veteran'),
+  'kinetic-black-signal-ch04-v1':doneSave('black-signal-04')}});
+ all.click('citadel');
+ assert.equal(all.$('start').querySelector('span').textContent,'REPLAY CH. 04','any-difficulty completion unlocks');
+ assert.equal(all.$('start').disabled,false);
+ const fresh=bootLobby({runMode:'story',saved:CH01_DONE,fresh:true});
+ fresh.click('harbor');
+ assert.equal(fresh.$('start').querySelector('span').textContent,'CLEAR CHAPTER 01 FIRST','fresh sim: only Ch.01 open');
+ // Pure access logic agrees with the panel.
+ assert.equal(storyChapterAccess('district',{}).locked,false);
+ assert.equal(storyChapterAccess('harbor',{}).clearFirst,'01');
+ assert.equal(storyChapterAccess('substation',{}),null);
 });
 
 test('endless map click selects in place and updates URL via replaceState',()=>{
@@ -151,7 +184,9 @@ test('lobby controls never navigate; only Play loads another map',()=>{
  assert.match(frontline,/\$\('mode-story'\)\.onclick=\(\)=>choose\('story'\)/);
  const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
  assert.match(game,/\$\('start'\)\.onclick=playFromLobby/);
- assert.match(game,/if\(runMode==='story'\)\{[\s\S]*?start\(\);return;/,'story Play starts loaded chapter in place');
+ assert.match(game,/navigateToPlay\(selected,'story'\)/,'story Play loads the picked chapter');
+ assert.match(game,/storyChapterAccess\(selected,storySaves\(\)\)\?\.locked\)return;/,'locked chapter Play is blocked');
+ assert.match(game,/access\?\.locked/,'direct locked-chapter link cannot autostart');
  // Lobby-first arrivals render before the lobby is visible: no static
  // Endless / INITIALIZING / empty-weapons flash after a reload.
  assert.ok(game.indexOf('if(directEntry||sessionEntered)ensureLobbyBoot();')<game.indexOf('opening.auto(directEntry);'));

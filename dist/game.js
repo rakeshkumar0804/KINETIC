@@ -2,12 +2,13 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=34.7';
-import {createLobbyUI} from './lobby.js?v=34.8';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.6';
+import {createLobbyUI} from './lobby.js?v=34.9';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.9';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
-import {createStoryUI} from './story-ui.js?v=34.6';
+import {createStoryUI} from './story-ui.js?v=34.9';
+import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=34.9';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.8';
+import {createFrontlineUI} from './frontline-ui.js?v=34.9';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -292,12 +293,20 @@ function navigateToPlay(mapId,runMode,practice=false){
  const o=frontlineUI.options();
  location.href=playDestination(mapId,runMode,{daily:o.daily,wave:o.wave,practice,fresh:FRESH_SIM,debug:bootParams.get('debug')==='1'});
 }
+function storySaves(){
+ if(FRESH_SIM)return {};
+ const saves={};
+ for(const id of STORY_ORDER){try{saves[id]=JSON.parse(localStorage.getItem(STORY_CHAPTERS[id].saveKey)||'null');}catch{saves[id]=null;}}
+ return saves;
+}
 function playFromLobby(){
  const runMode=frontlineUI.options().runMode,selected=lobby.selectedMapId;
  if(runMode==='story'){
-  // Chapter follows loaded-map progress; previewing another map never
-  // jumps the chapter. Only Substation (no chapter) loads Chapter 01.
-  if(!STORY_MAPS.includes(MAP.id)){navigateToPlay('district','story');return;}
+  // The picked map is the chapter Play starts. Substation has no chapter:
+  // its button plays Endless there. Locked chapters never start.
+  if(selected==='substation'){frontlineUI.choose('frontline');navigateToPlay('substation','frontline');return;}
+  if(storyChapterAccess(selected,storySaves())?.locked)return;
+  if(selected!==MAP.id){navigateToPlay(selected,'story');return;}
   start();return;
  }
  if(selected!==MAP.id){navigateToPlay(selected,runMode);return;}
@@ -308,7 +317,7 @@ function exploreFromLobby(){
  if(selected!==MAP.id){navigateToPlay(selected,frontlineUI.options().runMode,true);return;}
  start(true);
 }
-function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!practice&&frontlineUI.options().runMode==='story'&&!STORY_MAPS.includes(MAP.id)){navigateToPlay('district','story');return;}if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}if(!practice&&!MAP.training&&!MAP.combatTraining)frontlineUI.rememberMode();shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';hintsShownAt=time;$('hud').classList.remove('hints-faded');$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
+function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!practice&&frontlineUI.options().runMode==='story'){if(!STORY_MAPS.includes(MAP.id)){frontlineUI.choose('frontline');navigateToPlay(MAP.id,'frontline');return;}const access=storyChapterAccess(MAP.id,storySaves());if(access?.locked){mode='menu';$('menu').hidden=false;renderMenu();say(`CHAPTER ${access.chapter.number} IS LOCKED — CLEAR CHAPTER ${access.clearFirst} FIRST`);return;}}if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}if(!practice&&!MAP.training&&!MAP.combatTraining)frontlineUI.rememberMode();shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';hintsShownAt=time;$('hud').classList.remove('hints-faded');$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
 function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');const nextLink=game.story.result?.reason==='extracted'&&!$('story-next').hidden?$('story-next').querySelector('a'):null;(nextLink||$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume')).focus();}
 function openFrontline(){if(!game.frontline||!['play','pause','frontline'].includes(mode))return;mode='frontline';clearInput();unlock();frontlineUI.show();showPanel('frontline-session-panel');$(game.frontline.result?'frontline-retry':'frontline-resume').focus();}
 function openCombat(){if(!game.combat||!['play','pause','combat'].includes(mode))return;mode='combat';clearInput();unlock();combatUI.show();showPanel('combat-session-panel');$(game.combat.result?'combat-retry':'combat-resume').focus();}

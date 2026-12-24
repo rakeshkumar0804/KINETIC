@@ -1,4 +1,4 @@
-// Story chapters live on District 09, Dry Dock, Redstone and Citadel; Substation has no chapter, so story from there starts Chapter 01.
+// Story chapters live on District 09, Dry Dock, Redstone and Citadel; Substation has no chapter (its Story button plays Endless there).
 export const STORY_MAPS=['district','harbor','quarry','citadel'];
 export function mapDestination(mapId,mode='frontline',daily=false,omitMode=false){
  const selected=['story','campaign','frontline'].includes(mode)?mode:'frontline';

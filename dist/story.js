@@ -39,6 +39,21 @@ export const STORY_CHAPTERS=Object.freeze({
  citadel:{id:STORY_ID_CH04,number:'04',name:'THE SIGNAL SOURCE',mapName:'THE CITADEL',saveKey:STORY_SAVE_KEY_CH04,stages:STORY_STAGES_CH04,hint:'Use the fort walls for cover. Hold the broadcast until the full counter-push is cleared. Smoke buys you time to heal.',completeEyebrow:'BLACK SIGNAL / CHAPTER 04 COMPLETE',completeTitle:'Black Signal is dismantled.',completeCopy:'The garrison commanded every blackout, every convoy, every dead channel. The Citadel is silent. The city can breathe again.',route:[['Gate','Breach the south checkpoint'],['Barracks','Disable the relay node'],['Broadcast','Hold the fort court'],['Exfil','Exit through the south gate']]}
 });
 export const storyChapter=mapId=>STORY_CHAPTERS[mapId]||null;
+export const STORY_ORDER=['district','harbor','quarry','citadel'];
+// A chapter counts as cleared when it was completed on ANY difficulty;
+// clearing it unlocks the next chapter. Chapter 01 is always open.
+export function storyChapterCompleted(save,mapId){
+ const chapter=STORY_CHAPTERS[mapId];if(!chapter)return false;
+ return Object.keys(cleanStorySave(save,chapter.id).completed).length>0;
+}
+// saves: {district:rawSave,harbor:rawSave,...}. Returns null for maps with
+// no story chapter (Substation).
+export function storyChapterAccess(mapId,saves={}){
+ const index=STORY_ORDER.indexOf(mapId);if(index<0)return null;
+ const previous=index?STORY_ORDER[index-1]:null;
+ const locked=!!previous&&!storyChapterCompleted(saves[previous],previous);
+ return{mapId,chapter:STORY_CHAPTERS[mapId],locked,clearFirst:locked?STORY_CHAPTERS[previous].number:null,completed:storyChapterCompleted(saves[mapId],mapId)};
+}
 const statKeys=['kills','headshots','shots','hits','damage','score','distance','healed','medkitsUsed','barrelKills'];
 const finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1e9;
 export function cleanCheckpoint(value,chapterId=STORY_ID){
