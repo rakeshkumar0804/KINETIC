@@ -3,9 +3,11 @@ const $=id=>document.getElementById(id);
 const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function createStoryUI({map,getGame,getMode,getDifficulty,onStart,onResume,onTitle,onOpen,onFrontline,sound}){
  const chapter=storyChapter(map.id)||STORY_CHAPTERS.district,saveKey=chapter.saveKey,chapterId=chapter.id,stages=chapter.stages;
+ // ?fresh=1 simulates a brand-new player: real save ignored, nothing written.
+ const fresh=new URLSearchParams(location.search).get('fresh')==='1';
  let save=cleanStorySave(null,chapterId),radioUntil=0,log=[],storageOK=true;
- try{save=cleanStorySave(JSON.parse(localStorage.getItem(saveKey)||'null'),chapterId);}catch{storageOK=false;}
- const persist=()=>{try{localStorage.setItem(saveKey,JSON.stringify(save));storageOK=true;}catch{storageOK=false;}};
+ if(!fresh)try{save=cleanStorySave(JSON.parse(localStorage.getItem(saveKey)||'null'),chapterId);}catch{storageOK=false;}
+ const persist=()=>{if(fresh)return;try{localStorage.setItem(saveKey,JSON.stringify(save));storageOK=true;}catch{storageOK=false;}};
  const restart=()=>{delete save.checkpoints[getDifficulty()];persist();onStart();};
  $('story-new').onclick=restart;$('story-retry').onclick=onStart;$('story-resume').onclick=onResume;$('story-replay').onclick=restart;$('story-title').onclick=onTitle;$('story-frontline').onclick=onFrontline;$('story-menu-button').onclick=onOpen;$('story-settings').onclick=()=>$('pause-settings').click();
  return{

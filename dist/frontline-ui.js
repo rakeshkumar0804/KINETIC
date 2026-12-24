@@ -41,17 +41,17 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
  // Debug aid: lets a fresh-browser retest prove which branch fired.
  const reason=fresh?'fresh simulation':requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
- if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'34.4'};
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'34.5'};
  console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
  if(params.get('debug')==='1'&&typeof document!=='undefined'&&document.body){
   const badge=document.createElement('div');
   badge.className='nbs-debug-badge';
-  badge.textContent=`DEBUG v34.4 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
+  badge.textContent=`DEBUG v34.5 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
   badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#000c;color:#ffd9b8;font:12px monospace;padding:6px 8px;border:1px solid #f3b27e;pointer-events:none';
   document.body.appendChild(badge);
  }
  let selectedMode=initial.mode,startHere=initial.startHere,daily=challenge==='daily',wave=challenge==='wave',records=cleanFrontlineRecords(null),newBest=false;
- try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
+ if(!fresh)try{records=cleanFrontlineRecords(JSON.parse(localStorage.getItem(FRONTLINE_RECORDS_KEY)||'null'));}catch{}
  const supported=!map.training&&!map.combatTraining;
  const rememberMode=()=>{startHere=false;if(fresh)return;try{localStorage.setItem(LOBBY_MODE_KEY,selectedMode);}catch{}};
  const choose=mode=>{selectedMode=mode;rememberMode();const u=new URL(location.href);u.searchParams.set('mode',mode);history.replaceState(null,'',u);onModeChange();};
@@ -101,7 +101,7 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
    $('menu-location').textContent=map.name.toUpperCase()+(wave?' / WAVE DEFENSE':' / FRONTLINE');$('deployment-name').textContent=daily?'DAILY FRONTLINE':wave?'WAVE DEFENSE':'FRONTLINE / FRESH RUN';$('deployment-detail').textContent=wave?'ONE LIFE · ESCALATING WAVES · BREATHER RESUPPLY':'ONE LIFE · MOVING ZONES · CONTINUOUS REINFORCEMENTS';
    $('start').disabled=false;$('start').querySelector('span').textContent=daily?'ENTER DAILY CHALLENGE':wave?'START WAVE DEFENSE':'DROP INTO FRONTLINE';
   },
-  completed(result){const before=records.runs[frontlineRecordKey(result)];newBest=result.score>(before?.score||0);records=recordFrontlineRun(records,result);try{localStorage.setItem(FRONTLINE_RECORDS_KEY,JSON.stringify(records));}catch{}},
+  completed(result){const before=records.runs[frontlineRecordKey(result)];newBest=result.score>(before?.score||0);records=recordFrontlineRun(records,result);if(!fresh)try{localStorage.setItem(FRONTLINE_RECORDS_KEY,JSON.stringify(records));}catch{}},
   show(){const g=getGame(),f=g.frontline,r=f.result;
    $('frontline-panel-status').textContent=r?`${map.name.toUpperCase()} / RUN ${r.reason==='defeated'?'ENDED':'BANKED'}`:'FRONTLINE / PAUSED';
    $('frontline-panel-title').textContent=r?newBest?'Your new benchmark.':'Another run awaits.':'Take a breath.';

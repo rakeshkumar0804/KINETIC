@@ -3,8 +3,9 @@ import {MAPS} from './map-catalog.js?v=31.6';
 import {weaponById} from './operations.js?v=32.5';
 const $=id=>document.getElementById(id),recordStorage='kinetic-training-records-v1';
 export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,onClear,onRefill}){
+ const fresh=new URLSearchParams(location.search).get('fresh')==='1'; // brand-new player simulation: ignore + never write records
  let choice={drill:'precision',distance:10,speed:'regular',infiniteAmmo:true},records={};
- try{records=cleanRangeRecords(JSON.parse(localStorage.getItem(recordStorage)||'{}'));}catch{}
+ if(!fresh)try{records=cleanRangeRecords(JSON.parse(localStorage.getItem(recordStorage)||'{}'));}catch{}
  const drill=()=>TRAINING_DRILLS.find(d=>d.id===choice.drill);
  const returnId=MAPS.find(m=>m.id===new URLSearchParams(location.search).get('return'))?.id||'district';
  function cards(id){const element=$(id);element.innerHTML=TRAINING_DRILLS.map((d,i)=>`<button class="range-card ${d.id===choice.drill?'selected':''}" data-drill="${d.id}" aria-pressed="${d.id===choice.drill}"><span class="range-card-number">0${i+1}</span><span><small>${d.tag}</small><b>${d.name}</b><span>${d.description}</span></span></button>`).join('');for(const b of element.children)b.onclick=()=>{choice.drill=b.dataset.drill;if(id==='training-menu-options')menu();else controls();};}
@@ -26,7 +27,7 @@ export function createTrainingUI({map,getGame,getMode,onOpen,onLaunch,onResume,o
   show(station){const t=getGame().training;if(!t)return;choice={drill:station||t.drill,distance:t.distance,speed:t.speed,infiniteAmmo:t.infiniteAmmo};$('range-distance').value=choice.distance;$('range-speed').value=choice.speed;$('range-unlimited').checked=choice.infiniteAmmo;controls();
    const r=t.result;$('range-result').hidden=!r;if(r){const key=rangeRecordKey(r.weapon,r.speed),best=records[key];$('range-result-title').textContent=`DRILL COMPLETE · ${r.score} POINTS`;$('range-result-detail').textContent=`${r.targets} targets · ${r.headshots} headshots · ${r.accuracy}% accuracy · ${r.missed} escaped`;$('range-record').textContent=`${weaponById(r.weapon).name} / ${RANGE_SPEEDS[r.speed].label} · BEST ${best?.score||0} PTS`;}
   },
-  completed(result){records=saveRangeRecord(records,result);try{localStorage.setItem(recordStorage,JSON.stringify(records));}catch{}},
+  completed(result){records=saveRangeRecord(records,result);if(!fresh)try{localStorage.setItem(recordStorage,JSON.stringify(records));}catch{}},
   update(){const g=getGame(),t=g.training;$('range-hud').hidden=!t||getMode()!=='play';if(!t)return;
    const definition=TRAINING_DRILLS.find(d=>d.id===t.drill),s=t.stats,utility=t.drill==='grenade',accuracy=s.shots?Math.round(s.hits/s.shots*100):0;
    $('practice-badge').hidden=true;$('range-title').textContent=definition.name;$('objective').textContent=definition.name;$('round').textContent='TG';$('remaining').textContent=t.drill==='reflex'?Math.ceil(t.remaining)+'s':'FREE';$('target-label').textContent=t.drill==='reflex'?'TIME LEFT':'PRACTICE';$('enemy-pressure').textContent='100 HP TARGETS · B REFILL · T STATIONS';$('objective-fill').style.width=t.drill==='reflex'?(1-t.remaining/30)*100+'%':'0%';

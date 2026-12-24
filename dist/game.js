@@ -4,9 +4,9 @@ import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard} from './map-preview.js?v=34.0';
 import {createLobbyUI} from './lobby.js?v=34.2';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
-import {createStoryUI} from './story-ui.js?v=33.5';
+import {createStoryUI} from './story-ui.js?v=34.5';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.4';
+import {createFrontlineUI} from './frontline-ui.js?v=34.5';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -14,7 +14,7 @@ import {startTraining,refillTraining,nearbyTrainingStation} from './training.js?
 import {buildTrainingTargets} from './training-view.js?v=33.5';
 import {createCombatTrainingUI} from './combat-training-ui.js?v=32.8';
 import {finishCombatTraining,refillCombatTraining,nearCombatExit} from './combat-training.js?v=31.6';
-import {createTrainingUI} from './training-ui.js?v=32.8';
+import {createTrainingUI} from './training-ui.js?v=34.5';
 import {AdaptiveResolution,ShadowBudget,renderProfile,buildLocalLighting} from './render-budget.js?v=31.6';
 import {FrameMeter} from './frame-meter.js?v=31.6';
 import {buildAgentModels} from './agents-view.js?v=31.6';
@@ -50,7 +50,8 @@ const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);cam
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
 const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,touchControls:'auto',quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
-try{const savedSettings=JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}');if(savedSettings&&typeof savedSettings==='object'&&!Array.isArray(savedSettings))Object.assign(settings,savedSettings);}catch{}
+const FRESH_SIM=new URLSearchParams(location.search).get('fresh')==='1'; // ?fresh=1: brand-new player — saved settings/progress ignored, nothing written back
+if(!FRESH_SIM)try{const savedSettings=JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}');if(savedSettings&&typeof savedSettings==='object'&&!Array.isArray(savedSettings))Object.assign(settings,savedSettings);}catch{}
 const clampSetting=(value,min,max,fallback)=>Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;
 settings.sensitivity=clampSetting(settings.sensitivity,.3,2.5,1);settings.fov=clampSetting(settings.fov,65,100,76);settings.music=clampSetting(settings.music,0,1,.35);settings.effects=clampSetting(settings.effects,0,1,.8);
 settings.quality=['high','balanced','low'].includes(settings.quality)?settings.quality:'balanced';settings.touchControls=['auto','on','off'].includes(settings.touchControls)?settings.touchControls:'auto';settings.peekMode=['toggle','hold'].includes(settings.peekMode)?settings.peekMode:'toggle';
@@ -60,9 +61,9 @@ const bind=action=>settings.binds[action]||DEFAULT_BINDS[action];
 if(!DIFFICULTIES[settings.difficulty])settings.difficulty='standard';settings.weapon=weaponById(settings.weapon).id;settings.extendedMags=settings.extendedMags!==false;
 settings.perspective=settings.perspective==='tpp'?'tpp':'fpp';settings.shoulder=settings.shoulder===-1?-1:1;
 const progressKey=progressStorageKey(MAP.id);
-let progress=cleanProgress(null);try{progress=cleanProgress(JSON.parse(localStorage.getItem(progressKey)||'null'));}catch{}
+let progress=cleanProgress(null);if(!FRESH_SIM)try{progress=cleanProgress(JSON.parse(localStorage.getItem(progressKey)||'null'));}catch{}
 let selectedMission=unlockedMission(progress,settings.difficulty);
-const saveSettings=()=>{try{localStorage.setItem('kinetic-combat-settings',JSON.stringify(settings));}catch{}};
+const saveSettings=()=>{if(FRESH_SIM)return;try{localStorage.setItem('kinetic-combat-settings',JSON.stringify(settings));}catch{}};
 const sound=new CombatAudio(settings);sound.setMap(MAP.id);
 let game=createGame(),mode='menu',panelFrom='menu',time=0,lastUi=0,toastUntil=0,zonePromptUntil=0,hintsShownAt=0,recoil=0,wallPull=0,footsteps=0,lookDragging=false,fireHeld=false,aimHeld=false,aimBlend=0,hitUntil=0,killUntil=0,damageUntil=0,lockWasActive=false,endAt=0,peekToggle=0,healUntil=0,sprintBlend=0,missionTelemetry={weapons:{}},scopeZoom=4,scopeZoomDisplay=4,scopeClear=false,reflexZoom=1;
 const SCOPE_ZOOMS=[1.5,2,4,6,8];
@@ -241,7 +242,7 @@ function renderMenu(){
  if(focusMission)$('mission-list').querySelector('[data-mission="'+focusMission+'"]')?.focus();
 }
 function completeMission(event){
- const r=event.result;progress=recordMission(progress,game.difficulty,r.index,r.score,r.seconds);try{localStorage.setItem(progressKey,JSON.stringify(progress));}catch{}
+ const r=event.result;progress=recordMission(progress,game.difficulty,r.index,r.score,r.seconds);if(!FRESH_SIM)try{localStorage.setItem(progressKey,JSON.stringify(progress));}catch{}
  selectedMission=Math.min(MISSIONS.length-1,r.index+1);clearInput();unlock();showAfterActionReport('mission-debrief',r);
  if(event.final){endGame(true);return;}
  mode='mission';showPanel('mission-panel');const next=MISSIONS[r.index+1];
@@ -264,7 +265,7 @@ function endGame(won){
  $('result-label').textContent=won?'OPERATION COMPLETE':'OPERATION FAILED';$('result-title').textContent=won?'Sector secured.':'Run it back.';
  $('result-description').textContent=won?`Extraction complete. ${game.stats.kills} hostiles eliminated in this run. Every mission is now available to replay.`:`${currentMission(game).name}: ${game.missionKills} / ${currentMission(game).target} kills. Retry this mission with fresh supplies. Earlier mission unlocks are kept.`;
  $('result-score').textContent=game.stats.score.toLocaleString();$('result-distance').textContent=`${Math.round(game.stats.distance)} M COVERED · ${fmt(game.time)} IN COMBAT · ${Math.round(game.stats.healed)} HP RESTORED`;$('result-kills').textContent=game.stats.kills;$('result-headshots').textContent=game.stats.headshots;$('result-accuracy').textContent=`${game.stats.shots?Math.round(game.stats.hits/game.stats.shots*100):0}%`;
- let best=0;const key=`kinetic-missions-best-${MAP.id==='district'?'':MAP.id+'-'}${game.difficulty}-${game.missionIndex}`;try{best=Number(localStorage.getItem(key)||0);if(game.stats.score>best)localStorage.setItem(key,String(game.stats.score));}catch{}
+ let best=0;const key=`kinetic-missions-best-${MAP.id==='district'?'':MAP.id+'-'}${game.difficulty}-${game.missionIndex}`;if(!FRESH_SIM)try{best=Number(localStorage.getItem(key)||0);if(game.stats.score>best)localStorage.setItem(key,String(game.stats.score));}catch{}
  $('personal-best').textContent=game.stats.score>best?'NEW PERSONAL BEST':`BEST ${best.toLocaleString()} · ${settings.difficulty.toUpperCase()}`;$('play-again').firstChild.textContent=won?'REPLAY LAST MISSION ':'RETRY MISSION ';$('play-again').focus();
 }
 function consumeEvents(){
