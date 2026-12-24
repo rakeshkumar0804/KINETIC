@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="NBS: Nine Blocks Silent — a free tactical first-person shooter that runs in your browser. 5 battlefields, 6 weapons, 4 story chapters. No download.">
+<link rel="icon" href="data:,">
+<title>NBS: Nine Blocks Silent — Free Browser Tactical FPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0f; --bg2:#0a1017; --panel:#0d151f; --panel2:#111c28;
+  --ink:#eef2f5; --muted:#a7b6c2; --faint:#71828f;
+  --orange:#f3a76b; --peach:#f3b27e; --amber:#f0a24a; --orange-deep:#d97c33;
+  --line:rgba(238,242,245,.13); --paper:#d9d6cf; --paper-ink:#14181c;
+  --pad:clamp(20px,5vw,72px); --max:1240px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;cursor:pointer;min-height:44px}
+::selection{background:var(--orange);color:#160d05}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;letter-spacing:.34em;
+  text-transform:uppercase;color:var(--orange)}
+h1,h2,h3{margin:0;text-transform:uppercase}
+h2{font-size:clamp(2.1rem,5.2vw,4rem);font-weight:850;line-height:1.02;letter-spacing:.005em}
+h2 em{font-style:italic;color:var(--orange)}
+.lede{color:var(--muted);font-size:clamp(1rem,1.6vw,1.14rem);line-height:1.65;max-width:62ch}
+section{position:relative}
+
+/* torn-paper edge, the studio-site signature */
+.torn{display:block;width:100%;height:clamp(26px,4vw,54px);margin-bottom:-1px}
+.torn.flip{transform:scaleY(-1);margin:0 0 -1px}
+.btn{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;font-size:.86rem;padding:1.05rem 1.9rem;border:0;
+  clip-path:polygon(1.5% 6%,98% 0,100% 88%,97% 100%,2% 96%,0 14%);transition:transform .18s ease,background .18s ease,color .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-orange{background:linear-gradient(180deg,var(--peach),var(--orange-deep));color:#1c1005}
+.btn-orange:hover{background:linear-gradient(180deg,#ffc294,#e8893c)}
+.btn-paper{background:var(--paper);color:var(--paper-ink)}
+.btn-black{background:#0a0d10;color:#fff}
+.btn-ghost{background:rgba(6,10,15,.55);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(6px)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--orange);color:var(--peach)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:flex-start;justify-content:space-between;
+  padding:18px clamp(16px,3.5vw,44px);transition:background .25s ease,padding .25s ease}
+.nav.scrolled{background:rgba(6,10,15,.88);backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px;
+  box-shadow:0 1px 0 var(--line)}
+.logo{text-decoration:none;line-height:1;flex:none}
+.logo-box{display:inline-block;border:2px solid #fff;padding:.42rem .6rem .5rem;background:rgba(6,10,15,.35)}
+.logo-box b{display:block;font-style:italic;font-weight:900;font-size:1.55rem;letter-spacing:-.03em}
+.logo-box span{display:block;font-family:"JetBrains Mono",monospace;font-size:.42rem;font-weight:700;
+  letter-spacing:.27em;color:var(--peach);white-space:nowrap;margin-top:.22rem}
+.nav-links{display:flex;align-items:center;gap:clamp(18px,3vw,42px);padding-top:14px}
+.nav-links a{text-decoration:none;font-weight:700;font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;
+  padding:10px 2px;position:relative}
+.nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:4px;height:2px;background:var(--orange);transition:right .22s ease}
+.nav-links a:hover::after{right:0}
+.nav-links a.play{color:#1c1005;background:var(--orange);padding:.72rem 1.25rem;
+  clip-path:polygon(3% 8%,97% 0,100% 86%,95% 100%,2% 94%,0 16%)}
+.nav-links a.play::after{display:none}
+.burger{display:none;width:52px;height:52px;border-radius:50%;border:0;background:rgba(20,28,38,.85);
+  color:#fff;flex:none;align-items:center;justify-content:center}
+.burger svg{width:24px;height:24px}
+.menu{position:fixed;inset:0;z-index:70;background:rgba(4,7,11,.97);display:none;flex-direction:column;
+  padding:22px var(--pad) 40px}
+.menu.open{display:flex}
+.menu-top{display:flex;justify-content:space-between;align-items:flex-start}
+.menu nav{display:flex;flex-direction:column;gap:6px;margin-top:9vh}
+.menu nav a{text-decoration:none;font-size:clamp(2rem,9vw,3.2rem);font-weight:850;font-style:italic;
+  text-transform:uppercase;line-height:1.15;padding:6px 0}
+.menu nav a span{font-family:"JetBrains Mono",monospace;font-style:normal;font-size:.75rem;color:var(--orange);
+  letter-spacing:.3em;vertical-align:super;margin-right:.6rem}
+.menu .btn{align-self:flex-start;margin-top:36px}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.hero::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(6,10,15,.92) 0%,rgba(6,10,15,.62) 42%,rgba(6,10,15,.08) 72%),
+  linear-gradient(0deg,var(--bg) 2%,rgba(6,10,15,0) 38%),
+  linear-gradient(180deg,rgba(6,10,15,.55),rgba(6,10,15,0) 26%)}
+.hero-in{position:relative;z-index:2;width:100%;max-width:var(--max);margin:0 auto;
+  padding:150px var(--pad) 0}
+.hero-tag{display:inline-flex;align-items:center;gap:.65rem;background:rgba(6,10,15,.6);
+  border-left:3px solid var(--orange);padding:.55rem .9rem;backdrop-filter:blur(4px)}
+.hero-tag i{width:7px;height:7px;border-radius:50%;background:var(--orange);flex:none;
+  box-shadow:0 0 12px var(--orange)}
+.hero h1{font-style:italic;font-weight:900;font-size:clamp(6.2rem,19vw,16.5rem);line-height:.82;
+  letter-spacing:-.045em;margin-top:.06em;text-shadow:0 .06em .5em rgba(0,0,0,.45)}
+.hero-sub{font-weight:800;color:var(--peach);letter-spacing:.58em;text-transform:uppercase;
+  font-size:clamp(.78rem,2.4vw,1.5rem);margin-top:.55rem}
+.hero-line{font-size:clamp(1.25rem,2.8vw,1.9rem);font-weight:600;line-height:1.3;margin:1.5rem 0 0;max-width:26ch}
+.hero-line b{color:var(--peach)}
+.hero-meta{font-family:"JetBrains Mono",monospace;font-size:.74rem;font-weight:700;letter-spacing:.3em;
+  text-transform:uppercase;color:#cfe0ea;margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:.5rem 1.1rem}
+.hero-meta span::before{content:"— ";color:var(--orange)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:2rem}
+.hero-bar{position:relative;z-index:2;margin-top:clamp(44px,7vh,80px);border-top:1px solid var(--line);
+  background:rgba(6,10,15,.55);backdrop-filter:blur(8px)}
+.hero-bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding-top:16px;padding-bottom:16px;font-family:"JetBrains Mono",monospace;font-size:.7rem;
+  letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.hero-bar b{color:var(--ink)}
+.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;color:var(--peach)}
+.scroll-hint svg{width:14px;height:14px;animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* ---------- stats ---------- */
+.stats{background:var(--bg)}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:34px 18px 30px;text-align:center;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-style:italic;font-weight:900;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1;color:#fff}
+.stat b i{font-style:italic;color:var(--orange)}
+.stat > span{display:block;margin-top:.55rem;font-family:"JetBrains Mono",monospace;font-size:.64rem;
+  font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- story / chapters ---------- */
+.story{background:var(--bg2);padding:clamp(48px,7vw,84px) 0}
+.story-head{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:end;margin-bottom:clamp(36px,5vw,60px)}
+.story-head h2{margin-top:.9rem}
+.radio{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--orange);padding:22px 24px}
+.radio .who{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--orange);display:flex;justify-content:space-between;gap:12px}
+.radio .who i{width:8px;height:8px;border-radius:50%;background:#ff5d47;box-shadow:0 0 10px #ff5d47;flex:none;margin-top:2px}
+.radio p{margin:.8rem 0 0;font-size:1.12rem;line-height:1.5;font-weight:550}
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.chapter{background:var(--panel);border:1px solid var(--line);padding:26px 22px 30px;position:relative;overflow:hidden}
+.chapter::before{content:attr(data-n);position:absolute;right:6px;top:-14px;font-style:italic;font-weight:900;
+  font-size:5.2rem;color:rgba(243,167,107,.1);line-height:1}
+.chapter .no{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;color:var(--orange);text-transform:uppercase}
+.chapter h3{font-size:1.45rem;font-weight:850;font-style:italic;margin:.7rem 0 .6rem;position:relative}
+.chapter p{margin:0;color:var(--muted);line-height:1.6;font-size:.94rem;position:relative}
+
+/* ---------- maps ---------- */
+.maps{background:#04070b;padding:clamp(48px,7vw,84px) 0}
+.map-layout{display:grid;grid-template-columns:340px 1fr;gap:clamp(24px,4vw,48px);align-items:stretch}
+.map-list{display:flex;flex-direction:column;gap:10px}
+.map-tab{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+  padding:18px 20px;display:flex;align-items:center;gap:16px;transition:border-color .18s ease,background .18s ease}
+.map-tab .n{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;color:var(--faint);letter-spacing:.2em}
+.map-tab b{font-size:1.18rem;font-weight:850;font-style:italic;text-transform:uppercase;letter-spacing:.01em}
+.map-tab small{display:block;color:var(--faint);font-size:.8rem;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:500}
+.map-tab img{width:92px;aspect-ratio:16/9;object-fit:cover;flex:none;background:#000}
+.map-tab .arr{margin-left:auto;color:var(--orange);opacity:0;transition:opacity .18s ease;font-weight:900}
+.map-tab:hover{border-color:rgba(243,167,107,.5)}
+.map-tab[aria-selected="true"]{background:var(--panel2);border-color:var(--orange)}
+.map-tab[aria-selected="true"] .arr{opacity:1}
+.map-tab[aria-selected="true"] .n{color:var(--orange)}
+.map-stage{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;
+  clip-path:polygon(0 1%,99% 0,100% 98%,97% 100%,1% 99%,0 50%)}
+.map-clip{margin:0;position:relative;background:#000}
+.map-clip video{width:100%;aspect-ratio:1280/652;object-fit:cover;display:block}
+.map-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
+  background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
+  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+.map-clip figcaption b{color:var(--peach)}
+.map-info{padding:clamp(26px,4vw,44px)}
+.map-info .kicker{color:var(--peach)}
+.map-info h3{font-style:italic;font-weight:900;font-size:clamp(2.2rem,5vw,3.8rem);line-height:.95;margin:.45rem 0 .6rem}
+.map-info p{margin:0;color:#d5e0e8;line-height:1.62;max-width:58ch}
+.map-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.map-tags span{font-family:"JetBrains Mono",monospace;font-size:.64rem;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;border:1px solid rgba(243,178,126,.5);color:var(--peach);padding:.45rem .7rem;background:rgba(6,10,15,.55)}
+
+/* ---------- weapons ---------- */
+.weapons{background:var(--bg2);padding:clamp(48px,7vw,84px) 0}
+.weapon-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.w-tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:.85rem 1.3rem;
+  font-weight:850;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
+.w-tab small{display:block;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:700;
+  font-size:.58rem;letter-spacing:.26em;color:var(--faint);margin-top:3px}
+.w-tab:hover{color:var(--ink);border-color:rgba(243,167,107,.5)}
+.w-tab[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#1c1005}
+.w-tab[aria-selected="true"] small{color:rgba(28,16,5,.65)}
+.weapon-panel{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,64px);
+  background:var(--panel);border:1px solid var(--line);padding:clamp(28px,4.5vw,52px);align-items:center}
+.weapon-art{color:var(--peach)}
+.weapon-art svg{width:100%;height:auto;max-height:190px}
+.weapon-panel h3{font-style:italic;font-weight:900;font-size:clamp(2.4rem,5vw,3.8rem);line-height:.95}
+.weapon-role{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--orange);margin:.7rem 0 1rem}
+.weapon-panel p{margin:0;color:var(--muted);line-height:1.68;max-width:52ch}
+.weapon-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.weapon-facts span{border:1px solid var(--line);padding:.5rem .75rem;font-family:"JetBrains Mono",monospace;
+  font-size:.64rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#cfe0ea}
+
+/* ---------- modes ---------- */
+.modes{background:var(--bg);padding:clamp(48px,7vw,84px) 0}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mode{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));padding:30px 26px 34px;overflow:hidden}
+.mode .no{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;color:var(--orange)}
+.mode h3{font-style:italic;font-weight:850;font-size:1.5rem;margin:.75rem 0 .6rem;line-height:1.08}
+.mode p{margin:0;color:var(--muted);line-height:1.62;font-size:.95rem}
+.mode .tag{position:absolute;top:22px;right:22px;font-family:"JetBrains Mono",monospace;font-size:.58rem;
+  font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--peach);
+  border:1px solid rgba(243,178,126,.45);padding:.35rem .55rem}
+
+
+.systems{margin-top:14px;border:1px solid var(--line);background:var(--panel);padding:24px 26px}
+.systems h3{font-style:italic;font-weight:850;font-size:1.25rem;margin-bottom:14px}
+.systems ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 28px}
+.systems li{color:var(--muted);line-height:1.55;font-size:.92rem;padding-left:18px;position:relative}
+.systems li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--orange)}
+.systems li b{color:var(--ink)}
+@media (max-width:760px){.systems ul{grid-template-columns:1fr}}
+
+/* ---------- gallery ---------- */
+.gallery{background:#04070b;padding:clamp(48px,7vw,84px) 0}
+.gal-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.gal{border:0;padding:0;background:none;position:relative;overflow:hidden;text-align:left;color:#fff}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.gal:hover img{transform:scale(1.04)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 15px;
+  background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
+  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+.gal figcaption b{color:var(--peach)}
+.g-clip{grid-column:span 12;aspect-ratio:2/1;margin:0;position:relative;overflow:hidden;background:#000}
+.g-clip video{width:100%;height:100%;object-fit:cover;display:block}
+.g-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
+  background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
+  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+.g-clip figcaption b{color:var(--peach)}
+.clip-toggle{position:absolute;right:14px;bottom:12px;z-index:2;background:rgba(6,10,15,.72);color:var(--ink);
+  border:1px solid var(--line);padding:.55rem .9rem;font-family:"JetBrains Mono",monospace;font-size:.64rem;
+  font-weight:700;letter-spacing:.24em;text-transform:uppercase;backdrop-filter:blur(6px)}
+.clip-toggle:hover{border-color:var(--orange);color:var(--peach)}
+.g-shot{grid-column:span 4;aspect-ratio:2/1}
+.g-half{grid-column:span 6;aspect-ratio:2/1}
+.g-title img{object-position:left}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(3,5,8,.96);display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:70px 18px 30px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(1180px,100%);max-height:76vh;object-fit:contain}
+.lightbox p{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--peach);margin:18px 0 0;text-align:center}
+.lb-close{position:absolute;top:18px;right:18px;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:#fff;font-size:1.25rem;line-height:1}
+
+/* ---------- controls ---------- */
+.controls{background:var(--bg2);padding:clamp(64px,9vw,110px) 0}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px);align-items:start}
+.keys{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.key-row{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.98rem}
+.key-row b{color:var(--ink);font-weight:650}
+kbd{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;padding:.5rem .7rem;min-width:44px;text-align:center}
+.honest{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--orange);padding:26px 28px}
+.honest h3{font-size:1.15rem;font-weight:850;font-style:italic;margin-bottom:.7rem}
+.honest p{margin:0 0 .8rem;color:var(--muted);line-height:1.66;font-size:.97rem}
+.honest p:last-child{margin-bottom:0}
+.honest b{color:var(--peach)}
+
+/* ---------- news (light cards, studio style) ---------- */
+.news{background:#171c22;padding:clamp(48px,7vw,84px) 0}
+.news-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:clamp(32px,5vw,52px)}
+.news-head h2{position:relative;padding-bottom:14px}
+.news-head h2::after{content:"";position:absolute;left:0;bottom:0;width:min(340px,80%);height:5px;background:#fff;
+  clip-path:polygon(0 30%,96% 0,100% 70%,4% 100%)}
+.news-head .lede{margin-top:16px}
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.news-card{background:var(--paper);color:var(--paper-ink);border-radius:14px;padding:18px 18px 24px;
+  display:flex;flex-direction:column;text-decoration:none;transition:transform .2s ease}
+.news-card:hover{transform:translateY(-4px)}
+.news-card img{width:100%;aspect-ratio:16/9.6;object-fit:cover;border-radius:8px;
+  clip-path:polygon(0 3%,98% 0,100% 95%,96% 100%,2% 97%,0 50%)}
+.news-card time{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;letter-spacing:.14em;
+  color:#5a6167;margin:18px 4px 8px;text-transform:uppercase}
+.news-card h3{font-size:1.22rem;font-weight:750;text-transform:none;line-height:1.3;margin:0 4px 10px}
+.news-card p{margin:0 4px;color:#454c52;line-height:1.6;font-size:.94rem}
+.news-card .more{margin:auto 4px 0;padding-top:22px;font-weight:850;letter-spacing:.16em;font-size:.8rem;text-transform:uppercase}
+.news-card .more i{font-style:normal;color:var(--orange-deep)}
+
+/* ---------- final CTA + orange band ---------- */
+.cta{background:#04070b;padding:clamp(64px,9vw,110px) 0;text-align:center;overflow:hidden;position:relative}
+.cta::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(46% 60% at 50% 110%,rgba(243,140,60,.22),transparent 70%)}
+.cta h2{position:relative;font-size:clamp(2.6rem,7vw,5.4rem);font-style:italic;font-weight:900;line-height:.98}
+.cta p{position:relative;color:var(--muted);line-height:1.65;max-width:52ch;margin:1.3rem auto 2.2rem;font-size:1.05rem}
+.cta .btn{position:relative}
+.band{background:var(--amber);color:#171006;padding:clamp(56px,8vw,92px) 0}
+.band .wrap{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.band h2{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05}
+.band h2 u{text-decoration-thickness:.07em;text-underline-offset:.14em}
+.band p{margin:.9rem 0 0;font-weight:550;color:rgba(23,16,6,.78);max-width:46ch;line-height:1.6}
+
+/* ---------- footer ---------- */
+footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
+.foot-top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;
+  padding-bottom:44px;border-bottom:1px solid var(--line)}
+.foot-logo b{display:block;font-style:italic;font-weight:900;font-size:clamp(3.4rem,8vw,5.6rem);line-height:.85;letter-spacing:-.04em}
+.foot-logo span{display:block;letter-spacing:.58em;font-weight:800;color:var(--peach);text-transform:uppercase;
+  font-size:.78rem;margin-top:.65rem}
+.foot-logo p{color:var(--faint);line-height:1.65;max-width:40ch;margin:1.1rem 0 0;font-size:.94rem}
+.socials{display:flex;gap:12px;padding-top:10px}
+.socials a{width:52px;height:52px;border-radius:50%;background:#fff;color:#0a0d10;display:grid;place-items:center;
+  text-decoration:none;transition:background .18s ease,transform .18s ease}
+.socials a:hover{background:var(--orange);transform:translateY(-2px)}
+.socials svg{width:23px;height:23px}
+.foot-nav{display:flex;flex-wrap:wrap;gap:10px 36px;padding:30px 0 8px}
+.foot-nav a{text-decoration:none;font-weight:750;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;padding:10px 0}
+.foot-nav a:hover{color:var(--peach)}
+.foot-small{display:flex;flex-wrap:wrap;gap:8px 30px;padding:6px 0 26px}
+.foot-small a,.foot-small span{font-family:"JetBrains Mono",monospace;font-size:.64rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--faint);text-decoration:none;padding:8px 0}
+.foot-small a:hover{color:var(--peach)}
+.copy{border-top:1px solid var(--line);padding:22px 0 calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;color:var(--faint);font-size:.82rem;line-height:1.7}
+.copy b{color:var(--muted)}
+
+/* reveal */
+.reveal{opacity:1;transform:none}
+
+@media (max-width:1020px){
+  .nav-links a:not(.play){display:none}
+  .burger{display:inline-flex}
+  .nav-links{padding-top:4px}
+  .chapters{grid-template-columns:repeat(2,1fr)}
+  .feat-grid,.mode-grid,.news-grid{grid-template-columns:repeat(2,1fr)}
+  .map-layout{grid-template-columns:1fr}
+  .map-list{flex-direction:row;flex-wrap:wrap}
+  .map-tab{flex:1 1 30%}
+  .map-stage{min-height:420px}
+}
+@media (max-width:760px){
+  .studio-grid,.story-head,.weapon-panel,.ctrl-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .stat{border-top:1px solid var(--line)}
+  .stat:nth-child(-n+3){border-top:0}
+  .stat:nth-child(4){border-left:0}
+  .feat-grid,.mode-grid,.news-grid,.chapters{grid-template-columns:1fr}
+  .g-shot,.g-half{grid-column:span 12;aspect-ratio:2/1}
+  .banner-card img{aspect-ratio:4/3.4}
+  .hero h1{font-size:clamp(6rem,34vw,10rem)}
+  .hero-sub{letter-spacing:.42em}
+  .hero-bar .wrap{flex-direction:column;align-items:flex-start;gap:8px}
+  .map-tab{flex:1 1 44%;padding:12px;gap:12px}
+  .map-tab img{width:64px}
+  .map-tab b{font-size:1rem}
+  .band .wrap{flex-direction:column;align-items:flex-start}
+  .nav-links a.play{display:none}
+  .logo-box b{font-size:1.3rem}
+  .hero-tag{font-size:.62rem;letter-spacing:.22em}
+  .kicker{letter-spacing:.26em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="NBS: Nine Blocks Silent — home">
+    <span class="logo-box"><b>NBS</b><span>Nine Blocks Silent</span></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#game">The Game</a>
+    <a href="#maps">Maps</a>
+    <a href="#weapons">Weapons</a>
+    <a href="#news">News</a>
+    <a href="#contact">Contact</a>
+    <a class="play" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M5 12h14M3 18h18"/></svg>
+    </button>
+  </nav>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+  <div class="menu-top">
+    <span class="logo-box"><b>NBS</b><span>Nine Blocks Silent</span></span>
+    <button class="burger" id="menuClose" aria-label="Close menu" style="display:inline-flex">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <nav>
+    <a href="#game"><span>01</span>The Game</a>
+    <a href="#maps"><span>02</span>Maps</a>
+    <a href="#weapons"><span>03</span>Weapons</a>
+    <a href="#modes"><span>04</span>Modes</a>
+    <a href="#news"><span>05</span>News</a>
+    <a href="#contact"><span>06</span>Contact</a>
+  </nav>
+  <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free Now →</a>
+</div>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <img class="hero-bg" src="media/asset-01.webp" alt="A lone soldier at a dusty electrical substation at dusk, key art for NBS: Nine Blocks Silent" fetchpriority="high">
+  <div class="hero-in">
+    <span class="hero-tag kicker"><i></i>Tactical first-person combat</span>
+    <h1>NBS</h1>
+    <div class="hero-sub">Nine Blocks Silent</div>
+    <p class="hero-line">Nine blocks went silent.<br><b>Shoot loud.</b></p>
+    <div class="hero-meta"><span>5 battlefields</span><span>6 weapons</span><span>Wave defense</span><span>4 story chapters</span></div>
+    <div class="hero-cta">
+      <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Now — Free →</a>
+      <a class="btn btn-ghost" href="#game">Explore the game</a>
+    </div>
+  </div>
+  <div class="hero-bar">
+    <div class="wrap">
+      <span><b>NBS Build 0.28.1</b> &nbsp;·&nbsp; Solo vs AI &nbsp;·&nbsp; Runs in your browser</span>
+      <span class="scroll-hint">Scroll
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v16m0 0l-6-6m6 6l6-6"/></svg>
+      </span>
+    </div>
+  </div>
+</section>
+
+
+<!-- SCREENSHOTS (real in-game captures) -->
+<section class="gallery" id="game" style="padding-top:clamp(40px,6vw,64px)">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin-bottom:clamp(24px,4vw,40px)">
+      <span class="kicker">Screenshots</span>
+      <h2>Straight from <em>the game.</em></h2>
+      <p class="lede">Chapter 01 in District 09 — M-60 out, tracers flying, extraction waiting. Tap any shot to view it big.</p>
+    </div>
+    <div class="gal-grid reveal">
+      <figure class="g-clip">
+        <video id="combatClip" src="media/district09.mp4" poster="media/district09.jpg" muted loop playsinline preload="none"
+          aria-label="Gameplay clip: first-person M-60 combat in District 09 during Chapter 01"></video>
+        <figcaption><b>Chapter 01</b> · District 09 combat</figcaption>
+        <button class="clip-toggle" id="clipToggle" type="button" aria-label="Pause combat clip">Pause</button>
+      </figure>
+      <button class="gal g-shot" data-cap="Extraction run — M-60, Chapter 01"><img src="media/asset-04.jpg" alt="First-person M-60 view in District 09: enemies by green containers, tracer fire crossing the street, extraction objective on the HUD" loading="lazy"><figcaption><b>Extraction run</b> · M-60</figcaption></button>
+      <button class="gal g-shot" data-cap="Hostile down — West Covered Route"><img src="media/asset-05.jpg" alt="First-person M-60 combat by the West Covered Route sign, hostile down for +100 with a tracer streaking past" loading="lazy"><figcaption><b>Hostile down</b> · +100</figcaption></button>
+      <button class="gal g-shot" data-cap="Cargo maze — Vanguard ahead"><img src="media/asset-06.jpg" alt="First-person view down a container lane in the cargo maze, a Vanguard enemy ahead and the M-60 raised" loading="lazy"><figcaption><b>Cargo maze</b> · Vanguard ahead</figcaption></button>
+      <button class="gal g-half" data-cap="The lobby — choose your battlefield"><img src="media/asset-07.jpg" alt="The NBS lobby: District 09 banner, five map cards, game mode and starting weapon panels" loading="lazy"><figcaption><b>The lobby</b> · In game</figcaption></button>
+      <button class="gal g-half g-title" data-cap="Title screen — Enter Lobby"><img src="media/asset-08.jpg" alt="The NBS title screen with Enter Lobby button" loading="lazy"><figcaption><b>Title screen</b> · In game</figcaption></button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Game numbers">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat"><b><span data-count="5">5</span></b><span>Battlefields</span></div>
+      <div class="stat"><b><span data-count="6">6</span></b><span>Weapons</span></div>
+      <div class="stat"><b><span data-count="4">4</span></b><span>Story chapters</span></div>
+      <div class="stat"><b><span data-count="40">40</span></b><span>Missions</span></div>
+      <div class="stat"><b><span data-count="247">247</span></b><span>Automated tests</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="story">
+  <div class="wrap">
+    <div class="story-head">
+      <div class="reveal">
+        <span class="kicker">The story</span>
+        <h2>The Black Signal<br>took <em>District 09.</em></h2>
+        <p class="lede" style="margin-top:1.1rem">One night, nine city blocks lost power, signal and sound. Nobody knows who sent the Black Signal. You go in alone, follow the relays, and bring the district back — one loud fight at a time.</p>
+      </div>
+      <div class="radio reveal" aria-label="Radio message from Mira">
+        <div class="who"><span>Radio · Mira — your handler</span><i aria-hidden="true"></i></div>
+        <p>“Pickup is hot — hostiles closing on the beacon. Hold your ground, I'm bringing you home.”</p>
+      </div>
+    </div>
+    <div class="chapters">
+      <article class="chapter reveal" data-n="01">
+        <span class="no">Chapter 01</span><h3>District 09</h3>
+        <p>The blackout starts here. Fight through silent streets to the relay terminal and learn what the signal does to people.</p>
+      </article>
+      <article class="chapter reveal" data-n="02">
+        <span class="no">Chapter 02</span><h3>Dry Dock</h3>
+        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p>
+      </article>
+      <article class="chapter reveal" data-n="03">
+        <span class="no">Chapter 03</span><h3>Redstone</h3>
+        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p>
+      </article>
+      <article class="chapter reveal" data-n="04">
+        <span class="no">Chapter 04</span><h3>Citadel</h3>
+        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- MAPS -->
+<section class="maps" id="maps">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">5 battlefields</span>
+      <h2>Pick your <em>ground.</em></h2>
+      <p class="lede">Five hand-built maps, five different fights. Tap a battlefield to watch it.</p>
+    </div>
+    <div class="map-layout reveal">
+      <div class="map-list" role="tablist" aria-label="Battlefields" id="mapList"></div>
+      <div class="map-stage" role="tabpanel" id="mapStage">
+        <figure class="map-clip">
+          <!-- src/poster are set by script from the map data below, so each
+               clip file is referenced once and loads only when it plays -->
+          <video id="mapClip" muted loop playsinline preload="none"
+            aria-label="Gameplay clip: combat in District 09"></video>
+          <figcaption id="mapClipCap"><b>District 09</b> · Combat</figcaption>
+          <button class="clip-toggle" id="mapClipToggle" type="button" aria-label="Play map combat clip">Play</button>
+        </figure>
+        <div class="map-info" aria-live="polite">
+          <span class="kicker" id="mapKicker"></span>
+          <h3 id="mapName"></h3>
+          <p id="mapDesc"></p>
+          <div class="map-tags" id="mapTags"></div>
+          <a class="btn btn-orange" style="margin-top:22px" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Scout it in the lobby →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEAPONS -->
+<section class="weapons" id="weapons">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">6 weapons</span>
+      <h2>The <em>armoury.</em></h2>
+      <p class="lede">Six weapons, six jobs. No filler guns, no fake scopes — every weapon earns its slot.</p>
+    </div>
+    <div class="weapon-tabs reveal" role="tablist" aria-label="Weapons" id="weaponTabs"></div>
+    <div class="weapon-panel reveal" role="tabpanel" aria-live="polite">
+      <div class="weapon-art" id="weaponArt" aria-hidden="true"></div>
+      <div>
+        <h3 id="weaponName"></h3>
+        <div class="weapon-role" id="weaponRole"></div>
+        <p id="weaponDesc"></p>
+        <div class="weapon-facts" id="weaponFacts"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODES -->
+<section class="modes" id="modes">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Ways to play</span>
+      <h2>One game.<br><em>Six ways in.</em></h2>
+    </div>
+    <div class="mode-grid">
+      <article class="mode reveal"><span class="no">Mode 01</span><span class="tag">Story</span>
+        <h3>Story Campaign</h3><p>Four chapters from District 09 to the Citadel, with Mira on the radio and the Black Signal getting louder.</p></article>
+      <article class="mode reveal"><span class="no">Mode 02</span><span class="tag">Endless</span>
+        <h3>Endless Frontline</h3><p>Capture zones under the beam, hold them against rising pressure, and see how long the line survives.</p></article>
+      <article class="mode reveal"><span class="no">Mode 03</span><span class="tag">Defense</span>
+        <h3>Wave Defense</h3><p>Pick your ground, guard the point, and break wave after wave. Simple rules, hard minutes.</p></article>
+      <article class="mode reveal"><span class="no">Mode 04</span><span class="tag">Daily</span>
+        <h3>Daily Challenge</h3><p>A fresh challenge every day. Same fight for everyone — compare your run and come back tomorrow.</p></article>
+      <article class="mode reveal"><span class="no">Mode 05</span><span class="tag">40 total</span>
+        <h3>40 Missions</h3><p>Short, sharp missions across all five battlefields. Perfect for one run or twenty.</p></article>
+      <article class="mode reveal"><span class="no">Mode 06</span><span class="tag">Training</span>
+        <h3>Combat Academy</h3><p>Learn movement, aiming, cover and zones before the real fight. New players start here, not in a menu.</p></article>
+    </div>
+    <div class="systems reveal">
+      <h3>Serious systems</h3>
+      <ul>
+        <li><b>Zone beacon</b> — capture zones fire a clear beam and ring, so you always know where the fight is.</li>
+        <li><b>Honest optics</b> — reflex sights zoom like reflex sights; only the M-14 carries a true 8× scope.</li>
+        <li><b>Enemies that watch</b> — patrols walk real routes with real vision cones. Break line of sight or go loud.</li>
+        <li><b>Extraction fights back</b> — a reserve wave rushes the pickup, so the last seconds are the loudest.</li>
+        <li><b>Spatial audio, subtitled radio</b> — sound is information, never a requirement.</li>
+        <li><b>Reduced-motion support</b> — camera shake and heavy motion can be turned down.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Image viewer">
+  <button class="lb-close" id="lbClose" aria-label="Close image">✕</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</div>
+
+<!-- CONTROLS -->
+<section class="controls">
+  <div class="wrap ctrl-grid">
+    <div class="reveal">
+      <span class="kicker">Controls</span>
+      <h2 style="margin:.9rem 0 1rem">Keyboard + mouse.<br><em>That's the game.</em></h2>
+      <p class="lede">NBS is built for keyboard and mouse first. If you have played any PC shooter, you already know how to play.</p>
+      <div class="keys" style="margin-top:26px">
+        <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span><b>Move</b> — and strafe between cover</span></div>
+        <div class="key-row"><kbd>Mouse</kbd><span><b>Aim</b> — reflex sight on right-click</span></div>
+        <div class="key-row"><kbd>Click</kbd><span><b>Fire</b> — loud, like the tagline says</span></div>
+        <div class="key-row"><kbd>Shift</kbd><span><b>Sprint</b> — cross open ground fast</span></div>
+      </div>
+    </div>
+    <div class="honest reveal">
+      <h3>The honest bit about touch</h3>
+      <p>Basic touch controls exist, so you can try NBS on a phone or tablet.</p>
+      <p>But <b>crouch and peek are keyboard-only for now</b>, and the full game is designed around a mouse. For the real fight, play on a computer.</p>
+      <p>No download, no account, no payment. Open the link, click <b>Enter Lobby</b>, and you are in.</p>
+      <a class="btn btn-orange" style="margin-top:14px" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Open the game →</a>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section class="news" id="news">
+  <div class="wrap">
+    <div class="news-head reveal">
+      <div>
+        <h2>Latest News</h2>
+        <p class="lede">Build notes, fixes and new features — straight from the frontline.</p>
+      </div>
+      <a class="btn btn-paper" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">More on GitHub</a>
+    </div>
+    <div class="news-grid">
+      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
+        <img src="media/asset-08.jpg" alt="NBS title screen with the Enter Lobby button" loading="lazy">
+        <time>24 Dec 2026 · Lobby</time>
+        <h3>New players now start with Story</h3>
+        <p>First visit, no saved choice? The lobby opens on Story with a START HERE tag, so Chapter 01 is the obvious first click. Returning players keep their last mode.</p>
+        <span class="more">Read more <i>▶</i></span>
+      </a>
+      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
+        <img src="media/asset-09.jpg" alt="District 09 in-game view banner from the lobby" loading="lazy">
+        <time>24 Dec 2026 · Maps</time>
+        <h3>Pick a map, play its chapter</h3>
+        <p>Every lobby banner is a real in-game capture, marked IN-GAME VIEW. In Story, picking Dry Dock, Redstone or Citadel now plays that chapter — later chapters stay locked until you clear the one before. Substation opens Endless.</p>
+        <span class="more">Read more <i>▶</i></span>
+      </a>
+      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
+        <img src="media/asset-07.jpg" alt="The NBS lobby with map cards, modes and starting weapons" loading="lazy">
+        <time>24 Dec 2026 · Fixes</time>
+        <h3>Faster loading, clearer zones, next-chapter flow</h3>
+        <p>The title button works while the engine loads behind it, zone beacons read clearly, and finishing a chapter flows into the next — with a reserve wave guarding extraction. 247/247 automated tests passing.</p>
+        <span class="more">Read more <i>▶</i></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta">
+  <div class="wrap reveal">
+    <span class="kicker" style="display:block;margin-bottom:1.2rem;position:relative">Free · No download · Solo vs AI</span>
+    <h2>Ready to<br>go loud?</h2>
+    <p>Nine blocks are silent and waiting. Open the game, enter the lobby, and take District 09 back — right from this browser.</p>
+    <a class="btn btn-paper" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener" style="font-size:.95rem;padding:1.2rem 2.4rem">Play NBS Free Now</a>
+  </div>
+</section>
+
+<!-- ORANGE BAND -->
+<section class="band" id="contact">
+  <div class="wrap reveal">
+    <div>
+      <h2>Get in touch<br><u>with the build</u></h2>
+      <p>Found a bug? Cleared Chapter 4? Want a map or weapon in the game? The whole project is open on GitHub — come and say it there.</p>
+    </div>
+    <a class="btn btn-black" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">GitHub — NBS</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-logo">
+        <b>NBS</b>
+        <span>Nine Blocks Silent</span>
+        <p>A free tactical first-person shooter for the browser, made solo in India by Rakesh Kumar.</p>
+      </div>
+      <div class="socials">
+        <a href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener" aria-label="NBS on GitHub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </a>
+        <a href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener" aria-label="Play NBS free">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+        </a>
+      </div>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="#game">The Game</a>
+      <a href="#maps">Maps</a>
+      <a href="#weapons">Weapons</a>
+      <a href="#modes">Modes</a>
+      <a href="#news">News</a>
+      <a href="#contact">Contact</a>
+      <a href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free</a>
+    </nav>
+    <div class="foot-small">
+      <a href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">Source code</a>
+      <a href="https://github.com/rakeshkumar0804" target="_blank" rel="noopener">Developer — Rakesh Kumar</a>
+      <span>Build 0.28.1</span>
+      <span>Keyboard + mouse recommended</span>
+      <span>Basic touch supported</span>
+    </div>
+    <div class="copy">
+      <b>NBS: Nine Blocks Silent</b> © 2026 Rakesh Kumar. Free to play in your browser — no download, no account.<br>
+      Nine blocks went silent. Shoot loud.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* nav background */
+  var nav = document.getElementById("nav");
+  function onScroll(){ nav.classList.toggle("scrolled", window.scrollY > 40); }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+  /* mobile menu */
+  var menu = document.getElementById("menu"), burger = document.getElementById("burger");
+  function setMenu(open){
+    menu.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  burger.addEventListener("click", function(){ setMenu(true); });
+  document.getElementById("menuClose").addEventListener("click", function(){ setMenu(false); });
+  menu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ setMenu(false); }); });
+
+  /* reveal on scroll */
+  var revealEls = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* counters show their final values immediately */
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    el.textContent = el.getAttribute("data-count");
+  });
+
+  /* ---------- maps ---------- */
+  /* District's clip is the gallery clip above: reuse that one file and its
+     poster instead of referencing copies of them again here. */
+  var galleryClip = document.getElementById("combatClip");
+  var MAPS = [
+    {name:"District 09", sub:"Blackout streets",
+     kicker:"Battlefield 01 · Chapter 01",
+     desc:"Nine silent blocks, burnt cars and one relay that still hums. Tight streets, short fights, and a zone beam you can see from anywhere in the district.",
+     tags:["Close quarters","Zone capture","Relay terminal"],
+     clip:galleryClip.getAttribute("src"), poster:galleryClip.getAttribute("poster")},
+    {name:"Dry Dock", sub:"Ship hull & cranes",
+     kicker:"Battlefield 02 · Chapter 02",
+     desc:"A ship on blocks, cranes overhead and containers stacked into a maze. Fight under the hull, or take the high ground and own the dock floor.",
+     tags:["Vertical fights","Container maze","Long dock floor"],
+     clip:"media/drydock.mp4", poster:"media/drydock.jpg"},
+    {name:"Redstone", sub:"Red rock canyon",
+     kicker:"Battlefield 03 · Chapter 03",
+     desc:"Red cliffs and long, honest sightlines. The M-14 earns its keep here — but the patrols know every rock you would hide behind.",
+     tags:["Long range","Canyon walls","Marksman ground"],
+     clip:"media/redstone.mp4", poster:"media/redstone.jpg"},
+    {name:"Citadel", sub:"The final fortress",
+     kicker:"Battlefield 04 · Chapter 04",
+     desc:"The source of the Black Signal. Watchtowers, one courtyard, one extraction beacon — and a reserve force that does not want you to leave.",
+     tags:["Final chapter","Extraction hold","Watchtowers"],
+     clip:"media/citadel.mp4", poster:"media/citadel.jpg"},
+    {name:"Substation", sub:"Transformers & dust",
+     kicker:"Battlefield 05 · Power grid",
+     desc:"Transformers, insulators and steel towers in orange dust. Every lane is a sightline, every box of cover hums with power.",
+     tags:["Open lanes","Hard cover","Dusk light"],
+     clip:"media/substation.mp4", poster:"media/substation.jpg"}
+  ];
+  var mapList = document.getElementById("mapList");
+  var mapKicker = document.getElementById("mapKicker"),
+      mapName = document.getElementById("mapName"), mapDesc = document.getElementById("mapDesc"),
+      mapTags = document.getElementById("mapTags");
+  var mapClip = document.getElementById("mapClip"),
+      mapClipCap = document.getElementById("mapClipCap"),
+      mapClipToggle = document.getElementById("mapClipToggle");
+  var mapUserPaused = false, currentMap = -1, pendingMapClip = "";
+  /* The map clip's src is only assigned when it is about to play (tab tap,
+     Play button, or scrolling into view), so no map video downloads up front. */
+  function playMapClip(){
+    if (pendingMapClip && mapClip.getAttribute("src") !== pendingMapClip) {
+      mapClip.src = pendingMapClip;
+    }
+    var p = mapClip.play();
+    if (p && p.catch) p.catch(function(){});
+  }
+  function syncMapToggle(){
+    var playing = mapClip && !mapClip.paused && !mapClip.ended;
+    mapClipToggle.textContent = playing ? "Pause" : "Play";
+    mapClipToggle.setAttribute("aria-label", (playing ? "Pause " : "Play ") + MAPS[Math.max(currentMap,0)].name + " combat clip");
+  }
+  var mapBtns = MAPS.map(function(m, i){
+    var b = document.createElement("button");
+    b.className = "map-tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.setAttribute("aria-label", m.name + " — " + m.sub);
+    b.innerHTML = '<img src="' + m.poster + '" alt="" loading="lazy"><span><span class="n">0' + (i+1) + '</span><br><b>' + m.name + '</b><small>' + m.sub + '</small></span><span class="arr">\u2192</span>';
+    b.addEventListener("click", function(){ selectMap(i, true); });
+    mapList.appendChild(b);
+    return b;
+  });
+  function selectMap(i, playIt){
+    var m = MAPS[i];
+    mapBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    mapKicker.textContent = m.kicker;
+    mapName.textContent = m.name;
+    mapDesc.textContent = m.desc;
+    mapTags.innerHTML = m.tags.map(function(t){ return "<span>" + t + "</span>"; }).join("");
+    if (i !== currentMap) {
+      currentMap = i;
+      mapClip.pause();
+      pendingMapClip = m.clip;
+      if (mapClip.getAttribute("src") && mapClip.getAttribute("src") !== m.clip) {
+        mapClip.removeAttribute("src");
+        mapClip.load();
+      }
+      mapClip.poster = m.poster;
+      mapClip.setAttribute("aria-label", "Gameplay clip: combat in " + m.name);
+      mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 Combat";
+      syncMapToggle();
+    }
+    if (playIt && !reduced) {
+      mapUserPaused = false;
+      playMapClip();
+    }
+  }
+  selectMap(0, false);
+  if (mapClip && mapClipToggle) {
+    mapClip.addEventListener("play", syncMapToggle);
+    mapClip.addEventListener("pause", syncMapToggle);
+    mapClipToggle.addEventListener("click", function(){
+      if (mapClip.paused) { mapUserPaused = false; playMapClip(); }
+      else { mapUserPaused = true; mapClip.pause(); }
+    });
+    if (!reduced && "IntersectionObserver" in window) {
+      var mapIo = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting && !mapUserPaused) { playMapClip(); }
+          else if (!e.isIntersecting) { mapClip.pause(); }
+        });
+      }, {threshold:.35});
+      mapIo.observe(mapClip);
+    }
+    syncMapToggle();
+  }
+
+  /* only one clip plays at a time */
+  document.querySelectorAll("video").forEach(function(v){
+    v.addEventListener("play", function(){
+      document.querySelectorAll("video").forEach(function(o){ if (o !== v && !o.paused) o.pause(); });
+    });
+  });
+
+  /* ---------- weapons ---------- */
+  function gun(body){ return '<svg viewBox="0 0 560 180" fill="currentColor" aria-hidden="true">' + body + '</svg>'; }
+  var WEAPONS = [
+    {name:"K-30", role:"Assault rifle · Reflex sight", sub:"Rifle",
+     desc:"The rifle you will live with. Balanced at every range, honest reflex sight, and enough punch to clear a street in District 09 without thinking twice.",
+     facts:["All ranges","Reflex sight","Full auto"],
+     art:gun('<path d="M30 78h300l70-8v16l-58 8h60v14h-88l-6 44h-34l8-44H150l-14 52h-36l12-52H60l-8 30H22l8-30H30Z"/><rect x="196" y="52" width="52" height="22" rx="4"/><rect x="404" y="80" width="96" height="12"/><rect x="492" y="76" width="34" height="20" rx="3"/>')},
+    {name:"V-9", role:"SMG · Reflex sight", sub:"SMG",
+     desc:"Fast feet, faster fire. The V-9 is built for container lanes and stairwells — get close, stay moving, and end the fight before it starts.",
+     facts:["Close range","Very fast fire","Light & quick"],
+     art:gun('<path d="M70 80h240l44-6v14l-36 6h30v14h-70l-4 40h-32l6-40H150l-10 44h-34l8-44H84l-6 26H48l6-26H70Z"/><rect x="176" y="56" width="44" height="20" rx="4"/><rect x="352" y="82" width="86" height="11"/><rect x="432" y="78" width="30" height="19" rx="3"/>')},
+    {name:"B-8", role:"Shotgun · Pump action", sub:"Shotgun",
+     desc:"One pump, one problem solved. The B-8 owns doorways and dock corners — if an enemy is close enough to see the barrel, they are already done.",
+     facts:["Point blank","Pump action","Huge stopping power"],
+     art:gun('<path d="M26 82h210l120-6v16l-104 6h44v14H170l-12 40h-36l10-40H64l-8 28H26l8-28h-8Z"/><rect x="238" y="104" width="120" height="20" rx="9"/><rect x="360" y="78" width="150" height="13"/><rect x="504" y="74" width="30" height="21" rx="3"/>')},
+    {name:"M-14", role:"Marksman rifle · True 8× scope", sub:"Marksman",
+     desc:"The only true scope in the game — a real 8×. On Redstone's cliffs the M-14 turns a patrol into a memory before they hear the shot.",
+     facts:["Long range","8× scope","High damage"],
+     art:gun('<path d="M20 84h290l64-6v14l-52 7h54v13h-84l-6 40h-32l7-40H150l-13 48h-34l11-48H52l-7 28H16l7-28h-3Z"/><rect x="196" y="44" width="96" height="26" rx="13"/><rect x="228" y="70" width="14" height="14"/><rect x="380" y="82" width="140" height="10"/><rect x="514" y="78" width="28" height="18" rx="3"/>')},
+    {name:"M-60", role:"LMG · Reflex sight", sub:"LMG",
+     desc:"A wall of fire with a trigger. Hold the zone, hold the beacon, hold the whole street — the M-60 does not run dry when it matters.",
+     facts:["Suppression","Huge magazine","Zone holding"],
+     art:gun('<path d="M24 76h320l58-7v16l-46 7h52v15H300l-8 48h-38l10-48H150l-14 54h-38l13-54H58l-9 32H18l9-32h-3Z"/><rect x="200" y="50" width="54" height="22" rx="4"/><rect x="150" y="108" width="66" height="34" rx="6"/><rect x="412" y="80" width="96" height="13"/><rect x="502" y="76" width="32" height="21" rx="3"/>')},
+    {name:"P-9", role:"Sidearm · Suppressed", sub:"Sidearm",
+     desc:"Quiet, quick and always there. The suppressed P-9 is for silent blocks and empty magazines — the shot nobody hears, until it is too late.",
+     facts:["Suppressed","Fast draw","Last resort"],
+     art:gun('<path d="M120 74h210v26h-96l-14 66h-58l16-66h-58Z"/><rect x="196" y="52" width="40" height="20" rx="4"/><rect x="330" y="78" width="130" height="19" rx="9"/><rect x="452" y="74" width="26" height="27" rx="4"/>')}
+  ];
+  var wTabs = document.getElementById("weaponTabs");
+  var wArt = document.getElementById("weaponArt"), wName = document.getElementById("weaponName"),
+      wRole = document.getElementById("weaponRole"), wDesc = document.getElementById("weaponDesc"),
+      wFacts = document.getElementById("weaponFacts");
+  var wBtns = WEAPONS.map(function(w, i){
+    var b = document.createElement("button");
+    b.className = "w-tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.innerHTML = w.name + "<small>" + w.sub + "</small>";
+    b.addEventListener("click", function(){ selectWeapon(i); });
+    wTabs.appendChild(b);
+    return b;
+  });
+  function selectWeapon(i){
+    var w = WEAPONS[i];
+    wBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    wArt.innerHTML = w.art;
+    wName.textContent = w.name;
+    wRole.textContent = w.role;
+    wDesc.textContent = w.desc;
+    wFacts.innerHTML = w.facts.map(function(f){ return "<span>" + f + "</span>"; }).join("");
+  }
+  selectWeapon(0);
+
+  /* ---------- combat clip: plays only while on screen ---------- */
+  var clip = document.getElementById("combatClip"), clipToggle = document.getElementById("clipToggle");
+  if (clip && clipToggle) {
+    var userPaused = false;
+    function syncToggle(){
+      var playing = !clip.paused && !clip.ended;
+      clipToggle.textContent = playing ? "Pause" : "Play";
+      clipToggle.setAttribute("aria-label", (playing ? "Pause" : "Play") + " combat clip");
+    }
+    clip.addEventListener("play", syncToggle);
+    clip.addEventListener("pause", syncToggle);
+    clipToggle.addEventListener("click", function(){
+      if (clip.paused) { userPaused = false; var p = clip.play(); if (p && p.catch) p.catch(function(){}); }
+      else { userPaused = true; clip.pause(); }
+    });
+    if (reduced) {
+      clipToggle.textContent = "Play";
+      clipToggle.setAttribute("aria-label", "Play combat clip");
+    } else if ("IntersectionObserver" in window) {
+      var clipIo = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting && !userPaused) { clip.play().catch(function(){}); }
+          else if (!e.isIntersecting) { clip.pause(); }
+        });
+      }, {threshold:.35});
+      clipIo.observe(clip);
+    }
+    /* no IntersectionObserver: leave the poster up until Play is tapped,
+       so the clip never downloads before it is wanted */
+    syncToggle();
+  }
+
+  /* ---------- lightbox ---------- */
+  var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
+  function closeLb(){ lb.classList.remove("open"); document.body.style.overflow = ""; }
+  document.querySelectorAll(".gal").forEach(function(g){
+    g.addEventListener("click", function(){
+      var img = g.querySelector("img");
+      lbImg.src = img.src; lbImg.alt = img.alt;
+      lbCap.textContent = g.getAttribute("data-cap") || "";
+      lb.classList.add("open"); document.body.style.overflow = "hidden";
+    });
+  });
+  document.getElementById("lbClose").addEventListener("click", closeLb);
+  lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ closeLb(); setMenu(false); }
+  });
+})();
+</script>
+</body>
+</html>
