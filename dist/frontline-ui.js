@@ -41,12 +41,12 @@ export function createFrontlineUI({map,getGame,getMode,onOpen,onResume,onBank,on
  const initial=resolveInitialMode({requestedMode,mapId:map.id,savedMode,returning});
  // Debug aid: lets a fresh-browser retest prove which branch fired.
  const reason=fresh?'fresh simulation':requestedMode?'explicit ?mode= link':savedMode?'remembered choice':returning?'returning progress':'first visit';
- if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'34.7'};
+ if(typeof window!=='undefined')window.__nbsInitialMode={...initial,requestedMode,savedMode,returning,fresh,reason,version:'34.8'};
  console.info('[NBS] initial mode',initial.mode,'startHere',initial.startHere,'reason:',reason);
  if(params.get('debug')==='1'&&typeof document!=='undefined'&&document.body){
   const badge=document.createElement('div');
   badge.className='nbs-debug-badge';
-  badge.textContent=`DEBUG v34.7 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
+  badge.textContent=`DEBUG v34.8 initial=${initial.mode} startHere=${initial.startHere} reason=${reason} saved=${savedMode} returning=${returning} requested=${requestedMode} fresh=${fresh}`;
   badge.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:#000c;color:#ffd9b8;font:12px monospace;padding:6px 8px;border:1px solid #f3b27e;pointer-events:none';
   document.body.appendChild(badge);
  }

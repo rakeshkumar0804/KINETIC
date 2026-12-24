@@ -1,7 +1,7 @@
 // A readable combat landmark, built around the same solid bounds as the simulation.
-import {COVER} from './world.js?v=31.6';
-export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat}){
- const furnace=COVER.find(c=>c.kind==='furnace'),{x,z,w,d,h}=furnace;
+import {COVER as G_COVER} from './world.js?v=31.6';
+export function buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,cover=G_COVER}){
+ const furnace=cover.find(c=>c.kind==='furnace'),{x,z,w,d,h}=furnace;
  mat('firebrick','#80624d',.04,.96);mat('furnaceSteel','#353c3e',.3,.65);mat('furnaceGlow','#ff9c43',.05,.7,'#ff741e',3.2);mat('servicePaint','#3f777c',.12,.8);
  box(x,h/2,z,w,h,d,materials.firebrick);
  // Armoured corners and recessed furnace doors stay inside the collision footprint.

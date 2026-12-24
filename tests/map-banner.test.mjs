@@ -71,3 +71,26 @@ test('lobby preview uses the banner renderer, not the stretched thumbnail',()=>{
  assert.ok(game.includes('bannerCache'),'rendered once per map, cached');
  assert.ok(!game.includes("querySelector('.selected canvas')"),'capture fallback no longer stretches thumbnail');
 });
+
+// Rakesh screenshots 2026-12-24 19:11 IST: 34.7 canvas previews still flat/
+// blocky/dark beside District 09's real in-game view. Previews must be real
+// captures: each non-loaded map's actual builder rendered offscreen at idle
+// into an isolated scene, canvas banner only as instant fallback.
+test('map previews are real builder captures, isolated from the loaded game',()=>{
+ const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');
+ const level=readFileSync(new URL('../dist/level.js',import.meta.url),'utf8');
+ const expedition=readFileSync(new URL('../dist/expedition-view.js',import.meta.url),'utf8');
+ assert.match(game,/function captureMapPreview\(id\)/);
+ assert.match(game,/buildDistrict\(args\).*buildCitadel\(args\).*buildSubstation\(args\).*buildExpedition\(args\)/s);
+ assert.match(game,/const mats=\{\}/,'isolated preview materials, loaded game untouched');
+ assert.match(game,/layout:MAP_LAYOUTS\[id\],mapId:id/);
+ assert.match(game,/if\(mode==='play'\)\{setTimeout\(step,1500\);return;\}/,'never captures during gameplay');
+ assert.match(game,/requestIdleCallback\(run/,'one map per idle slice');
+ assert.match(game,/o\.geometry\?\.dispose/,'preview scene disposed after capture');
+ assert.match(game,/drawMapBanner\(c,MAP_LAYOUTS\[id\]/,'canvas fallback retained');
+ assert.match(game,/nbs-map-capture-34\.8-/,'captures persist versioned in localStorage');
+ const lobby=readFileSync(new URL('../dist/lobby.js',import.meta.url),'utf8');
+ assert.match(lobby,/preview\?\.captured\?'IN-GAME VIEW'/,'real capture badge, PREVIEW only for fallback art');
+ assert.match(level,/export function buildDistrict\(args\)/);
+ assert.match(expedition,/layout\?\.COVER\|\|G_COVER/,'expedition builder accepts a non-loaded layout');
+});

@@ -4,18 +4,24 @@ import {buildTrainingGround} from './training-view.js?v=33.5';
 import {buildCombatAcademy} from './combat-training-view.js?v=33.5';
 import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
-import {ARENA,COVER,PLATFORMS,RAMPS,ROOFS} from './world.js?v=31.6';
-import {buildFoundry} from './foundry.js?v=31.6';
-import {buildEnvironment} from './environment.js?v=31.6';
+import {ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS} from './world.js?v=31.6';
+import {buildFoundry} from './foundry.js?v=34.8';
+import {buildEnvironment} from './environment.js?v=34.8';
 import {MAP} from './world.js?v=31.6';
-import {buildExpedition} from './expedition-view.js?v=33.3';
+import {buildExpedition} from './expedition-view.js?v=34.8';
 export function buildLevel(args){
  if(MAP.combatTraining)return buildCombatAcademy(args);
  if(MAP.training)return buildTrainingGround(args);
  if(MAP.id==='citadel')return buildCitadel(args);
  if(MAP.id==='substation')return buildSubstation(args);
  if(MAP.id!=='district')return buildExpedition(args);
- const {THREE,scene,box,cylinder,ring,label,mat,materials,rotors,hazardMat}=args;
+ return buildDistrict(args);
+}
+// Exported so the lobby can render a real preview capture of District 09
+// while another map is loaded; layout defaults to the loaded map's data.
+export function buildDistrict(args){
+ const {THREE,scene,box,cylinder,ring,label,mat,materials,rotors,hazardMat,layout}=args;
+ const ARENA=layout?.ARENA||G_ARENA,COVER=layout?.COVER||G_COVER,PLATFORMS=layout?.PLATFORMS||G_PLATFORMS,RAMPS=layout?.RAMPS||G_RAMPS,ROOFS=layout?.ROOFS||G_ROOFS;
  const existing=new Set(scene.children);
  scene.add(new THREE.HemisphereLight('#a9c5d4','#514637',1.35));
  const sun=new THREE.DirectionalLight('#ffd09b',3.6);sun.position.set(-52,42,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-72,right:72,top:78,bottom:-78,near:1,far:180});sun.shadow.bias=-.0003;sun.shadow.normalBias=.055;scene.add(sun,sun.target);
@@ -61,8 +67,8 @@ export function buildLevel(args){
  for(const r of [{x:-34,z:-23,y:6.2},{x:36,z:-37,y:6.7},{x:0,z:-10,y:4.9}]){box(r.x,r.y,r.z,3,.08,.6,materials.light);const light=new THREE.PointLight('#ffd3a2',14,14,2);light.position.set(r.x,r.y-.7,r.z);scene.add(light);}
  // Relay turbine stays animated; other repeated boxes are instanced below.
  const fanRoot=new THREE.Group();fanRoot.position.set(0,3.8,-15.65);scene.add(fanRoot);ring(0,0,.1,.9,.1,materials.edge,fanRoot);const fan=new THREE.Group();fanRoot.add(fan);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,b=box(-Math.sin(a)*.45,Math.cos(a)*.45,0,.23,.6,.08,materials.pale,fan);b.rotation.z=a+.35;}rotors.push(fan);
- buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat});
- const environment=buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials});
+ buildFoundry({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,cover:COVER});
+ const environment=buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials,cover:COVER,roofs:ROOFS});
  // Thin road/paint layers receive building shadows but must not shadow each other.
  scene.traverse(o=>{if(o.isMesh&&o.parent===scene&&o.geometry.type==='BoxGeometry'&&o.position.y<.1&&o.scale.y<=.55)o.castShadow=false;});
  // Keep a larger, denser map inexpensive: shared geometry is drawn in batches.

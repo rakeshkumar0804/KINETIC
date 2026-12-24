@@ -2,12 +2,12 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=34.7';
-import {createLobbyUI} from './lobby.js?v=34.7';
+import {createLobbyUI} from './lobby.js?v=34.8';
 import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.6';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=34.6';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.7';
+import {createFrontlineUI} from './frontline-ui.js?v=34.8';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -28,7 +28,10 @@ import {updateObjectiveUI,drawObjectiveMap} from './objective-ui.js?v=33.5';
 import { SPAWNS } from './world.js?v=31.6';
 import * as THREE from './vendor/three.module.js';
 import { RULES, ARENA, COVER, ZONES, PLATFORMS, RAMPS, floorHeight, zoneAt, MISSIONS, WEAPONS, weaponById, currentWeapon, currentMission, advanceMission, switchWeapon, createGame, step, shoot, reload, dash, heal, throwSmoke, throwFrag, resupply, nearbySupply, nearbyObjective, objectiveGoal, traceShot, worldDistance, direction, eye, lineOfSight } from './engine.js?v=33.5';
-import { buildLevel } from './level.js?v=33.5';
+import { buildLevel,buildDistrict } from './level.js?v=34.8';
+import {buildExpedition} from './expedition-view.js?v=34.8';
+import {buildCitadel} from './citadel-view.js?v=33.5';
+import {buildSubstation} from './substation-view.js?v=33.5';
 import {buildBallistics} from './ballistics-view.js?v=31.6';
 import { CombatAudio,acousticSpace } from './audio.js?v=31.6';
 import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=32.5';
@@ -95,8 +98,12 @@ const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
 const MAP_LAYOUTS={district:districtLayout,harbor:HARBOR,quarry:QUARRY,citadel:CITADEL,substation:SUBSTATION};
-const bannerCache=new Map();
+const bannerCache=new Map(),capturedPreviews=new Set();
+// Real captures persist across visits (versioned; ~100KB WebP each).
+for(const m of MAPS){try{const saved=localStorage.getItem('nbs-map-capture-34.8-'+m.id);if(saved&&saved.startsWith('data:image/')){bannerCache.set(m.id,saved);capturedPreviews.add(m.id);}}catch{}}
 function mapBanner(id){
+ // Instant fallback: canvas scene from layout data. A real in-game capture
+ // (captureMapPreview, idle-scheduled) replaces it as soon as it renders.
  if(!bannerCache.has(id)){
   try{
    const c=document.createElement('canvas');c.width=1600;c.height=560;
@@ -106,7 +113,66 @@ function mapBanner(id){
  }
  return bannerCache.get(id);
 }
-const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,getStartHere:()=>frontlineUI.options().startHere,sound,getMapPreview:mapBanner,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
+// Real preview captures: build each non-loaded map's actual world in an
+// isolated scene (own materials/helpers, so the loaded game is untouched),
+// render it from the same authored camera as the loaded-map capture, keep
+// the image, dispose everything. One map per idle slice, never during play.
+function captureMapPreview(id){
+ const map=MAPS.find(m=>m.id===id);if(!map||capturedPreviews.has(id))return;
+ const previewScene=new THREE.Scene();
+ previewScene.background=new THREE.Color('#7e8585');previewScene.fog=new THREE.FogExp2('#7e8585',.008);
+ const mats={};
+ const pmat=(name,color,metalness=.1,roughness=.7,emissive=null,intensity=1)=>mats[name]=new THREE.MeshStandardMaterial({color,metalness,roughness,...(emissive?{emissive,emissiveIntensity:intensity}:{})});
+ pmat('steel','#46545b',.25,.72);pmat('dark','#263238',.18,.7);pmat('edge','#7d8989',.35,.55);pmat('wall','#b5b1a2',.05,.95);
+ pmat('floor','#a3a59a',.05,.94);pmat('light','#f3f4c1',.1,.45,'#f3f4c1',3);
+ pmat('lime','#d6fa7c',.35,.4,'#b9eb67',2);pmat('orange','#de8644',.4,.55,'#c56c30',.35);pmat('red','#ee603b',.25,.6,'#ff5734',2);
+ pmat('teal','#9fe3cf',.3,.35,'#94d9be',1.6);pmat('pale','#aab6a0',.35,.6);pmat('black','#0c1712',.3,.8);
+ const unitBox=new THREE.BoxGeometry(1,1,1);
+ const pbox=(x,y,z,w,h,d,material=mats.steel,parent=previewScene)=>{const o=new THREE.Mesh(unitBox,material);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+ const pcyl=(x,y,z,r,height,material=mats.steel,parent=previewScene,segments=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,height,segments),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
+ const pring=(x,y,z,r,t,material,parent=previewScene)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,40),material);o.position.set(x,y,z);parent.add(o);return o;};
+ const plabel=(text,x,y,z,w=4,h=.65,color='#dbe6c9',bg=null,size=70)=>{
+  const c=document.createElement('canvas');c.width=1024;c.height=Math.max(96,Math.round(1024*h/w));const ctx=c.getContext('2d');
+  if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);}ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`bold ${size}px Arial`;ctx.fillText(text,512,c.height/2);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const geo=new THREE.PlaneGeometry(w,h),m=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.FrontSide});
+  const g=new THREE.Group();const front=new THREE.Mesh(geo,m);const back=new THREE.Mesh(geo,m);back.rotation.y=Math.PI;back.position.z=-.02;g.add(front,back);g.position.set(x,y,z);previewScene.add(g);return g;
+ };
+ const args={THREE,scene:previewScene,box:pbox,cylinder:pcyl,ring:pring,label:plabel,mat:pmat,materials:mats,rotors:[],hazardMat:new THREE.MeshStandardMaterial({color:'#a9b58b',roughness:.85}),layout:MAP_LAYOUTS[id],mapId:id};
+ const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio();
+ try{
+  const built=id==='district'?buildDistrict(args):id==='citadel'?buildCitadel(args):id==='substation'?buildSubstation(args):buildExpedition(args);
+  const view=map.camera,previewCamera=new THREE.PerspectiveCamera(63,2.7,.045,420);
+  previewCamera.position.set(view.x,view.y,view.z);previewCamera.lookAt(view.tx,view.ty,view.tz);
+  built?.environment?.update?.(0,previewCamera,false);
+  renderer.setPixelRatio(1);renderer.setSize(1080,400,false);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
+  renderer.render(previewScene,previewCamera);
+  const shot=canvas.toDataURL('image/webp',.88);
+  bannerCache.set(id,shot);
+  capturedPreviews.add(id);
+  try{localStorage.setItem('nbs-map-capture-34.8-'+id,shot);}catch{}
+  if(mode==='menu')lobby.render();
+ }catch{/* canvas fallback already cached */}
+ finally{
+  renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);shadowBudget.invalidate();
+  previewScene.traverse(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];for(const m of ms){m.map?.dispose?.();m.bumpMap?.dispose?.();m.dispose?.();}});
+ }
+}
+let previewQueue=null;
+function scheduleMapPreviews(){
+ if(previewQueue||MAP.training||MAP.combatTraining)return;
+ previewQueue=MAPS.map(m=>m.id).filter(id=>id!==MAP.id);
+ const step=()=>{
+  if(!previewQueue.length)return;
+  if(mode==='play'){setTimeout(step,1500);return;} // never hitch gameplay
+  const id=previewQueue.shift();
+  const run=()=>{captureMapPreview(id);setTimeout(step,350);};
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:2500});else setTimeout(run,350);
+ };
+ setTimeout(step,600);
+}
+const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,getStartHere:()=>frontlineUI.options().startHere,sound,getMapPreview:id=>({src:mapBanner(id),captured:capturedPreviews.has(id)}),onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
 let introTracerAt=0,introLight=null;
 function populateIntroSquad(){
  if(MAP.training||MAP.combatTraining||game.enemies.length>=10)return;
@@ -121,7 +187,7 @@ function populateIntroSquad(){
  }
 }
 let lobbyBootDone=false;
-function ensureLobbyBoot(){if(lobbyBootDone)return;lobbyBootDone=true;renderMapPicker();renderMenu();captureLobbyMap();}
+function ensureLobbyBoot(){if(lobbyBootDone)return;lobbyBootDone=true;renderMapPicker();renderMenu();captureLobbyMap();scheduleMapPreviews();}
 const opening=createOpening({settings,sound,onEnableAudio:enabled=>setAudio(enabled),onBegin:()=>{ensureLobbyBoot();lobby.close(false);populateIntroSquad();mode='opening';$('menu').hidden=true;},onEnd:()=>{ensureLobbyBoot();mode='menu';$('menu').hidden=false;lastFrameTime=performance.now();lobby.render();$('start').focus();}});
 const keys=new MovementInput(),bots=new Map(),drops=new Map(),rotors=[],cacheMeshes=new Map(),barrelMeshes=new Map();
 const temp=new THREE.Vector3(),temp2=new THREE.Vector3(),muzzleWorld=new THREE.Vector3();
@@ -621,7 +687,8 @@ function captureLobbyMap(){
   playerView.hide();const view=MAP.camera;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.aspect=2.7;camera.updateProjectionMatrix();
   renderer.setPixelRatio(1);renderer.setSize(1080,400,false);renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
   environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderFrame();
-  const img=$('lobby-map-preview');img.dataset.capturedSrc=canvas.toDataURL('image/webp',.88);img.dataset.capturedBadge='IN-GAME VIEW';
+  const img=$('lobby-map-preview'),shot=canvas.toDataURL('image/webp',.88);img.dataset.capturedSrc=shot;img.dataset.capturedBadge='IN-GAME VIEW';
+  bannerCache.set(MAP.id,shot);capturedPreviews.add(MAP.id);try{localStorage.setItem('nbs-map-capture-34.8-'+MAP.id,shot);}catch{}
  }catch{
   const banner=mapBanner(MAP.id);
   if(banner){const img=$('lobby-map-preview');img.dataset.capturedSrc=banner;img.dataset.capturedBadge='MAP OVERVIEW';}

@@ -106,16 +106,17 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   $('lobby-map-description').textContent=bannerLine(sel,run);
   const hero=$('lobby-map-preview'),badge=document.querySelector('.map-hero-badge');
   if(previewing){
-   // Wide banner scene rendered from layout data (cached by caller), never
-   // the small card thumbnail stretched across the hero.
-   const banner=getMapPreview?.(sel.id);
-   if(banner){hero.src=banner;hero.alt=sel.name+' overview';hero.hidden=false;}
+   // Real in-game capture of that map once rendered (idle, cached by
+   // caller); until then a wide canvas scene from layout data. Never the
+   // small card thumbnail stretched across the hero.
+   const preview=getMapPreview?.(sel.id),banner=typeof preview==='string'?preview:preview?.src;
+   if(banner){hero.src=banner;hero.alt=sel.name+(preview?.captured?' arena, captured from the game':' overview');hero.hidden=false;}
    else{
     const card=[...$('map-options').querySelectorAll('a')].find(a=>(a.dataset.map||new URL(a.href).searchParams.get('map'))===sel.id);
     const thumb=card?.querySelector('canvas');
     if(thumb){hero.src=thumb.toDataURL();hero.alt=sel.name+' layout';hero.hidden=false;}
    }
-   if(badge)badge.textContent=story?'PREVIEW':'MAP OVERVIEW';
+   if(badge)badge.textContent=preview?.captured?'IN-GAME VIEW':story?'PREVIEW':'MAP OVERVIEW';
   }else if(hero.dataset.capturedSrc){
    hero.src=hero.dataset.capturedSrc;hero.alt=map.name+' arena, captured from the game';hero.hidden=false;
    if(badge)badge.textContent=hero.dataset.capturedBadge||'IN-GAME VIEW';

@@ -2,11 +2,14 @@ import {batchMeshSiblings} from './render-budget.js?v=31.6';
 import {buildRamp} from './terrain-view.js?v=31.6';
 import {coverVolumes} from './terrain.js?v=31.6';
 import {buildRockMesh} from './rock-view.js?v=31.6';
-import {MAP,ARENA,COVER,PLATFORMS,RAMPS,ROOFS,ZONES} from './world.js?v=31.6';
+import {MAP,ARENA as G_ARENA,COVER as G_COVER,PLATFORMS as G_PLATFORMS,RAMPS as G_RAMPS,ROOFS as G_ROOFS,ZONES as G_ZONES} from './world.js?v=31.6';
 
-export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat}){
+export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materials,hazardMat,layout,mapId}){
+ // layout/mapId let the lobby render a real preview of a non-loaded map;
+ // defaults keep the loaded-map behaviour identical.
+ const ARENA=layout?.ARENA||G_ARENA,COVER=layout?.COVER||G_COVER,PLATFORMS=layout?.PLATFORMS||G_PLATFORMS,RAMPS=layout?.RAMPS||G_RAMPS,ROOFS=layout?.ROOFS||G_ROOFS,ZONES=layout?.ZONES||G_ZONES;
  const existing=new Set(scene.children);
- const harbor=MAP.id==='harbor',w=ARENA.x1-ARENA.x0,d=ARENA.z1-ARENA.z0;
+ const harbor=(mapId||MAP.id)==='harbor',w=ARENA.x1-ARENA.x0,d=ARENA.z1-ARENA.z0;
  let seed=1947;const rand=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return(seed>>>0)/4294967296;};
  const fog=harbor?'#3f6177':'#cbb18d';scene.background=new THREE.Color(fog);scene.fog=new THREE.FogExp2(fog,harbor?.006:.0045);
  scene.add(new THREE.HemisphereLight(harbor?'#c2dcef':'#e4eff2',harbor?'#415260':'#9f7754',1.65));
@@ -42,7 +45,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
  for(const r of ROOFS){const rock=r.kind==='rock';box(r.x,r.y,r.z,r.w,r.thickness||.3,r.d,rock?materials.rock:materials.roof);if(!rock)for(let x=r.x-r.w/2+1;x<r.x+r.w/2;x+=2)box(x,r.y+.18,r.z,.05,.08,r.d,materials.edge);else box(r.x,r.y+(r.thickness||.3)/2+.2,r.z,r.w*.8,.4,r.d*.8,materials.rock);box(r.x,r.y-(r.thickness||.3)/2-.12,r.z,1.6,.07,.2,materials.light);const light=new THREE.PointLight(harbor?'#ffd4a2':'#dfc195',14,14,2);light.position.set(r.x,r.y-(r.thickness||.3)/2-.7,r.z);scene.add(light);}
  for(const p of PLATFORMS){box((p.x0+p.x1)/2,p.h/2,(p.z0+p.z1)/2,p.x1-p.x0,p.h,p.z1-p.z0,harbor?materials.wall:materials.rock);if(harbor){for(let z=p.z0+.3;z<p.z1;z+=.6)box((p.x0+p.x1)/2,p.h+.008,z,p.x1-p.x0-.2,.016,.03,materials.edge);}else for(let y=.4;y<p.h;y+=.7)box(p.x1+.01,y,(p.z0+p.z1)/2,.02,.04,p.z1-p.z0,materials.stoneBand);}
  for(const r of RAMPS)buildRamp({THREE,scene,box},r,harbor?materials.wall:materials.rock,harbor?materials.yellow:materials.mark);
- if(MAP.id==='quarry')label('CRUSHER LOOKOUT',51.5,3.8,5.05,7,.6,'#eadebf','#594e3e',78);
+ if((mapId||MAP.id)==='quarry')label('CRUSHER LOOKOUT',51.5,3.8,5.05,7,.6,'#eadebf','#594e3e',78);
  // Each world has its own edge treatment and landmarks.
  if(harbor){
   for(const x of [ARENA.x0-.4,ARENA.x1+.4])box(x,1.15,0,.8,2.3,d+.8,materials.wall);

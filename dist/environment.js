@@ -1,7 +1,7 @@
 // Authored industrial dressing. All textures are generated locally at startup.
-import {COVER,ROOFS} from './world.js?v=31.6';
+import {COVER as G_COVER,ROOFS as G_ROOFS} from './world.js?v=31.6';
 
-export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials}){
+export function buildEnvironment({THREE,scene,box,cylinder,ring,label,mat,materials,cover:COVER=G_COVER,roofs:ROOFS=G_ROOFS}){
  let seed=9081;
  const rand=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296;};
  const canvas=(w=512,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];};
