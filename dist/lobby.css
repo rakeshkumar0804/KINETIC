@@ -247,3 +247,20 @@ body:has(#opening[data-state=playing]:not([hidden])) #menu{opacity:0;pointer-eve
    screen) and keep only the sound/skip controls. */
 #opening[data-state=playing] .cinema-tagline,#opening[data-state=playing] .cinema-build{display:none}
 #opening[data-state=playing] .cinema-bottom{justify-content:flex-end;border-top:0;background:linear-gradient(180deg,transparent,#04090f99 70%)}
+
+/* Deploy panel grouping: mode / loadout / deploy read as three steps instead
+   of one dense stack. Scoped to .deploy-panel so drawer/armory styles and the
+   title-screen cascade are untouched. */
+.deploy-panel .deploy-group{padding:0 0 15px;margin:0 0 15px;border-bottom:1px solid #72e8ff1c}
+.deploy-panel .deploy-group:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+.deploy-panel .deploy-step{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:7px;border:1px solid #f3b27e88;border-radius:50%;color:var(--lobby-amber);font:700 10px Arial;vertical-align:-3px}
+.deploy-panel .deploy-group .section-label{margin-top:0}
+.deploy-panel .deploy-options{display:grid;grid-template-columns:1fr;gap:2px;margin-top:4px}
+.deploy-panel .deploy-options .magazine-row{margin-top:8px}
+.deploy-panel .deploy-options .difficulty-row{padding:10px 0 2px;justify-content:flex-start}
+.deploy-panel .deploy-options .difficulty-row>span{margin-right:auto}
+.deploy-panel .deploy-final{padding-top:2px}
+.deploy-panel .deploy-final #start{min-height:60px}
+.deploy-panel .deploy-final #start>span:first-child{font-size:15px;letter-spacing:1.4px}
+#lobby-map-slot .map-choice canvas{opacity:1}
+@media(max-width:560px){.deploy-panel .deploy-group{padding-bottom:13px;margin-bottom:13px}.deploy-panel .deploy-final #start{min-height:56px}}
