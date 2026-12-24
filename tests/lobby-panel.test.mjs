@@ -39,9 +39,9 @@ test('deploy panel is grouped without step numbers, current cache versions',()=>
  assert.doesNotMatch(html,/deploy-step/,'incomplete step numbers removed');
  assert.match(html,/lobby\.css\?v=34\.1/);
  assert.match(html,/map-preview\.js\?v=34\.0/);
- assert.match(html,/game\.js\?v=34\.5/);
- assert.match(html,/lobby\.js\?v=34\.2/);
- assert.match(html,/frontline-ui\.js\?v=34\.5/);
+ assert.match(html,/game\.js\?v=34\.6/);
+ assert.match(html,/lobby\.js\?v=34\.6/);
+ assert.match(html,/frontline-ui\.js\?v=34\.6/);
  const css=readFileSync(new URL('../dist/lobby.css',import.meta.url),'utf8');
  assert.match(css,/\.deploy-panel \.deploy-group\{/);
  assert.doesNotMatch(css,/^\.deploy-group\{/m,'group rules stay scoped to the deploy panel');
@@ -98,8 +98,8 @@ test('small grey lobby text is brighter and larger, scoped to the lobby',()=>{
 test('self-written mode param never overrides first-visit Story default',()=>{
  const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
  // Arrival mode is captured by the inline boot script, before the module.
- assert.match(html,/arrivalMode:new URLSearchParams\(location\.search\)\.get\('mode'\)/);
- assert.ok(html.indexOf('arrivalMode')<html.indexOf('game.js?v=34.5'),'arrival captured before engine module');
+ assert.match(html,/arrivalMode:params\.get\('mode'\)/);
+ assert.ok(html.indexOf('arrivalMode')<html.indexOf('game.js?v=34.6'),'arrival captured before engine module');
  const ui=readFileSync(new URL('../dist/frontline-ui.js',import.meta.url),'utf8');
  assert.match(ui,/boot&&'arrivalMode' in boot\?boot\.arrivalMode/,'explicit link means arrival param only');
  // While START HERE is showing, menu() must not write a mode param that a

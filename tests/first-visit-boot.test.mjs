@@ -53,7 +53,7 @@ test('boot wiring: true first visit selects Story, shows START HERE, writes no m
  assert.ok(replaced.length>0,'menu renders and writes URL');
  for(const url of replaced)assert.ok(!new URL(url).searchParams.has('mode'),'no self-written mode param: '+url);
  assert.equal(initial.reason,'first visit');
- assert.equal(initial.version,'34.5');
+ assert.equal(initial.version,'34.6');
 });
 
 test('boot wiring: explicit ?mode=frontline arrival still lands on Endless, no tag',async()=>{
@@ -77,7 +77,7 @@ test('boot wiring: ?fresh=1 ignores saved mode and progress without deleting sav
  ui.rememberMode();
  assert.equal(store.get('kinetic-lobby-mode-v1'),'frontline');
  // ?debug=1 badge is visible proof of which branch fired.
- assert.ok(body.children.some(c=>/DEBUG v34\.5 initial=story startHere=true reason=fresh simulation/.test(c.textContent)),'debug badge shows branch');
+ assert.ok(body.children.some(c=>/DEBUG v34\.6 initial=story startHere=true reason=fresh simulation/.test(c.textContent)),'debug badge shows branch');
 });
 
 test('boot wiring: returning profile without fresh keeps Endless default, no tag',async()=>{

@@ -74,7 +74,7 @@ Serve `dist/` over HTTP rather than opening `index.html` as a `file://` URL. It 
 3. Press **Play**, then click the game view to capture the mouse.
 4. Use **Esc** to pause. **Controls** in the lobby opens the field guide.
 
-First visits default to **Story** (marked **START HERE**) so new players get the guided campaign first; the lobby then remembers the mode you pick or play. The **Training** navigation opens a dedicated panel for **Target range**, **Combat academy**, and enemy-free free roam.
+First visits default to **Story** (marked **START HERE**) so new players get the guided campaign first; the lobby then remembers the mode you pick or play. Map cards select in place without reloading — in Story they preview the route while your chapter stays on your saved progress, and Play loads a newly chosen map straight into the run. The **Training** navigation opens a dedicated panel for **Target range**, **Combat academy**, and enemy-free free roam.
 
 ## Game modes
 
@@ -187,7 +187,7 @@ npm test
 
 No dependency installation is needed. The scripts use Node.js built-ins and the bundled Three.js files.
 
-The current suite has **234 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
+The current suite has **240 passing automated tests** (plus the source check). Run the checks below to validate the source. Coverage includes:
 
 - Weapon cadence, ammunition conservation, reload interruption, recoil, and attachments.
 - Enemy firing limits, finite magazines, perception, cover, and grenade reactions.

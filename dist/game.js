@@ -2,11 +2,12 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard} from './map-preview.js?v=34.0';
-import {createLobbyUI} from './lobby.js?v=34.2';
+import {createLobbyUI} from './lobby.js?v=34.6';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.6';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
-import {createStoryUI} from './story-ui.js?v=34.5';
+import {createStoryUI} from './story-ui.js?v=34.6';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.5';
+import {createFrontlineUI} from './frontline-ui.js?v=34.6';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -50,7 +51,11 @@ const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.045,230);cam
 let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
 const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,touchControls:'auto',quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
-const FRESH_SIM=new URLSearchParams(location.search).get('fresh')==='1'; // ?fresh=1: brand-new player — saved settings/progress ignored, nothing written back
+const bootParams=new URLSearchParams(location.search);
+const FRESH_SIM=bootParams.get('fresh')==='1';
+const AUTOSTART=bootParams.get('play')==='1'?'play':bootParams.get('practice')==='1'?'practice':null;
+const DIRECT_LOBBY=bootParams.get('lobby')==='1'||!!AUTOSTART;
+if(AUTOSTART||DIRECT_LOBBY){const u=new URL(location.href);u.searchParams.delete('play');u.searchParams.delete('practice');u.searchParams.delete('lobby');history.replaceState(null,'',u);} // ?fresh=1: brand-new player — saved settings/progress ignored, nothing written back
 if(!FRESH_SIM)try{const savedSettings=JSON.parse(localStorage.getItem('kinetic-combat-settings')||'{}');if(savedSettings&&typeof savedSettings==='object'&&!Array.isArray(savedSettings))Object.assign(settings,savedSettings);}catch{}
 const clampSetting=(value,min,max,fallback)=>Number.isFinite(value)?Math.min(max,Math.max(min,value)):fallback;
 settings.sensitivity=clampSetting(settings.sensitivity,.3,2.5,1);settings.fov=clampSetting(settings.fov,65,100,76);settings.music=clampSetting(settings.music,0,1,.35);settings.effects=clampSetting(settings.effects,0,1,.8);
@@ -203,7 +208,29 @@ function lock(){
 function pause(){if(mode!=='play')return;if(game.story){openStory();return;}if(game.frontline){openFrontline();return;}if(game.combat){openCombat();return;}mode='pause';clearInput();unlock();showPanel('pause-panel');$('resume').focus();}
 function resume(){if(game.combat?.result||game.frontline?.result||game.story?.result)return;lastFrameTime=performance.now();mode='play';hidePanels();clearInput();sound.start();lock();}
 function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smoke-cover').style.opacity='0';document.body.classList.remove('low-health');explosionView.clear();shadowBudget.invalidate();for(const b of bots.values()){disposeBot(b);}bots.clear();for(const d of drops.values())disposeDrop(d);drops.clear();$('kill-feed').replaceChildren();$('toast').classList.remove('visible');hitUntil=killUntil=damageUntil=0;recoil=0;aimBlend=0;endAt=0;healUntil=0;}
-function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}if(!practice&&!MAP.training&&!MAP.combatTraining)frontlineUI.rememberMode();shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';hintsShownAt=time;$('hud').classList.remove('hints-faded');$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
+// Map cards select in place; Play is the only lobby action that may load a
+// different map, and it lands straight in the run (no title/lobby flash).
+function navigateToPlay(mapId,runMode,practice=false){
+ const o=frontlineUI.options();
+ location.href=playDestination(mapId,runMode,{daily:o.daily,wave:o.wave,practice,fresh:FRESH_SIM,debug:bootParams.get('debug')==='1'});
+}
+function playFromLobby(){
+ const runMode=frontlineUI.options().runMode,selected=lobby.selectedMapId;
+ if(runMode==='story'){
+  // Chapter follows loaded-map progress; previewing another map never
+  // jumps the chapter. Only Substation (no chapter) loads Chapter 01.
+  if(!STORY_MAPS.includes(MAP.id)){navigateToPlay('district','story');return;}
+  start();return;
+ }
+ if(selected!==MAP.id){navigateToPlay(selected,runMode);return;}
+ start();
+}
+function exploreFromLobby(){
+ const selected=lobby.selectedMapId;
+ if(selected!==MAP.id){navigateToPlay(selected,frontlineUI.options().runMode,true);return;}
+ start(true);
+}
+function start(practice=false,index=selectedMission,practiceArea='deployment',combatDifficulty=settings.difficulty){if(!practice&&frontlineUI.options().runMode==='story'&&!STORY_MAPS.includes(MAP.id)){navigateToPlay('district','story');return;}if(!playerView.isAvailable()){say('OPERATOR PREPARING — TRY AGAIN IN A MOMENT');return;}if(!practice&&!MAP.training&&!MAP.combatTraining)frontlineUI.rememberMode();shoulderCamera.reset();thirdPersonAutoFallback=false;lobby.close(false);clearEffects();game=createGame({difficulty:MAP.combatTraining?combatDifficulty:settings.difficulty,practice:practice===true,missionIndex:index,weapon:settings.weapon,extendedMags:settings.extendedMags,practiceArea,...(practice?{}:{...frontlineUI.options(),...storyUI.options()})});resetMissionTelemetry();if(MAP.training){const options=rangeUI.options();startTraining(game,options.drill,options);}storyUI.launched();lastFrameTime=performance.now();mode='play';hintsShownAt=time;$('hud').classList.remove('hints-faded');$('menu').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');equipView(game.player.weapon);hidePanels();clearInput();sound.start();lock();consumeEvents();updateHud();}
 function openStory(){if(!game.story||!['play','pause','story'].includes(mode))return;mode='story';clearInput();unlock();storyUI.show();showPanel('story-panel');const nextLink=game.story.result?.reason==='extracted'&&!$('story-next').hidden?$('story-next').querySelector('a'):null;(nextLink||$(game.story.result?game.story.result.reason==='extracted'?'story-replay':'story-retry':'story-resume')).focus();}
 function openFrontline(){if(!game.frontline||!['play','pause','frontline'].includes(mode))return;mode='frontline';clearInput();unlock();frontlineUI.show();showPanel('frontline-session-panel');$(game.frontline.result?'frontline-retry':'frontline-resume').focus();}
 function openCombat(){if(!game.combat||!['play','pause','combat'].includes(mode))return;mode='combat';clearInput();unlock();combatUI.show();showPanel('combat-session-panel');$(game.combat.result?'combat-retry':'combat-resume').focus();}
@@ -211,7 +238,8 @@ function openRange(station){if(!game.training||!['play','pause','range'].include
 function launchRange(options){if(!game.training)return;clearEffects();startTraining(game,options.drill,options);mode='play';hidePanels();clearInput();equipView(game.player.weapon);sound.start();lock();updateHud();}
 function renderMenu(){
  const focusWeapon=document.activeElement?.dataset.weapon,focusMission=document.activeElement?.dataset.mission;
- document.querySelector('.wordmark').href='?map='+MAP.id;
+ const wordmark=document.querySelector('.wordmark');wordmark.href='?map='+MAP.id+'&lobby=1';
+ wordmark.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(mode==='menu'){lobby.selectMap(MAP.id);renderMenu();}else title();};
  $('operation-map').textContent='OPERATION / '+MAP.name.toUpperCase();
  $('map-name').textContent=MAP.name; $('map-description').textContent=MAP.description;
  $('map-size').textContent=MAP.tag+' · '+MAP.size;$('map-playstyle').textContent=MAP.style+' · '+MAP.route;document.documentElement.style.setProperty('--map-accent',MAP.color);
@@ -354,7 +382,7 @@ function updateHud(){
  $('motion-status').classList.toggle('moving',speed>.1);$('practice-badge').hidden=!game.practice;$('travel-distance').textContent=`${Math.floor(game.stats.distance)} m explored`;
  const degrees=(((-p.yaw*180/Math.PI)%360)+360)%360;$('heading').textContent=`${String(Math.round(degrees)%360).padStart(3,'0')}°`;$('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(degrees/45)%8];drawRadar();rangeUI.update();combatUI.update();frontlineUI.update();storyUI.update();
 }
-$('start').onclick=()=>start();$('practice').onclick=()=>start(true);$('foundry-tour').onclick=()=>start(true,0,'foundry');$('resume').onclick=resume;$('restart').onclick=()=>start(game.practice,game.missionIndex,game.practiceArea,game.difficulty);$('play-again').onclick=()=>start(false,game.missionIndex);$('quit').onclick=title;$('result-quit').onclick=title;$('mission-quit').onclick=title;$('next-mission').onclick=nextMission;
+$('start').onclick=playFromLobby;$('practice').onclick=()=>start(true);$('lobby-explore-map').onclick=exploreFromLobby;$('foundry-tour').onclick=()=>start(true,0,'foundry');$('resume').onclick=resume;$('restart').onclick=()=>start(game.practice,game.missionIndex,game.practiceArea,game.difficulty);$('play-again').onclick=()=>start(false,game.missionIndex);$('quit').onclick=title;$('result-quit').onclick=title;$('mission-quit').onclick=title;$('next-mission').onclick=nextMission;
 $('weapon-slots').innerHTML=WEAPONS.map(w=>`<button data-weapon="${w.id}" aria-label="Equip ${w.name} ${w.type}"><kbd>${w.key}</kbd>${w.name}</button>`).join('');for(const button of $('weapon-slots').children)button.onclick=()=>{if(mode==='play'){switchWeapon(game,button.dataset.weapon);consumeEvents();canvas.focus();}};
 $('sound').onclick=()=>setAudio(!settings.sound);$('settings-button').onclick=settingsPanel;$('pause-settings').onclick=settingsPanel;$('close-settings').onclick=closeSettings;
 $('map-button').onclick=openMap;$('close-map').onclick=resume;
@@ -554,8 +582,17 @@ function frame(){
   const previous=window.__kineticTPPFramePerfMax;if(!previous||frameDiagnostic.frameMs>previous.frameMs)window.__kineticTPPFramePerfMax=frameDiagnostic;
  }
 }
-if(MAP.training||MAP.combatTraining)ensureLobbyBoot();
-opening.auto(MAP.training||MAP.combatTraining);
+let sessionEntered=false;try{sessionEntered=sessionStorage.getItem('kinetic-lobby-entered-v2')==='1';}catch{}
+const directEntry=MAP.training||MAP.combatTraining||DIRECT_LOBBY;
+if(directEntry||sessionEntered)ensureLobbyBoot();
+opening.auto(directEntry);
+if(AUTOSTART){
+ // The rigged model may still be loading; retry briefly instead of
+ // dropping the player in the lobby after pressing Play on another map.
+ let autostartTries=0;
+ const tryAutostart=()=>{if(mode==='play')return;start(AUTOSTART==='practice');if(mode!=='play'&&++autostartTries<60)setTimeout(tryAutostart,250);};
+ tryAutostart();
+}
 // Lobby picker/menu and the captured arena preview are not needed for the
 // title screen; build them once the browser is idle so ENTER LOBBY is
 // responsive immediately. ensureLobbyBoot() also runs synchronously if the
@@ -572,12 +609,12 @@ function captureLobbyMap(){
   playerView.hide();const view=MAP.camera;camera.position.set(view.x,view.y,view.z);camera.lookAt(view.tx,view.ty,view.tz);camera.fov=63;camera.aspect=2.7;camera.updateProjectionMatrix();
   renderer.setPixelRatio(1);renderer.setSize(1080,400,false);renderer.shadowMap.enabled=true;renderer.shadowMap.needsUpdate=true;
   environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderFrame();
-  const img=$('lobby-map-preview');img.src=canvas.toDataURL('image/webp',.88);img.alt=MAP.name+' arena, captured from the game';img.hidden=false;
+  const img=$('lobby-map-preview');img.dataset.capturedSrc=canvas.toDataURL('image/webp',.88);img.dataset.capturedBadge='IN-GAME VIEW';
  }catch{
   const fallback=$('map-options').querySelector('.selected canvas');
-  if(fallback){$('lobby-map-preview').src=fallback.toDataURL();$('lobby-map-preview').alt=MAP.name+' layout';$('lobby-map-preview').hidden=false;}
-  document.querySelector('.map-hero-badge').textContent='MAP OVERVIEW';
+  if(fallback){const img=$('lobby-map-preview');img.dataset.capturedSrc=fallback.toDataURL();img.dataset.capturedBadge='MAP OVERVIEW';}
  }finally{
+  lobby.render();
   renderer.shadowMap.enabled=shadows;renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.position.copy(position);camera.quaternion.copy(rotation);camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();shadowBudget.invalidate();
  }
 }
@@ -585,6 +622,6 @@ function captureLobbyMap(){
 function renderMapPicker(){
  const layouts={district:districtLayout,harbor:HARBOR,quarry:QUARRY,citadel:CITADEL,substation:SUBSTATION};
  const poster=$('chapter-map').getContext('2d'),scale=2.5,sx=x=>300+x*scale,sz=z=>135+z*scale;poster.fillStyle='#152b2f';poster.fillRect(0,0,600,270);poster.strokeStyle='#8ebbb826';for(let x=0;x<600;x+=30){poster.beginPath();poster.moveTo(x,0);poster.lineTo(x,270);poster.stroke();}poster.fillStyle='#92b8ae6b';for(const b of districtLayout.COVER)drawCover(poster,b,sx,sz,scale);poster.strokeStyle='#ecc590';poster.lineWidth=2;poster.setLineDash([4,5]);poster.beginPath();[[0,46],[3,-8],[-35,-20],[0,-42]].forEach(([x,z],i)=>{if(i)poster.lineTo(sx(x),sz(z));else poster.moveTo(sx(x),sz(z));});poster.stroke();poster.setLineDash([]);for(const [x,z]of [[0,46],[3,-8],[-35,-20],[0,-42]]){poster.fillStyle='#f3ce9c';poster.beginPath();poster.arc(sx(x),sz(z),4,0,Math.PI*2);poster.fill();}
- $('map-options').innerHTML=MAPS.map(m=>`<a class="map-choice ${m.id===MAP.id?'selected':''}" href="?map=${m.id}" ${m.id===MAP.id?'aria-current="page"':''} aria-label="Choose map ${m.name}"><canvas width="420" height="230" aria-hidden="true"></canvas><span><b>${m.name}</b><small>${m.style}</small></span></a>`).join('');
+ $('map-options').innerHTML=MAPS.map(m=>`<a class="map-choice ${m.id===MAP.id?'selected':''}" data-map="${m.id}" href="?map=${m.id}" ${m.id===MAP.id?'aria-current="true"':''} aria-label="Choose map ${m.name}"><canvas width="420" height="230" aria-hidden="true"></canvas><span><b>${m.name}</b><small>${m.style}</small></span></a>`).join('');
  for(const [i,card] of Array.from($('map-options').children).entries())drawMapCard(card.querySelector('canvas'),layouts[MAPS[i].id],MAPS[i]);
 }
