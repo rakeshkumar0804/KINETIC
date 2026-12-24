@@ -11,7 +11,7 @@ export function bannerLine(map,runMode){
  return 'Survive → hold zones → bank your score';
 }
 const CHAPTER_LABEL={district:['CHAPTER 01','Black Signal'],harbor:['CHAPTER 02','Unlisted Cargo'],quarry:['CHAPTER 03','Dustline'],citadel:['CHAPTER 04','The Signal Source']};
-export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeaponSelect,onMapSelect}){
+export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeaponSelect,onMapSelect,getMapPreview}){
  let pane=null,returnFocus=null,preview=null;
  // The loaded map (world/engine) is fixed at boot. Card clicks only change
  // this selection in place: no reload, no title flash. Play on a different
@@ -106,9 +106,15 @@ export function createLobbyUI({map,settings,getRunMode,getStartHere,sound,onWeap
   $('lobby-map-description').textContent=bannerLine(sel,run);
   const hero=$('lobby-map-preview'),badge=document.querySelector('.map-hero-badge');
   if(previewing){
-   const card=[...$('map-options').querySelectorAll('a')].find(a=>(a.dataset.map||new URL(a.href).searchParams.get('map'))===sel.id);
-   const thumb=card?.querySelector('canvas');
-   if(thumb){hero.src=thumb.toDataURL();hero.alt=sel.name+' layout';hero.hidden=false;}
+   // Wide banner scene rendered from layout data (cached by caller), never
+   // the small card thumbnail stretched across the hero.
+   const banner=getMapPreview?.(sel.id);
+   if(banner){hero.src=banner;hero.alt=sel.name+' overview';hero.hidden=false;}
+   else{
+    const card=[...$('map-options').querySelectorAll('a')].find(a=>(a.dataset.map||new URL(a.href).searchParams.get('map'))===sel.id);
+    const thumb=card?.querySelector('canvas');
+    if(thumb){hero.src=thumb.toDataURL();hero.alt=sel.name+' layout';hero.hidden=false;}
+   }
    if(badge)badge.textContent=story?'PREVIEW':'MAP OVERVIEW';
   }else if(hero.dataset.capturedSrc){
    hero.src=hero.dataset.capturedSrc;hero.alt=map.name+' arena, captured from the game';hero.hidden=false;

@@ -1,13 +1,13 @@
 import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?v=31.6';
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
-import {drawMapCard} from './map-preview.js?v=34.0';
-import {createLobbyUI} from './lobby.js?v=34.6';
+import {drawMapCard,drawMapBanner} from './map-preview.js?v=34.7';
+import {createLobbyUI} from './lobby.js?v=34.7';
 import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.6';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=34.6';
 import {createOpening} from './opening.js?v=33.9';
-import {createFrontlineUI} from './frontline-ui.js?v=34.6';
+import {createFrontlineUI} from './frontline-ui.js?v=34.7';
 import {finishFrontline} from './frontline.js?v=31.6';
 import {CITADEL} from './world-citadel.js?v=31.6';
 import {SUBSTATION} from './world-substation.js?v=31.6';
@@ -94,7 +94,19 @@ const rangeUI=createTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen
 const combatUI=createCombatTrainingUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openCombat,onRestart:difficulty=>start(true,0,'deployment',difficulty),onResume:resume,onTitle:title,onLeave:()=>{finishCombatTraining(game);consumeEvents();updateHud();},onRefill:()=>{refillCombatTraining(game);consumeEvents();updateHud();}});
 const frontlineUI=createFrontlineUI({map:MAP,getGame:()=>game,getMode:()=>mode,onOpen:openFrontline,onResume:resume,onBank:()=>{finishFrontline(game);consumeEvents();updateHud();},onRestart:()=>start(),onTitle:title,onModeChange:renderMenu});
 const storyUI=createStoryUI({map:MAP,getGame:()=>game,getMode:()=>mode,getDifficulty:()=>settings.difficulty,onStart:()=>start(),onResume:resume,onTitle:title,onOpen:openStory,onFrontline:()=>{frontlineUI.choose('frontline');title();},sound});
-const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,getStartHere:()=>frontlineUI.options().startHere,sound,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
+const MAP_LAYOUTS={district:districtLayout,harbor:HARBOR,quarry:QUARRY,citadel:CITADEL,substation:SUBSTATION};
+const bannerCache=new Map();
+function mapBanner(id){
+ if(!bannerCache.has(id)){
+  try{
+   const c=document.createElement('canvas');c.width=1600;c.height=560;
+   drawMapBanner(c,MAP_LAYOUTS[id],MAPS.find(m=>m.id===id));
+   bannerCache.set(id,c.toDataURL('image/webp',.9));
+  }catch{bannerCache.set(id,null);}
+ }
+ return bannerCache.get(id);
+}
+const lobby=createLobbyUI({map:MAP,settings,getRunMode:()=>frontlineUI.options().runMode,getStartHere:()=>frontlineUI.options().startHere,sound,getMapPreview:mapBanner,onWeaponSelect:id=>{settings.weapon=id;saveSettings();renderMenu();}});
 let introTracerAt=0,introLight=null;
 function populateIntroSquad(){
  if(MAP.training||MAP.combatTraining||game.enemies.length>=10)return;
@@ -611,8 +623,8 @@ function captureLobbyMap(){
   environment.update(0,camera,false);localLighting.update(camera.position,1,0);renderFrame();
   const img=$('lobby-map-preview');img.dataset.capturedSrc=canvas.toDataURL('image/webp',.88);img.dataset.capturedBadge='IN-GAME VIEW';
  }catch{
-  const fallback=$('map-options').querySelector('.selected canvas');
-  if(fallback){const img=$('lobby-map-preview');img.dataset.capturedSrc=fallback.toDataURL();img.dataset.capturedBadge='MAP OVERVIEW';}
+  const banner=mapBanner(MAP.id);
+  if(banner){const img=$('lobby-map-preview');img.dataset.capturedSrc=banner;img.dataset.capturedBadge='MAP OVERVIEW';}
  }finally{
   lobby.render();
   renderer.shadowMap.enabled=shadows;renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.position.copy(position);camera.quaternion.copy(rotation);camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();shadowBudget.invalidate();
@@ -620,7 +632,7 @@ function captureLobbyMap(){
 }
 
 function renderMapPicker(){
- const layouts={district:districtLayout,harbor:HARBOR,quarry:QUARRY,citadel:CITADEL,substation:SUBSTATION};
+ const layouts=MAP_LAYOUTS;
  const poster=$('chapter-map').getContext('2d'),scale=2.5,sx=x=>300+x*scale,sz=z=>135+z*scale;poster.fillStyle='#152b2f';poster.fillRect(0,0,600,270);poster.strokeStyle='#8ebbb826';for(let x=0;x<600;x+=30){poster.beginPath();poster.moveTo(x,0);poster.lineTo(x,270);poster.stroke();}poster.fillStyle='#92b8ae6b';for(const b of districtLayout.COVER)drawCover(poster,b,sx,sz,scale);poster.strokeStyle='#ecc590';poster.lineWidth=2;poster.setLineDash([4,5]);poster.beginPath();[[0,46],[3,-8],[-35,-20],[0,-42]].forEach(([x,z],i)=>{if(i)poster.lineTo(sx(x),sz(z));else poster.moveTo(sx(x),sz(z));});poster.stroke();poster.setLineDash([]);for(const [x,z]of [[0,46],[3,-8],[-35,-20],[0,-42]]){poster.fillStyle='#f3ce9c';poster.beginPath();poster.arc(sx(x),sz(z),4,0,Math.PI*2);poster.fill();}
  $('map-options').innerHTML=MAPS.map(m=>`<a class="map-choice ${m.id===MAP.id?'selected':''}" data-map="${m.id}" href="?map=${m.id}" ${m.id===MAP.id?'aria-current="true"':''} aria-label="Choose map ${m.name}"><canvas width="420" height="230" aria-hidden="true"></canvas><span><b>${m.name}</b><small>${m.style}</small></span></a>`).join('');
  for(const [i,card] of Array.from($('map-options').children).entries())drawMapCard(card.querySelector('canvas'),layouts[MAPS[i].id],MAPS[i]);
