@@ -16,7 +16,7 @@ A single-player tactical FPS built for the browser, with a custom combat simulat
 
 > Public browser release — play directly via the live link or run locally with no build step. Best with desktop keyboard & mouse; basic touchscreen controls are included (crouch and peek are keyboard-only for now). Requires WebGL 2.
 
-![NBS: Nine Blocks Silent lobby — Story mode, Chapter 01 on District 09](docs/screenshots/lobby.jpg)
+![NBS: Nine Blocks Silent lobby — Story mode, Chapter 01 on District 09](docs/screenshots/lobby.svg)
 
 *The NBS lobby — Story mode selected, Chapter 01 on District 09, later chapters locked until cleared.*
 
