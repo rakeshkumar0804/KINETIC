@@ -7,6 +7,16 @@
 <meta name="description" content="NBS: Nine Blocks Silent — a free tactical first-person shooter that runs in your browser. 5 battlefields, 6 weapons, 4 story chapters. No download.">
 <link rel="icon" href="../favicon.svg?v=skull1" type="image/svg+xml">
 <title>NBS: Nine Blocks Silent — Free Browser Tactical FPS</title>
+<meta property="og:title" content="NBS: Nine Blocks Silent — Free Browser Tactical FPS">
+<meta property="og:description" content="Nine blocks went silent. Shoot loud. A free tactical FPS in your browser — 5 battlefields, 6 weapons, 4 story chapters. No download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rakeshkumar0804.github.io/NBS/site/">
+<meta property="og:image" content="https://rakeshkumar0804.github.io/NBS/site/media/emblem.png.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NBS: Nine Blocks Silent — Free Browser Tactical FPS">
+<meta name="twitter:description" content="Nine blocks went silent. Shoot loud. Play free in your browser, no download.">
+<meta name="twitter:image" content="https://rakeshkumar0804.github.io/NBS/site/media/emblem.png.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -442,8 +452,8 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         <button class="clip-toggle" id="clipToggle" type="button" aria-label="Pause combat clip">Pause</button>
       </figure>
       <button class="gal g-shot" data-cap="Extraction run — M-60, Chapter 01"><img src="media/asset-04.jpg" alt="First-person M-60 view in District 09: enemies by green containers, tracer fire crossing the street, extraction objective on the HUD" loading="lazy"><figcaption><b>Extraction run</b> · M-60</figcaption></button>
-      <button class="gal g-shot" data-cap="Hostile down — West Covered Route"><img src="media/asset-05.jpg" alt="First-person M-60 combat by the West Covered Route sign, hostile down for +100 with a tracer streaking past" loading="lazy"><figcaption><b>Hostile down</b> · +100</figcaption></button>
-      <button class="gal g-shot" data-cap="Cargo maze — Vanguard ahead"><img src="media/asset-06.jpg" alt="First-person view down a container lane in the cargo maze, a Vanguard enemy ahead and the M-60 raised" loading="lazy"><figcaption><b>Cargo maze</b> · Vanguard ahead</figcaption></button>
+      <button class="gal g-shot" data-cap="Hostile down — West Covered Route"><img src="media/asset-05.jpg" alt="First-person M-60 combat by the West Covered Route sign, hostile down for +100 with a tracer streaking past" loading="lazy"><figcaption><b>Enemy down</b> · District 09</figcaption></button>
+      <button class="gal g-shot" data-cap="Cargo maze — enemy ahead"><img src="media/asset-06.jpg" alt="First-person view down a container lane in the cargo maze, a Vanguard enemy ahead and the M-60 raised" loading="lazy"><figcaption><b>Cargo maze</b> · Enemy ahead</figcaption></button>
       <button class="gal g-half" data-cap="The lobby — choose your battlefield"><img src="media/asset-07.jpg" alt="The NBS lobby: District 09 banner, five map cards, game mode and starting weapon panels" loading="lazy"><figcaption><b>The lobby</b> · In game</figcaption></button>
       <button class="gal g-half g-title" data-cap="Title screen — Enter Lobby"><img src="media/asset-08.jpg" alt="The NBS title screen with Enter Lobby button" loading="lazy"><figcaption><b>Title screen</b> · In game</figcaption></button>
     </div>
@@ -458,7 +468,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       <div class="stat"><b><span data-count="6">6</span></b><span>Weapons</span></div>
       <div class="stat"><b><span data-count="4">4</span></b><span>Story chapters</span></div>
       <div class="stat"><b><span data-count="40">40</span></b><span>Missions</span></div>
-      <div class="stat"><b><span data-count="247">247</span></b><span>Automated tests</span></div>
+      <div class="stat"><b><span data-count="6">6</span></b><span>Game modes</span></div>
     </div>
   </div>
 </section>
@@ -480,7 +490,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     <div class="chapters">
       <article class="chapter reveal" data-n="01">
         <span class="no">Chapter 01</span><h3>District 09</h3>
-        <p>The blackout starts here. Fight through silent streets to the relay terminal and learn what the signal does to people.</p>
+        <p>The blackout starts here. Fight through silent streets to the relay terminal and find out who pulled the plug.</p>
       </article>
       <article class="chapter reveal" data-n="02">
         <span class="no">Chapter 02</span><h3>Dry Dock</h3>
@@ -630,22 +640,19 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         <img src="media/asset-08.jpg" alt="NBS title screen with the Enter Lobby button" loading="lazy">
         <time>24 Dec 2026 · Lobby</time>
         <h3>New players now start with Story</h3>
-        <p>First visit, no saved choice? The lobby opens on Story with a START HERE tag, so Chapter 01 is the obvious first click. Returning players keep their last mode.</p>
-        <span class="more">Read more <i>▶</i></span>
+        <p>New here? The game now starts you on the story, so your first fight is one click away. Played before? It remembers where you left off.</p>
       </a>
       <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
         <img src="media/asset-09.jpg" alt="District 09 in-game view banner from the lobby" loading="lazy">
         <time>24 Dec 2026 · Maps</time>
         <h3>Pick a map, play its chapter</h3>
-        <p>Every lobby banner is a real in-game capture, marked IN-GAME VIEW. In Story, picking Dry Dock, Redstone or Citadel now plays that chapter — later chapters stay locked until you clear the one before. Substation opens Endless.</p>
-        <span class="more">Read more <i>▶</i></span>
+        <p>Every map picture is a real view from inside the game. Pick a map in Story mode and you play its chapter — later chapters unlock as you clear them.</p>
       </a>
       <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
         <img src="media/asset-07.jpg" alt="The NBS lobby with map cards, modes and starting weapons" loading="lazy">
         <time>24 Dec 2026 · Fixes</time>
         <h3>Faster loading, clearer zones, next-chapter flow</h3>
-        <p>The title button works while the engine loads behind it, zone beacons read clearly, and finishing a chapter flows into the next — with a reserve wave guarding extraction. 247/247 automated tests passing.</p>
-        <span class="more">Read more <i>▶</i></span>
+        <p>The game opens faster, objectives are easier to spot, and finishing a chapter takes you straight into the next one — if you can survive the extraction.</p>
       </a>
     </div>
   </div>
