@@ -1,5 +1,7 @@
 # NBS: Nine Blocks Silent
 
+<p align="center"><img src="dist/site/media/logo.png.png" alt="NBS: Nine Blocks Silent logo" width="360"></p>
+
 A single-player tactical FPS built for the browser, with a custom combat simulation, distinct battlegrounds, objective-based missions, and endless combat.
 
 **Version 0.28.1 · 4-chapter Black Signal story · 6-weapon armory · 6 enemy roles · Endless Frontline & Wave Defense · custom keybinds & touch controls · 5 combat maps · Solo PvE**
