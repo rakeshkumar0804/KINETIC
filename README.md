@@ -1,6 +1,6 @@
 # NBS: Nine Blocks Silent
 
-<p align="center"><img src="dist/site/media/logo.png.png" alt="NBS: Nine Blocks Silent logo" width="360"></p>
+<p align="center"><img src="dist/site/media/logo.png.png" alt="NBS: Nine Blocks Silent logo" width="180"></p>
 
 A single-player tactical FPS that runs entirely in the browser — custom combat simulation, five battlegrounds, a four-chapter story campaign, and endless modes. No download, no sign-up, no build step.
 
