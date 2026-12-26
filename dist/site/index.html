@@ -123,7 +123,7 @@ section{position:relative}
   padding-top:16px;padding-bottom:16px;font-family:"JetBrains Mono",monospace;font-size:.7rem;
   letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
 .hero-bar b{color:var(--ink)}
-.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;color:var(--peach);transition:opacity .35s ease,visibility .35s}
+.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;color:var(--peach);text-decoration:none;cursor:pointer;padding:8px 2px;margin:-8px -2px;transition:opacity .35s ease,visibility .35s}
 .scroll-hint.gone{opacity:0;visibility:hidden;pointer-events:none}
 .scroll-hint svg{width:14px;height:14px;animation:drop 1.8s ease-in-out infinite}
 @keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
@@ -438,9 +438,9 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   <div class="hero-bar">
     <div class="wrap">
       <span><b>NBS Build 0.28.1</b> &nbsp;·&nbsp; Solo vs AI &nbsp;·&nbsp; Runs in your browser</span>
-      <span class="scroll-hint">Scroll
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v16m0 0l-6-6m6 6l6-6"/></svg>
-      </span>
+      <a class="scroll-hint" href="#game" aria-label="Scroll down to screenshots">Scroll
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v16m0 0l-6-6m6 6l6-6"/></svg>
+      </a>
     </div>
   </div>
 </section>
