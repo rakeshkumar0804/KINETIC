@@ -12,7 +12,7 @@ A single-player tactical FPS that runs entirely in the browser — custom combat
 
 ![District 09 combat with the M-60](docs/screenshots/combat.svg)
 
-*District 09 combat — Chapter 01, M-60 firefight (HUD visible, as in-game).*
+*District 09 combat — Chapter 01, M-60 firefight.*
 
 ## Tech stack
 
