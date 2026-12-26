@@ -371,7 +371,15 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   .reveal{opacity:1;transform:none}
 }
 </style>
-<style>section h2{margin-bottom:24px}.story-copy h2,.story h2{max-width:16ch}</style></head>
+<style>section h2{margin-bottom:24px}.story-copy h2,.story h2{max-width:16ch}</style><style>
+/* rhythm break: modes as rows, systems as compact strip */
+.mode-grid{display:block;border-top:1px solid var(--line)}
+.mode{display:grid;grid-template-columns:90px 1fr 1.4fr;gap:18px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);background:none;border-left:none;border-right:none;border-top:none;border-radius:0}
+.mode .no{grid-column:1}.mode h3{margin:0}.mode p{margin:0}.mode .tag{display:none}
+.systems{margin-top:34px}.systems ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 26px;list-style:none;padding:0}
+@media(max-width:760px){.mode{grid-template-columns:1fr;gap:4px}.systems ul{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
 
 <header class="nav" id="nav">
@@ -569,27 +577,27 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     </div>
     <div class="mode-grid">
       <article class="mode reveal"><span class="no">Mode 01</span><span class="tag">Story</span>
-        <h3>Story Campaign</h3><p>Four chapters from District 09 to the Citadel, with Mira on the radio and the Black Signal getting louder.</p></article>
+        <h3>Story Campaign</h3><p>Four chapters. Mira on the radio.</p></article>
       <article class="mode reveal"><span class="no">Mode 02</span><span class="tag">Endless</span>
-        <h3>Endless Frontline</h3><p>Capture zones under the beam, hold them against rising pressure, and see how long the line survives.</p></article>
+        <h3>Endless Frontline</h3><p>Hold zones. Survive the pressure.</p></article>
       <article class="mode reveal"><span class="no">Mode 03</span><span class="tag">Defense</span>
-        <h3>Wave Defense</h3><p>Pick your ground, guard the point, and break wave after wave. Simple rules, hard minutes.</p></article>
+        <h3>Wave Defense</h3><p>Guard the point, wave after wave.</p></article>
       <article class="mode reveal"><span class="no">Mode 04</span><span class="tag">Daily</span>
-        <h3>Daily Challenge</h3><p>A fresh challenge every day. Same fight for everyone. Beat your best and come back tomorrow.</p></article>
+        <h3>Daily Challenge</h3><p>One fresh fight a day. Beat your best.</p></article>
       <article class="mode reveal"><span class="no">Mode 05</span><span class="tag">40 total</span>
-        <h3>40 Missions</h3><p>Short, sharp missions across all five battlefields. Perfect for one run or twenty.</p></article>
+        <h3>40 Missions</h3><p>Short missions on all five maps.</p></article>
       <article class="mode reveal"><span class="no">Mode 06</span><span class="tag">Training</span>
-        <h3>Combat Academy</h3><p>Learn movement, aiming, cover and zones before the real fight.</p></article>
+        <h3>Combat Academy</h3><p>Movement, aim, cover — learn fast.</p></article>
     </div>
     <div class="systems reveal">
       <h3>Serious systems</h3>
       <ul>
-        <li><b>Zone beacon</b> — capture zones fire a clear beam and ring, so you always know where the fight is.</li>
-        <li><b>Honest optics</b> — reflex sights zoom like reflex sights; only the M-14 carries a true 8× scope.</li>
-        <li><b>Enemies that watch</b> — patrols walk real routes with real vision cones. Break line of sight or go loud.</li>
-        <li><b>Extraction fights back</b> — a reserve wave rushes the pickup, so the last seconds are the loudest.</li>
-        <li><b>Spatial audio, subtitled radio</b> — sound is information, never a requirement.</li>
-        <li><b>Reduced-motion support</b> — camera shake and heavy motion can be turned down.</li>
+        <li><b>Zone beacon</b> — always know where the fight is</li>
+        <li><b>Honest optics</b> — only the M-14 has a true 8× scope</li>
+        <li><b>Enemies that watch</b> — real patrols, real vision</li>
+        <li><b>Extraction fights back</b> — the last seconds are loudest</li>
+        <li><b>Spatial audio</b> — subtitled radio too</li>
+        <li><b>Reduced motion</b> — shake can be turned down</li>
       </ul>
     </div>
   </div>
