@@ -123,7 +123,8 @@ section{position:relative}
   padding-top:16px;padding-bottom:16px;font-family:"JetBrains Mono",monospace;font-size:.7rem;
   letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
 .hero-bar b{color:var(--ink)}
-.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;color:var(--peach)}
+.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;color:var(--peach);transition:opacity .35s ease,visibility .35s}
+.scroll-hint.gone{opacity:0;visibility:hidden;pointer-events:none}
 .scroll-hint svg{width:14px;height:14px;animation:drop 1.8s ease-in-out infinite}
 @keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
@@ -740,8 +741,13 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 
   /* nav background */
   var nav = document.getElementById("nav");
-  function onScroll(){ nav.classList.toggle("scrolled", window.scrollY > 40); }
-  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  var scrollHint = document.querySelector(".scroll-hint");
+  function onScroll(){
+    nav.classList.toggle("scrolled", window.scrollY > 40);
+    if (scrollHint) scrollHint.classList.toggle("gone", window.scrollY > 100);
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  window.addEventListener("load", onScroll); onScroll();
 
   /* mobile menu */
   var menu = document.getElementById("menu"), burger = document.getElementById("burger");
