@@ -61,7 +61,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **254 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **257 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 

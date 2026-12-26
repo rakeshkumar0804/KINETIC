@@ -19,7 +19,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#060a0f; --bg2:#0a1017; --panel:#0d151f; --panel2:#111c28;
@@ -65,9 +65,13 @@ section{position:relative}
 /* ---------- nav ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:flex-start;justify-content:space-between;
   padding:18px clamp(16px,3.5vw,44px);transition:background .25s ease,padding .25s ease}
-.nav.scrolled{background:rgba(6,10,15,.88);backdrop-filter:blur(12px);padding-top:10px;padding-bottom:10px;
+.nav.scrolled{background:rgba(6,10,15,.97);padding-top:8px;padding-bottom:8px;
   box-shadow:0 1px 0 var(--line)}
 .logo{text-decoration:none;line-height:1;flex:none}
+.logo img{height:120px;width:120px;object-fit:cover;display:block;transition:height .25s ease,width .25s ease}
+.nav.scrolled .logo img{height:64px;width:64px}
+.nav-links a.active::after{right:0}
+.nav-links a.active{color:var(--peach)}
 .logo-box{display:inline-block;border:2px solid #fff;padding:.42rem .6rem .5rem;background:rgba(6,10,15,.35)}
 .logo-box b{display:block;font-style:italic;font-weight:900;font-size:1.55rem;letter-spacing:-.03em}
 .logo-box span{display:block;font-family:"JetBrains Mono",monospace;font-size:.42rem;font-weight:700;
@@ -135,7 +139,7 @@ section{position:relative}
 .stat:first-child{border-left:0}
 .stat b{display:block;font-style:italic;font-weight:900;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1;color:#fff}
 .stat b i{font-style:italic;color:var(--orange)}
-.stat > span{display:block;margin-top:.55rem;font-family:"JetBrains Mono",monospace;font-size:.64rem;
+.stat > span{display:block;margin-top:.55rem;font-family:"JetBrains Mono",monospace;font-size:.68rem;
   font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--faint)}
 
 /* ---------- story / chapters ---------- */
@@ -143,7 +147,7 @@ section{position:relative}
 .story-head{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:end;margin-bottom:clamp(36px,5vw,60px)}
 .story-head h2{margin-top:.9rem}
 .radio{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--orange);padding:22px 24px}
-.radio .who{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;
+.radio .who{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.3em;
   text-transform:uppercase;color:var(--orange);display:flex;justify-content:space-between;gap:12px}
 .radio .who i{width:8px;height:8px;border-radius:50%;background:#ff5d47;box-shadow:0 0 10px #ff5d47;flex:none;margin-top:2px}
 .radio p{margin:.8rem 0 0;font-size:1.12rem;line-height:1.5;font-weight:550}
@@ -151,9 +155,12 @@ section{position:relative}
 .chapter{background:var(--panel);border:1px solid var(--line);padding:26px 22px 30px;position:relative;overflow:hidden}
 .chapter::before{content:attr(data-n);position:absolute;right:6px;top:-14px;font-style:italic;font-weight:900;
   font-size:5.2rem;color:rgba(243,167,107,.1);line-height:1}
-.chapter .no{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;color:var(--orange);text-transform:uppercase}
+.chapter .no{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.3em;color:var(--orange);text-transform:uppercase}
 .chapter h3{font-size:1.45rem;font-weight:850;font-style:italic;margin:.7rem 0 .6rem;position:relative}
 .chapter p{margin:0;color:var(--muted);line-height:1.6;font-size:.94rem;position:relative}
+a.chapter{text-decoration:none;display:block;transition:border-color .18s ease,transform .18s ease}
+a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
+.chapter-go{display:inline-block;margin-top:16px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--peach);position:relative}
 
 /* ---------- maps ---------- */
 .maps{background:#04070b;padding:clamp(48px,7vw,84px) 0}
@@ -176,14 +183,14 @@ section{position:relative}
 .map-clip video{width:100%;aspect-ratio:1280/652;object-fit:cover;display:block}
 .map-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
   background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
-  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+  font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
 .map-clip figcaption b{color:var(--peach)}
 .map-info{padding:clamp(26px,4vw,44px)}
 .map-info .kicker{color:var(--peach)}
 .map-info h3{font-style:italic;font-weight:900;font-size:clamp(2.2rem,5vw,3.8rem);line-height:.95;margin:.45rem 0 .6rem}
 .map-info p{margin:0;color:#d5e0e8;line-height:1.62;max-width:58ch}
 .map-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.map-tags span{font-family:"JetBrains Mono",monospace;font-size:.64rem;font-weight:700;letter-spacing:.22em;
+.map-tags span{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.22em;
   text-transform:uppercase;border:1px solid rgba(243,178,126,.5);color:var(--peach);padding:.45rem .7rem;background:rgba(6,10,15,.55)}
 
 /* ---------- weapons ---------- */
@@ -192,7 +199,7 @@ section{position:relative}
 .w-tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:.85rem 1.3rem;
   font-weight:850;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
 .w-tab small{display:block;font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:700;
-  font-size:.58rem;letter-spacing:.26em;color:var(--faint);margin-top:3px}
+  font-size:.68rem;letter-spacing:.2em;color:var(--faint);margin-top:3px}
 .w-tab:hover{color:var(--ink);border-color:rgba(243,167,107,.5)}
 .w-tab[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#1c1005}
 .w-tab[aria-selected="true"] small{color:rgba(28,16,5,.65)}
@@ -204,17 +211,24 @@ section{position:relative}
 .weapon-role{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.3em;
   text-transform:uppercase;color:var(--orange);margin:.7rem 0 1rem}
 .weapon-panel p{margin:0;color:var(--muted);line-height:1.68;max-width:52ch}
+.weapon-stats{margin-top:22px;display:grid;gap:10px}
+.wstat{display:grid;grid-template-columns:92px 1fr 64px;gap:12px;align-items:center;font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.wstat .track{height:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.wstat .fill{display:block;height:100%;background:linear-gradient(90deg,var(--orange-deep),var(--peach))}
+.wstat b{color:#cfe0ea;text-align:right;letter-spacing:.05em}
 .weapon-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .weapon-facts span{border:1px solid var(--line);padding:.5rem .75rem;font-family:"JetBrains Mono",monospace;
-  font-size:.64rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#cfe0ea}
+  font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#cfe0ea}
 
 /* ---------- modes ---------- */
 .modes{background:var(--bg);padding:clamp(48px,7vw,84px) 0}
 .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .mode{position:relative;border:1px solid var(--line);background:linear-gradient(160deg,var(--panel2),var(--panel));padding:30px 26px 34px;overflow:hidden}
-.mode .no{font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.3em;color:var(--orange)}
+.mode .no{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.3em;color:var(--orange)}
 .mode h3{font-style:italic;font-weight:850;font-size:1.5rem;margin:.75rem 0 .6rem;line-height:1.08}
 .mode p{margin:0;color:var(--muted);line-height:1.62;font-size:.95rem}
+.mode-go{color:var(--peach);font-weight:850;text-decoration:none;white-space:nowrap}
+.mode-go:hover{text-decoration:underline}
 .mode .tag{position:absolute;top:22px;right:22px;font-family:"JetBrains Mono",monospace;font-size:.58rem;
   font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--peach);
   border:1px solid rgba(243,178,126,.45);padding:.35rem .55rem}
@@ -236,16 +250,16 @@ section{position:relative}
 .gal:hover img{transform:scale(1.04)}
 .gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 15px;
   background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
-  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+  font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
 .gal figcaption b{color:var(--peach)}
 .g-clip{grid-column:span 12;aspect-ratio:2/1;margin:0;position:relative;overflow:hidden;background:#000}
 .g-clip video{width:100%;height:100%;object-fit:cover;display:block}
 .g-clip figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 112px 15px 18px;pointer-events:none;
   background:linear-gradient(0deg,rgba(4,7,11,.92),transparent);
-  font-family:"JetBrains Mono",monospace;font-size:.66rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
+  font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase}
 .g-clip figcaption b{color:var(--peach)}
 .clip-toggle{position:absolute;right:14px;bottom:12px;z-index:2;background:rgba(6,10,15,.72);color:var(--ink);
-  border:1px solid var(--line);padding:.55rem .9rem;font-family:"JetBrains Mono",monospace;font-size:.64rem;
+  border:1px solid var(--line);padding:.55rem .9rem;font-family:"JetBrains Mono",monospace;font-size:.68rem;
   font-weight:700;letter-spacing:.24em;text-transform:uppercase;backdrop-filter:blur(6px)}
 .clip-toggle:hover{border-color:var(--orange);color:var(--peach)}
 .g-shot{grid-column:span 4;aspect-ratio:2/1}
@@ -257,7 +271,10 @@ section{position:relative}
 .lightbox img{max-width:min(1180px,100%);max-height:76vh;object-fit:contain}
 .lightbox p{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:700;letter-spacing:.28em;
   text-transform:uppercase;color:var(--peach);margin:18px 0 0;text-align:center}
-.lb-close{position:absolute;top:18px;right:18px;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:1.6rem;line-height:1;z-index:3}
+.lb-prev{left:18px}.lb-next{right:18px}
+.lightbox{z-index:120}
+.lb-close{position:absolute;top:18px;right:18px;z-index:3;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);
   background:var(--panel);color:#fff;font-size:1.25rem;line-height:1}
 
 /* ---------- controls ---------- */
@@ -324,13 +341,19 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 .foot-nav a{text-decoration:none;font-weight:750;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;padding:10px 0}
 .foot-nav a:hover{color:var(--peach)}
 .foot-small{display:flex;flex-wrap:wrap;gap:8px 30px;padding:6px 0 26px}
-.foot-small a,.foot-small span{font-family:"JetBrains Mono",monospace;font-size:.64rem;font-weight:700;
+.foot-small a,.foot-small span{font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;
   letter-spacing:.2em;text-transform:uppercase;color:var(--faint);text-decoration:none;padding:8px 0}
 .foot-small a:hover{color:var(--peach)}
 .copy{border-top:1px solid var(--line);padding:22px 0 calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   text-align:center;color:var(--faint);font-size:.82rem;line-height:1.7}
 .copy b{color:var(--muted)}
 
+.mobile-play{display:none;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;
+  align-items:center;justify-content:center;gap:.6rem;background:linear-gradient(180deg,var(--peach),var(--orange-deep));
+  color:#1c1005;text-decoration:none;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:.92rem;
+  padding:1rem 1.4rem;clip-path:polygon(1.5% 6%,98% 0,100% 88%,97% 100%,2% 96%,0 14%);
+  opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s ease,transform .3s ease,visibility .3s}
+.mobile-play.show{opacity:1;visibility:visible;transform:none}
 /* reveal */
 .reveal{opacity:1;transform:none}
 
@@ -363,7 +386,10 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   .band .wrap{flex-direction:column;align-items:flex-start}
   .nav-links a.play{display:none}
   .logo-box b{font-size:1.3rem}
-  .hero-tag{font-size:.62rem;letter-spacing:.22em}
+  .hero-tag{font-size:.68rem;letter-spacing:.22em}
+  .logo img{height:64px;width:64px}
+  .hero-in{padding-top:110px}
+  .mobile-play{display:flex}
   .kicker{letter-spacing:.26em}
 }
 @media (prefers-reduced-motion:reduce){
@@ -386,24 +412,25 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 
 <header class="nav" id="nav">
   <a class="logo" href="#top" aria-label="NBS: Nine Blocks Silent — home">
-    <img src="media/emblem.png.png" alt="NBS: Nine Blocks Silent" style="height:120px;width:120px;object-fit:cover;display:block">
+    <img src="media/emblem-small.svg" alt="NBS: Nine Blocks Silent" width="120" height="120">
   </a>
   <nav class="nav-links" aria-label="Main">
     <a href="#game">The Game</a>
     <a href="#maps">Maps</a>
     <a href="#weapons">Weapons</a>
+    <a href="#modes">Modes</a>
     <a href="#news">News</a>
     <a href="#contact">Contact</a>
-    <a class="play" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free</a>
+    <a class="play" href="https://rakeshkumar0804.github.io/NBS/">Play Free</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M5 12h14M3 18h18"/></svg>
     </button>
   </nav>
 </header>
 
-<div class="menu" id="menu" role="dialog" aria-label="Menu">
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
   <div class="menu-top">
-    <span style="display:flex;align-items:center;gap:12px"><img src="media/logo.png.png" alt="" style="height:56px;width:56px;object-fit:cover;object-position:top;display:block;border-radius:6px"><span style="line-height:1"><b style="font-size:22px;letter-spacing:.04em">NBS</b><br><span style="font-size:10px;letter-spacing:.18em;opacity:.75">NINE BLOCKS SILENT</span></span></span>
+    <span style="display:flex;align-items:center;gap:12px"><img src="media/logo-small.svg" alt="" loading="lazy" style="height:56px;width:56px;object-fit:cover;object-position:top;display:block;border-radius:6px"><span style="line-height:1"><b style="font-size:22px;letter-spacing:.04em">NBS</b><br><span style="font-size:10px;letter-spacing:.18em;opacity:.75">NINE BLOCKS SILENT</span></span></span>
     <button class="burger" id="menuClose" aria-label="Close menu" style="display:inline-flex">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
@@ -416,7 +443,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     <a href="#news"><span>05</span>News</a>
     <a href="#contact"><span>06</span>Contact</a>
   </nav>
-  <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free Now →</a>
+  <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/">Play Free Now →</a>
 </div>
 
 <main id="top">
@@ -431,7 +458,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     <p class="hero-line">Nine blocks went silent.<br><b>Shoot loud.</b></p>
     <div class="hero-meta"><span>5 battlefields</span><span>6 weapons</span><span>Wave defense</span><span>4 story chapters</span></div>
     <div class="hero-cta">
-      <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Now — Free →</a>
+      <a class="btn btn-orange" href="https://rakeshkumar0804.github.io/NBS/">Play Now — Free →</a>
       <a class="btn btn-ghost" href="#game">Explore the game</a>
     </div>
   </div>
@@ -459,13 +486,13 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         <video id="combatClip" src="media/district09.mp4?v=hud1" poster="media/district09.jpg?v=hud1" muted loop playsinline preload="none"
           aria-label="Gameplay clip: first-person M-60 combat in District 09 during Chapter 01"></video>
         <figcaption><b>Chapter 01</b> · District 09 combat</figcaption>
-        <button class="clip-toggle" id="clipToggle" type="button" aria-label="Pause combat clip">Pause</button>
+        <button class="clip-toggle clip-fs" id="clipFs" type="button" aria-label="Watch combat clip fullscreen" style="right:104px">Full</button><button class="clip-toggle" id="clipToggle" type="button" aria-label="Pause combat clip">Pause</button>
       </figure>
-      <button class="gal g-shot" data-cap="Redstone cliffs — M-60"><img src="media/shot-redstone.svg?v=hud1" alt="First-person M-60 view over Redstone desert cliffs" loading="lazy"><figcaption><b>Redstone cliffs</b> · M-60</figcaption></button>
-      <button class="gal g-shot" data-cap="Citadel heights — M-60"><img src="media/shot-citadel.svg?v=hud1" alt="First-person M-60 view across the Citadel heights" loading="lazy"><figcaption><b>Citadel heights</b> · M-60</figcaption></button>
-      <button class="gal g-shot" data-cap="District 09 — M-60"><img src="media/shot-district.svg?v=hud1" alt="First-person M-60 view in District 09 container yard" loading="lazy"><figcaption><b>District 09</b> · M-60</figcaption></button>
-      <button class="gal g-half" data-cap="The lobby — choose your battlefield"><img src="media/asset-07.jpg" alt="The NBS lobby: District 09 banner, five map cards, game mode and starting weapon panels" loading="lazy"><figcaption><b>The lobby</b> · In game</figcaption></button>
-      <button class="gal g-half g-title" data-cap="Title screen — Enter Lobby"><img src="media/asset-08.jpg" alt="The NBS title screen with Enter Lobby button" loading="lazy"><figcaption><b>Title screen</b> · In game</figcaption></button>
+      <button class="gal g-shot" data-cap="Redstone cliffs — M-60"><img src="media/shot-redstone.svg?v=ux1" alt="First-person M-60 view over Redstone desert cliffs" loading="lazy"><figcaption><b>Redstone cliffs</b> · M-60</figcaption></button>
+      <button class="gal g-shot" data-cap="Citadel — relay doorway"><img src="media/shot-citadel.svg?v=ux1" alt="First-person M-60 view at the Citadel relay doorway" loading="lazy"><figcaption><b>Citadel</b> · Relay doorway</figcaption></button>
+      <button class="gal g-shot" data-cap="District 09 — M-60"><img src="media/shot-district.svg?v=ux1" alt="First-person M-60 view on a District 09 rooftop, enemy close" loading="lazy"><figcaption><b>District 09</b> · M-60</figcaption></button>
+      <button class="gal g-half" data-cap="Dry Dock — container lanes"><img src="media/shot-drydock.svg?v=ux1" alt="First-person combat among Dry Dock containers" loading="lazy"><figcaption><b>Dry Dock</b> · Container lanes</figcaption></button>
+      <button class="gal g-half" data-cap="District 09 — rooftop fight"><img src="media/shot-district2.svg?v=ux1" alt="First-person rooftop fight in District 09" loading="lazy"><figcaption><b>District 09</b> · Rooftop fight</figcaption></button>
     </div>
   </div>
 </section>
@@ -474,11 +501,11 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 <section class="stats" aria-label="Game numbers">
   <div class="wrap">
     <div class="stats-grid">
-      <div class="stat"><b><span data-count="5">5</span></b><span>Battlefields</span></div>
-      <div class="stat"><b><span data-count="6">6</span></b><span>Weapons</span></div>
-      <div class="stat"><b><span data-count="4">4</span></b><span>Story chapters</span></div>
+      <div class="stat"><b>Free</b><span>No payment</span></div>
+      <div class="stat"><b>0</b><span>Downloads</span></div>
+      <div class="stat"><b>0</b><span>Accounts</span></div>
       <div class="stat"><b><span data-count="40">40</span></b><span>Missions</span></div>
-      <div class="stat"><b><span data-count="6">6</span></b><span>Game modes</span></div>
+      <div class="stat"><b>Solo</b><span>Vs AI enemies</span></div>
     </div>
   </div>
 </section>
@@ -498,22 +525,18 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       </div>
     </div>
     <div class="chapters">
-      <article class="chapter reveal" data-n="01">
+      <a class="chapter reveal" data-n="01" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=story" aria-label="Play Chapter 01 in the game">
         <span class="no">Chapter 01</span><h3>District 09</h3>
-        <p>The blackout starts here. Fight through silent streets to the relay terminal and find out who pulled the plug.</p>
-      </article>
-      <article class="chapter reveal" data-n="02">
+        <p>The blackout starts here. Fight through silent streets to the relay terminal and find out who pulled the plug.</p><span class="chapter-go">Play chapter →</span></a>
+      <a class="chapter reveal" data-n="02" href="https://rakeshkumar0804.github.io/NBS/?map=harbor&mode=story" aria-label="Play Chapter 02 in the game">
         <span class="no">Chapter 02</span><h3>Dry Dock</h3>
-        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p>
-      </article>
-      <article class="chapter reveal" data-n="03">
+        <p>A ship that never sailed, containers stacked like walls, and patrols that know every corner. The signal is moving cargo.</p><span class="chapter-go">Play chapter →</span></a>
+      <a class="chapter reveal" data-n="03" href="https://rakeshkumar0804.github.io/NBS/?map=quarry&mode=story" aria-label="Play Chapter 03 in the game">
         <span class="no">Chapter 03</span><h3>Redstone</h3>
-        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p>
-      </article>
-      <article class="chapter reveal" data-n="04">
+        <p>Red rock, long sightlines and nowhere to hide. If you can see the Citadel, the Citadel can see you.</p><span class="chapter-go">Play chapter →</span></a>
+      <a class="chapter reveal" data-n="04" href="https://rakeshkumar0804.github.io/NBS/?map=citadel&mode=story" aria-label="Play Chapter 04 in the game">
         <span class="no">Chapter 04</span><h3>Citadel</h3>
-        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p>
-      </article>
+        <p>The source of the Black Signal. One fortress, one beacon, one last extraction. Finish it loud.</p><span class="chapter-go">Play chapter →</span></a>
     </div>
   </div>
 </section>
@@ -528,21 +551,21 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     </div>
     <div class="map-layout reveal">
       <div class="map-list" role="tablist" aria-label="Battlefields" id="mapList"></div>
-      <div class="map-stage" role="tabpanel" id="mapStage">
+      <div class="map-stage" role="tabpanel" id="mapStage" aria-label="Selected battlefield">
         <figure class="map-clip">
           <!-- src/poster are set by script from the map data below, so each
                clip file is referenced once and loads only when it plays -->
           <video id="mapClip" muted loop playsinline preload="none"
             aria-label="Gameplay clip: combat in District 09"></video>
           <figcaption id="mapClipCap"><b>District 09</b> · Combat</figcaption>
-          <button class="clip-toggle" id="mapClipToggle" type="button" aria-label="Play map combat clip">Play</button>
+          <button class="clip-toggle clip-fs" id="mapClipFs" type="button" aria-label="Watch map clip fullscreen" style="right:88px">Full</button><button class="clip-toggle" id="mapClipToggle" type="button" aria-label="Play map combat clip">Play</button>
         </figure>
         <div class="map-info" aria-live="polite">
           <span class="kicker" id="mapKicker"></span>
           <h3 id="mapName"></h3>
           <p id="mapDesc"></p>
           <div class="map-tags" id="mapTags"></div>
-          <a class="btn btn-orange" id="mapScout" style="margin-top:22px" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline" target="_blank" rel="noopener">Scout it in the lobby →</a>
+          <a class="btn btn-orange" id="mapScout" style="margin-top:22px" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline">Play this map →</a>
         </div>
       </div>
     </div>
@@ -558,12 +581,13 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       <p class="lede">Six weapons, six jobs. No filler guns, no fake scopes — every weapon earns its slot.</p>
     </div>
     <div class="weapon-tabs reveal" role="tablist" aria-label="Weapons" id="weaponTabs"></div>
-    <div class="weapon-panel reveal" role="tabpanel" aria-live="polite">
-      <div class="weapon-art" id="weaponArt" aria-hidden="true"></div>
+    <div class="weapon-panel reveal" role="tabpanel" id="weaponPanel" aria-live="polite">
+      <div class="weapon-art" id="weaponArt"></div>
       <div>
         <h3 id="weaponName"></h3>
         <div class="weapon-role" id="weaponRole"></div>
         <p id="weaponDesc"></p>
+        <div class="weapon-stats" id="weaponStats" aria-label="Weapon stats compared with the other weapons"></div>
         <div class="weapon-facts" id="weaponFacts"></div>
       </div>
     </div>
@@ -579,17 +603,17 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     </div>
     <div class="mode-grid">
       <article class="mode reveal"><span class="no">Mode 01</span><span class="tag">Story</span>
-        <h3>Story Campaign</h3><p>Four chapters. Mira on the radio.</p></article>
+        <h3>Story Campaign</h3><p>Four chapters, four checkpoints each. Mira on the radio, progress saved. Later chapters unlock as you clear them. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=story">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 02</span><span class="tag">Endless</span>
-        <h3>Endless Frontline</h3><p>Hold zones. Survive the pressure.</p></article>
+        <h3>Endless Frontline</h3><p>One life, no kill limit. Capture zones, earn supplies, beat your best score. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 03</span><span class="tag">Defense</span>
-        <h3>Wave Defense</h3><p>Guard the point, wave after wave.</p></article>
+        <h3>Wave Defense</h3><p>Guard one point against growing waves. How many waves can you hold? <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=wave">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 04</span><span class="tag">Daily</span>
-        <h3>Daily Challenge</h3><p>One fresh fight a day. Beat your best.</p></article>
+        <h3>Daily Challenge</h3><p>The same fight for everyone, fresh every day. Beat your best and come back tomorrow. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline&challenge=daily">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 05</span><span class="tag">40 total</span>
-        <h3>40 Missions</h3><p>Short missions on all five maps.</p></article>
+        <h3>40 Missions</h3><p>Eight short missions on each of the five maps. Clear one to unlock the next. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=campaign">Play →</a></p></article>
       <article class="mode reveal"><span class="no">Mode 06</span><span class="tag">Training</span>
-        <h3>Combat Academy</h3><p>Movement, aim, cover — learn fast.</p></article>
+        <h3>Combat Academy</h3><p>Live-fire practice with respawns. Movement, aim and cover — learn fast, leave any time. <a class="mode-go" href="https://rakeshkumar0804.github.io/NBS/?map=combat&return=district">Play →</a></p></article>
     </div>
     <div class="systems reveal">
       <h3>Serious systems</h3>
@@ -605,8 +629,10 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   </div>
 </section>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Image viewer">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
   <button class="lb-close" id="lbClose" aria-label="Close image">✕</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous image">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next image">›</button>
   <img id="lbImg" alt="">
   <p id="lbCap"></p>
 </div>
@@ -623,6 +649,10 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         <div class="key-row"><kbd>Mouse</kbd><span><b>Aim</b> — reflex sight on right-click</span></div>
         <div class="key-row"><kbd>Click</kbd><span><b>Fire</b> — loud, like the tagline says</span></div>
         <div class="key-row"><kbd>Shift</kbd><span><b>Sprint</b> — cross open ground fast</span></div>
+        <div class="key-row"><kbd>Right-click</kbd><span><b>Aim</b> — reflex sight, or the M-14 scope</span></div>
+        <div class="key-row"><kbd>R</kbd><span><b>Reload</b></span><kbd>C</kbd><span><b>Crouch</b></span></div>
+        <div class="key-row"><kbd>Q</kbd><kbd>E</kbd><span><b>Peek</b> left and right around cover</span></div>
+        <div class="key-row"><kbd>F</kbd><span><b>Interact</b> — objectives and resupply</span><kbd>1–6</kbd><span><b>Switch weapon</b></span></div>
       </div>
     </div>
     <div class="honest reveal">
@@ -630,7 +660,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       <p>Basic touch controls exist, so you can try NBS on a phone or tablet.</p>
       <p>But <b>crouch and peek are keyboard-only for now</b>, and the full game is designed around a mouse. For the real fight, play on a computer.</p>
       <p>No download, no account, no payment. Open the link, click <b>Enter Lobby</b>, and you are in.</p>
-      <a class="btn btn-orange" style="margin-top:14px" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Open the game →</a>
+      <a class="btn btn-orange" style="margin-top:14px" href="https://rakeshkumar0804.github.io/NBS/">Open the game →</a>
     </div>
   </div>
 </section>
@@ -646,24 +676,21 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       <a class="btn btn-paper" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">More on GitHub</a>
     </div>
     <div class="news-grid">
-      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
-        <img src="media/asset-08.jpg" alt="NBS title screen with the Enter Lobby button" loading="lazy">
+      <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/">
+        <img src="media/district09.jpg?v=hud1" alt="District 09 combat in NBS" loading="lazy">
         <time>24 Dec 2026 · Lobby</time>
         <h3>New players now start with Story</h3>
-        <p>New here? The game now starts you on the story, so your first fight is one click away. Played before? It remembers where you left off.</p>
-      </a>
-      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
-        <img src="media/asset-09.jpg" alt="District 09 in-game view banner from the lobby" loading="lazy">
+        <p>New here? The game now starts you on the story, so your first fight is one click away. Played before? It remembers where you left off.</p><span class="more">Play it now <i>→</i></span></a>
+      <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/">
+        <img src="media/citadel.jpg?v=hud1" alt="Citadel combat in NBS" loading="lazy">
         <time>24 Dec 2026 · Maps</time>
         <h3>Pick a map, play its chapter</h3>
-        <p>Every map picture is a real view from inside the game. Pick a map in Story mode and you play its chapter — later chapters unlock as you clear them.</p>
-      </a>
-      <a class="news-card reveal" href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">
-        <img src="media/asset-07.jpg" alt="The NBS lobby with map cards, modes and starting weapons" loading="lazy">
+        <p>Every map picture is a real view from inside the game. Pick a map in Story mode and you play its chapter — later chapters unlock as you clear them.</p><span class="more">Play it now <i>→</i></span></a>
+      <a class="news-card reveal" href="https://rakeshkumar0804.github.io/NBS/">
+        <img src="media/redstone.jpg?v=hud1" alt="Redstone combat in NBS" loading="lazy">
         <time>24 Dec 2026 · Fixes</time>
         <h3>Faster loading, clearer zones, next-chapter flow</h3>
-        <p>The game opens faster, objectives are easier to spot, and finishing a chapter takes you straight into the next one — if you can survive the extraction.</p>
-      </a>
+        <p>The game opens faster, objectives are easier to spot, and finishing a chapter takes you straight into the next one — if you can survive the extraction.</p><span class="more">Play it now <i>→</i></span></a>
     </div>
   </div>
 </section>
@@ -674,7 +701,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     <span class="kicker" style="display:block;margin-bottom:1.2rem;position:relative">Free · No download · Solo vs AI</span>
     <h2>Ready to<br>go loud?</h2>
     <p>Nine blocks are silent and waiting. Open the game, enter the lobby, and take District 09 back — right from this browser.</p>
-    <a class="btn btn-paper" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener" style="font-size:.95rem;padding:1.2rem 2.4rem">Play NBS Free Now</a>
+    <a class="btn btn-paper" href="https://rakeshkumar0804.github.io/NBS/" style="font-size:.95rem;padding:1.2rem 2.4rem">Play NBS Free Now</a>
   </div>
 </section>
 
@@ -693,6 +720,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 </section>
 
 </main>
+<a class="mobile-play" id="mobilePlay" href="https://rakeshkumar0804.github.io/NBS/">Play NBS — Free →</a>
 
 <footer>
   <div class="wrap">
@@ -706,7 +734,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         <a href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener" aria-label="NBS on GitHub">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
         </a>
-        <a href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener" aria-label="Play NBS free">
+        <a href="https://rakeshkumar0804.github.io/NBS/" aria-label="Play NBS free">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
         </a>
       </div>
@@ -718,7 +746,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       <a href="#modes">Modes</a>
       <a href="#news">News</a>
       <a href="#contact">Contact</a>
-      <a href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Play Free</a>
+      <a href="https://rakeshkumar0804.github.io/NBS/">Play Free</a>
     </nav>
     <div class="foot-small">
       <a href="https://github.com/rakeshkumar0804/NBS" target="_blank" rel="noopener">Source code</a>
@@ -738,23 +766,49 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var conn = navigator.connection || {};
+  var saveData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "") || conn.effectiveType === "3g";
+  var noAutoplay = reduced || saveData;
 
   /* nav background */
   var nav = document.getElementById("nav");
   var scrollHint = document.querySelector(".scroll-hint");
+  var mobilePlay = document.getElementById("mobilePlay");
   function onScroll(){
     nav.classList.toggle("scrolled", window.scrollY > 40);
     if (scrollHint) scrollHint.classList.toggle("gone", window.scrollY > 100);
+    if (mobilePlay) {
+      var nearEnd = window.scrollY + window.innerHeight > document.documentElement.scrollHeight - window.innerHeight * 1.6;
+      mobilePlay.classList.toggle("show", window.scrollY > window.innerHeight * .75 && !nearEnd);
+    }
   }
   window.addEventListener("scroll", onScroll, {passive:true});
   window.addEventListener("load", onScroll); onScroll();
 
+  /* scrollspy: highlight nav link for the section in view */
+  if ("IntersectionObserver" in window) {
+    var spyLinks = {};
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function(a){ spyLinks[a.getAttribute("href").slice(1)] = a; });
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        Object.keys(spyLinks).forEach(function(k){ spyLinks[k].classList.toggle("active", k === e.target.id); });
+      });
+    }, {rootMargin:"-40% 0px -55% 0px"});
+    ["game","maps","weapons","modes","news","contact"].forEach(function(id){
+      var el = document.getElementById(id); if (el) spy.observe(el);
+    });
+  }
+
   /* mobile menu */
   var menu = document.getElementById("menu"), burger = document.getElementById("burger");
   function setMenu(open){
+    var wasOpen = menu.classList.contains("open");
     menu.classList.toggle("open", open);
     burger.setAttribute("aria-expanded", open ? "true" : "false");
     document.body.style.overflow = open ? "hidden" : "";
+    if (open) document.getElementById("menuClose").focus();
+    else if (wasOpen) burger.focus();
   }
   burger.addEventListener("click", function(){ setMenu(true); });
   document.getElementById("menuClose").addEventListener("click", function(){ setMenu(false); });
@@ -833,6 +887,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   var mapBtns = MAPS.map(function(m, i){
     var b = document.createElement("button");
     b.className = "map-tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.id = "map-tab-" + m.id; b.setAttribute("aria-controls", "mapStage");
     b.setAttribute("aria-label", m.name + " — " + m.sub);
     b.innerHTML = '<img src="' + m.poster + '" alt="" loading="lazy"><span><span class="n">0' + (i+1) + '</span><br><b>' + m.name + '</b><small>' + m.sub + '</small></span><span class="arr">\u2192</span>';
     b.addEventListener("click", function(){ selectMap(i, true); });
@@ -841,7 +896,8 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   });
   function selectMap(i, playIt){
     var m = MAPS[i];
-    mapBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    mapBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
+    document.getElementById("mapStage").setAttribute("aria-labelledby", "map-tab-" + m.id);
     mapKicker.textContent = m.kicker;
     mapName.textContent = m.name;
     mapDesc.textContent = m.desc;
@@ -860,7 +916,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       mapClipCap.innerHTML = "<b>" + m.name + "</b> \u00b7 Combat";
       syncMapToggle();
     }
-    if (playIt && !reduced) {
+    if (playIt && !noAutoplay) {
       mapUserPaused = false;
       playMapClip();
     }
@@ -873,7 +929,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       if (mapClip.paused) { mapUserPaused = false; playMapClip(); }
       else { mapUserPaused = true; mapClip.pause(); }
     });
-    if (!reduced && "IntersectionObserver" in window) {
+    if (!noAutoplay && "IntersectionObserver" in window) {
       var mapIo = new IntersectionObserver(function(entries){
         entries.forEach(function(e){
           if (e.isIntersecting && !mapUserPaused) { playMapClip(); }
@@ -895,27 +951,27 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   /* ---------- weapons ---------- */
   function gun(body){ return '<svg viewBox="0 0 560 180" fill="currentColor" aria-hidden="true">' + body + '</svg>'; }
   var WEAPONS = [
-    {id:"rifle",name:"K-30", role:"Assault rifle · Reflex sight", sub:"Rifle",
+    {id:"rifle",stats:{damage:36,damageLabel:"36",rpm:571,range:55,mag:30},name:"K-30", role:"Assault rifle · Reflex sight", sub:"Rifle",
      desc:"The rifle you will live with. Balanced at every range, honest reflex sight, and enough punch to clear a street in District 09 without thinking twice.",
      facts:["All ranges","Reflex sight","Full auto"],
      art:gun('<path d="M30 78h300l70-8v16l-58 8h60v14h-88l-6 44h-34l8-44H150l-14 52h-36l12-52H60l-8 30H22l8-30H30Z"/><rect x="196" y="52" width="52" height="22" rx="4"/><rect x="404" y="80" width="96" height="12"/><rect x="492" y="76" width="34" height="20" rx="3"/>')},
-    {id:"smg",name:"V-9", role:"SMG · Reflex sight", sub:"SMG",
+    {id:"smg",stats:{damage:26,damageLabel:"26",rpm:923,range:19,mag:40},name:"V-9", role:"SMG · Reflex sight", sub:"SMG",
      desc:"Fast feet, faster fire. The V-9 is built for container lanes and stairwells — get close, stay moving, and end the fight before it starts.",
      facts:["Close range","Very fast fire","Light & quick"],
      art:gun('<path d="M70 80h240l44-6v14l-36 6h30v14h-70l-4 40h-32l6-40H150l-10 44h-34l8-44H84l-6 26H48l6-26H70Z"/><rect x="176" y="56" width="44" height="20" rx="4"/><rect x="352" y="82" width="86" height="11"/><rect x="432" y="78" width="30" height="19" rx="3"/>')},
-    {id:"shotgun",name:"B-8", role:"Shotgun · Pump action", sub:"Shotgun",
+    {id:"shotgun",stats:{damage:160,damageLabel:"160 close",rpm:120,range:10,mag:8},name:"B-8", role:"Shotgun · Pump action", sub:"Shotgun",
      desc:"One pump, one problem solved. The B-8 owns doorways and dock corners — if an enemy is close enough to see the barrel, they are already done.",
      facts:["Point blank","Pump action","Huge stopping power"],
      art:gun('<path d="M26 82h210l120-6v16l-104 6h44v14H170l-12 40h-36l10-40H64l-8 28H26l8-28h-8Z"/><rect x="238" y="104" width="120" height="20" rx="9"/><rect x="360" y="78" width="150" height="13"/><rect x="504" y="74" width="30" height="21" rx="3"/>')},
-    {id:"marksman",name:"M-14", role:"Marksman rifle · True 8× scope", sub:"Marksman",
+    {id:"marksman",stats:{damage:78,damageLabel:"78",rpm:176,range:100,mag:12},name:"M-14", role:"Marksman rifle · True 8× scope", sub:"Marksman",
      desc:"The only true scope in the game — a real 8×. On Redstone's cliffs the M-14 turns a patrol into a memory before they hear the shot.",
      facts:["Long range","8× scope","High damage"],
      art:gun('<path d="M20 84h290l64-6v14l-52 7h54v13h-84l-6 40h-32l7-40H150l-13 48h-34l11-48H52l-7 28H16l7-28h-3Z"/><rect x="196" y="44" width="96" height="26" rx="13"/><rect x="228" y="70" width="14" height="14"/><rect x="380" y="82" width="140" height="10"/><rect x="514" y="78" width="28" height="18" rx="3"/>')},
-    {id:"lmg",name:"M-60", role:"LMG · Reflex sight", sub:"LMG",
+    {id:"lmg",stats:{damage:34,damageLabel:"34",rpm:480,range:52,mag:60},name:"M-60", role:"LMG · Reflex sight", sub:"LMG",
      desc:"A wall of fire with a trigger. Hold the zone, hold the beacon, hold the whole street — the M-60 does not run dry when it matters.",
      facts:["Suppression","Huge magazine","Zone holding"],
      art:gun('<path d="M24 76h320l58-7v16l-46 7h52v15H300l-8 48h-38l10-48H150l-14 54h-38l13-54H58l-9 32H18l9-32h-3Z"/><rect x="200" y="50" width="54" height="22" rx="4"/><rect x="150" y="108" width="66" height="34" rx="6"/><rect x="412" y="80" width="96" height="13"/><rect x="502" y="76" width="32" height="21" rx="3"/>')},
-    {id:"sidearm",name:"P-9", role:"Sidearm · Suppressed", sub:"Sidearm",
+    {id:"sidearm",stats:{damage:32,damageLabel:"32",rpm:429,range:24,mag:15},name:"P-9", role:"Sidearm · Suppressed", sub:"Sidearm",
      desc:"Quiet, quick and always there. The suppressed P-9 is for silent blocks and empty magazines — the shot nobody hears, until it is too late.",
      facts:["Suppressed","Fast draw","Last resort"],
      art:gun('<path d="M120 74h210v26h-96l-14 66h-58l16-66h-58Z"/><rect x="196" y="52" width="40" height="20" rx="4"/><rect x="330" y="78" width="130" height="19" rx="9"/><rect x="452" y="74" width="26" height="27" rx="4"/>')}
@@ -927,6 +983,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   var wBtns = WEAPONS.map(function(w, i){
     var b = document.createElement("button");
     b.className = "w-tab"; b.type = "button"; b.setAttribute("role", "tab");
+    b.id = "weapon-tab-" + w.id; b.setAttribute("aria-controls", "weaponPanel");
     b.innerHTML = w.name + "<small>" + w.sub + "</small>";
     b.addEventListener("click", function(){ selectWeapon(i); });
     wTabs.appendChild(b);
@@ -934,14 +991,40 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   });
   function selectWeapon(i){
     var w = WEAPONS[i];
-    wBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    wBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
+    document.getElementById("weaponPanel").setAttribute("aria-labelledby", "weapon-tab-" + w.id);
     window.__nbsWeaponId = w.id; if(window.__nbsWeapon3D){ window.__nbsWeapon3D(w.id); } else { wArt.innerHTML = w.art; }
     wName.textContent = w.name;
     wRole.textContent = w.role;
     wDesc.textContent = w.desc;
     wFacts.innerHTML = w.facts.map(function(f){ return "<span>" + f + "</span>"; }).join("");
+    var st = w.stats, rows = [
+      ["Damage", st.damage / 160 * 100, st.damageLabel],
+      ["Fire rate", st.rpm / 923 * 100, st.rpm + "/min"],
+      ["Full power", st.range, st.range + " m"],
+      ["Magazine", st.mag / 60 * 100, st.mag + " rounds"]
+    ];
+    document.getElementById("weaponStats").innerHTML = rows.map(function(r){
+      return '<div class="wstat"><span>' + r[0] + '</span><span class="track"><span class="fill" style="width:' +
+        Math.max(4, Math.min(100, r[1])) + '%"></span></span><b>' + r[2] + "</b></div>";
+    }).join("");
   }
   selectWeapon(0);
+  function tabKeys(btns, select){
+    btns.forEach(function(b, i){
+      b.addEventListener("keydown", function(e){
+        var j = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % btns.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + btns.length) % btns.length;
+        else if (e.key === "Home") j = 0;
+        else if (e.key === "End") j = btns.length - 1;
+        if (j === null) return;
+        e.preventDefault(); select(j); btns[j].focus();
+      });
+    });
+  }
+  tabKeys(mapBtns, function(i){ selectMap(i, true); });
+  tabKeys(wBtns, selectWeapon);
 
   /* ---------- combat clip: plays only while on screen ---------- */
   var clip = document.getElementById("combatClip"), clipToggle = document.getElementById("clipToggle");
@@ -958,7 +1041,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
       if (clip.paused) { userPaused = false; var p = clip.play(); if (p && p.catch) p.catch(function(){}); }
       else { userPaused = true; clip.pause(); }
     });
-    if (reduced) {
+    if (noAutoplay) {
       clipToggle.textContent = "Play";
       clipToggle.setAttribute("aria-label", "Play combat clip");
     } else if ("IntersectionObserver" in window) {
@@ -975,21 +1058,53 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     syncToggle();
   }
 
+  /* fullscreen for clips */
+  function goFullscreen(v){
+    if (!v) return;
+    if (v.requestFullscreen) v.requestFullscreen().catch(function(){});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  }
+  var clipFs = document.getElementById("clipFs");
+  if (clipFs) clipFs.addEventListener("click", function(){ goFullscreen(document.getElementById("combatClip")); });
+  var mapClipFs = document.getElementById("mapClipFs");
+  if (mapClipFs) mapClipFs.addEventListener("click", function(){
+    if (pendingMapClip && mapClip.getAttribute("src") !== pendingMapClip) mapClip.src = pendingMapClip;
+    goFullscreen(mapClip);
+  });
+
   /* ---------- lightbox ---------- */
   var lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg"), lbCap = document.getElementById("lbCap");
-  function closeLb(){ lb.classList.remove("open"); document.body.style.overflow = ""; }
-  document.querySelectorAll(".gal").forEach(function(g){
-    g.addEventListener("click", function(){
-      var img = g.querySelector("img");
-      lbImg.src = img.src; lbImg.alt = img.alt;
-      lbCap.textContent = g.getAttribute("data-cap") || "";
-      lb.classList.add("open"); document.body.style.overflow = "hidden";
-    });
+  var galItems = Array.prototype.slice.call(document.querySelectorAll(".gal"));
+  var lbIndex = 0, lbReturnFocus = null;
+  function showLb(i){
+    lbIndex = (i + galItems.length) % galItems.length;
+    var g = galItems[lbIndex], img = g.querySelector("img");
+    lbImg.src = img.src; lbImg.alt = img.alt;
+    lbCap.textContent = (g.getAttribute("data-cap") || "") + "  ·  " + (lbIndex + 1) + " / " + galItems.length;
+  }
+  function openLb(i, from){
+    lbReturnFocus = from || null; showLb(i);
+    lb.classList.add("open"); document.body.style.overflow = "hidden";
+    document.getElementById("lbClose").focus();
+  }
+  function closeLb(){
+    if (!lb.classList.contains("open")) return;
+    lb.classList.remove("open"); document.body.style.overflow = "";
+    if (lbReturnFocus) lbReturnFocus.focus();
+  }
+  galItems.forEach(function(g, i){
+    g.addEventListener("click", function(){ openLb(i, g); });
   });
   document.getElementById("lbClose").addEventListener("click", closeLb);
+  document.getElementById("lbPrev").addEventListener("click", function(){ showLb(lbIndex - 1); });
+  document.getElementById("lbNext").addEventListener("click", function(){ showLb(lbIndex + 1); });
   lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){ closeLb(); setMenu(false); }
+    if (lb.classList.contains("open")) {
+      if (e.key === "ArrowLeft") showLb(lbIndex - 1);
+      else if (e.key === "ArrowRight") showLb(lbIndex + 1);
+    }
   });
 })();
 </script>
