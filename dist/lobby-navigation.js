@@ -11,7 +11,7 @@ export function mapDestination(mapId,mode='frontline',daily=false,omitMode=false
 // Map cards select in place; only pressing Play on a map that is not loaded
 // navigates, and it lands straight in the run (play=1 skips title + lobby)
 // instead of flashing the title screen and re-rendering the lobby.
-export function playDestination(mapId,mode='frontline',{daily=false,wave=false,practice=false,fresh=false,debug=false}={}){
+export function playDestination(mapId,mode='frontline',{daily=false,wave=false,practice=false,fresh=false,debug=false,hud=false}={}){
  const selected=['story','campaign','frontline'].includes(mode)?mode:'frontline';
  const query=new URLSearchParams({map:selected==='story'&&!STORY_MAPS.includes(mapId)?'district':mapId,mode:selected});
  if(daily&&selected==='frontline')query.set('challenge','daily');
@@ -19,6 +19,7 @@ export function playDestination(mapId,mode='frontline',{daily=false,wave=false,p
  query.set(practice?'practice':'play','1');
  if(fresh)query.set('fresh','1');
  if(debug)query.set('debug','1');
+ if(hud)query.set('hud','0');
  return '?'+query.toString();
 }
 

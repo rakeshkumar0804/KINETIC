@@ -2,8 +2,8 @@ import {buildAfterActionReport,renderAfterActionReport} from './after-action.js?
 import {ShoulderCamera,thirdPersonLookTarget,thirdPersonClearanceSafe} from './perspective.js?v=31.6';
 import {buildPlayerView} from './player-view.js?v=33.9';
 import {drawMapCard,drawMapBanner} from './map-preview.js?v=34.7';
-import {createLobbyUI} from './lobby.js?v=34.9';
-import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=34.9';
+import {createLobbyUI} from './lobby.js?v=35.0';
+import {playDestination,STORY_MAPS} from './lobby-navigation.js?v=35.0';
 import {createTouchControls,isTouchDevice} from './touch.js?v=31.6';
 import {createStoryUI} from './story-ui.js?v=34.9';
 import {STORY_CHAPTERS,STORY_ORDER,storyChapterAccess} from './story.js?v=34.9';
@@ -37,7 +37,7 @@ import {buildBallistics} from './ballistics-view.js?v=31.6';
 import { CombatAudio,acousticSpace } from './audio.js?v=31.6';
 import { cleanProgress, unlockedMission, recordMission, DIFFICULTIES, configuredWeapon } from './operations.js?v=32.5';
 import { buildWeaponModels } from './weapons-view.js?v=32.4';
-import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=31.6';
+import { MovementInput, keyCode, DEFAULT_BINDS, BIND_LABELS, formatBind } from './input.js?v=35.0';
 import {MAP,ROOFS} from './world.js?v=31.6';
 import {handlingFor} from './combat-feel.js?v=31.9';
 import {rockOutline} from './rock-shape.js?v=31.6';
@@ -56,6 +56,10 @@ let lastFrameTime=performance.now();const frameMeter=new FrameMeter();
 const resolution=new AdaptiveResolution(),shadowBudget=new ShadowBudget();
 const settings={adaptiveResolution:true,performance:false,sensitivity:1,fov:76,touchControls:'auto',quality:'balanced',reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,sound:true,music:.35,effects:.8,difficulty:'standard',peekMode:'toggle',weapon:'rifle',extendedMags:true,perspective:'fpp',shoulder:1,binds:{...DEFAULT_BINDS}};
 const bootParams=new URLSearchParams(location.search);
+// Recording mode: ?hud=0 starts with the HUD hidden; U toggles it in play.
+// Session-only on purpose — never saved, so a normal visit always has a HUD.
+let hudHidden=bootParams.get('hud')==='0';
+const applyHudVisibility=()=>{document.body.classList.toggle('hud-hidden',hudHidden);const t=$('hud-toggle');if(t)t.checked=hudHidden;};
 const FRESH_SIM=bootParams.get('fresh')==='1';
 const AUTOSTART=bootParams.get('play')==='1'?'play':bootParams.get('practice')==='1'?'practice':null;
 const DIRECT_LOBBY=bootParams.get('lobby')==='1'||!!AUTOSTART;
@@ -291,7 +295,7 @@ function clearEffects(){blastKick=0;ballistics.clear();smokeView.clear();$('smok
 // different map, and it lands straight in the run (no title/lobby flash).
 function navigateToPlay(mapId,runMode,practice=false){
  const o=frontlineUI.options();
- location.href=playDestination(mapId,runMode,{daily:o.daily,wave:o.wave,practice,fresh:FRESH_SIM,debug:bootParams.get('debug')==='1'});
+ location.href=playDestination(mapId,runMode,{daily:o.daily,wave:o.wave,practice,fresh:FRESH_SIM,debug:bootParams.get('debug')==='1',hud:hudHidden});
 }
 function storySaves(){
  if(FRESH_SIM)return {};
@@ -513,6 +517,7 @@ $('reset-binds').onclick=()=>{settings.binds={...DEFAULT_BINDS};listeningBind=nu
 for(const channel of ['music','effects']){$(channel+'-volume').value=settings[channel];$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';$(channel+'-volume').oninput=e=>{settings[channel]=Number(e.target.value);$(channel+'-value').textContent=Math.round(settings[channel]*100)+'%';sound.start();sound.levels();saveSettings();};}
 $('adaptive-resolution').checked=settings.adaptiveResolution;$('adaptive-resolution').onchange=e=>{settings.adaptiveResolution=e.target.checked;resolution.reset();applyResolution();saveSettings();};
 $('performance-toggle').checked=settings.performance;$('performance-toggle').onchange=e=>{settings.performance=e.target.checked;saveSettings();};
+$('hud-toggle').checked=hudHidden;$('hud-toggle').onchange=e=>{hudHidden=e.target.checked;applyHudVisibility();};applyHudVisibility();
 $('quality').value=settings.quality;$('quality').onchange=e=>setQuality(e.target.value);$('reduced-motion').checked=settings.reducedMotion;$('reduced-motion').onchange=e=>{settings.reducedMotion=e.target.checked;saveSettings();lobby.render();};$('audio-enabled').checked=settings.sound;$('audio-enabled').onchange=e=>setAudio(e.target.checked);$('sound').classList.toggle('sound-on',settings.sound);$('sound').setAttribute('aria-label',settings.sound?'Mute sound':'Enable sound');
 $('mobile-dismiss').onclick=()=>{$('mobile-note').hidden=true;};if(matchMedia('(pointer:coarse)').matches&&innerWidth<900)$('mobile-note').hidden=false;
 const touchEnabled=()=>settings.touchControls==='on'||(settings.touchControls==='auto'&&isTouchDevice());
@@ -550,6 +555,7 @@ window.addEventListener('keydown',e=>{
  if(code==='KeyT'&&game.frontline){e.preventDefault();if(!e.repeat){if(mode==='frontline')resume();else if(mode==='play'||mode==='pause')openFrontline();}return;}
  if(code==='KeyT'&&game.combat){e.preventDefault();if(!e.repeat){if(mode==='combat')resume();else if(mode==='play'||mode==='pause')openCombat();}return;}
  if(code==='KeyT'&&game.training){e.preventDefault();if(!e.repeat){if(mode==='range')resume();else if(mode==='play'||mode==='pause')openRange();}return;}
+ if(code==='KeyU'&&!Object.values(settings.binds).includes('KeyU')){e.preventDefault();if(!e.repeat&&(mode==='play'||mode==='pause')){hudHidden=!hudHidden;applyHudVisibility();if(!hudHidden)say('HUD ON · U HIDES IT FOR RECORDING',1.4);}return;}
  if(code==='KeyM'){e.preventDefault();if(mode==='play')openMap();else if(mode==='map')resume();return;}
  if(code==='Escape'){if(mode==='map'||mode==='range'||mode==='combat'||mode==='frontline'||mode==='story')resume();else if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='settings')closeSettings();else if(mode==='help')$('close-help').click();return;}
  if(mode!=='play'||endAt)return;

@@ -58,7 +58,7 @@ npm run check
 npm test
 ```
 
-No dependency installation needed. The suite has **247 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
+No dependency installation needed. The suite has **251 passing automated tests** plus a source check (module syntax, relative imports, interface IDs, duplicate HTML IDs). Coverage includes weapon cadence and reload interruption, enemy perception and cover behavior, reachable spawns and full campaign progression, story checkpoints, lobby routing, and bounded render resources.
 
 Focused traversal checks:
 
@@ -69,7 +69,7 @@ node scripts/verify-story.mjs standard
 
 ## Controls (short version)
 
-WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · Q/E peek · 1–6 weapons · G frag · V smoke · F interact. Full controls and custom keybinds are in-game.
+WASD move · mouse aim · click fire · right-click ADS · R reload · Shift sprint · Space jump · C crouch · Q/E peek · 1–6 weapons · G smoke · V frag · F interact · U hide HUD (for recording; or open with `?hud=0`). Full controls and custom keybinds are in-game.
 
 ## Scope and saves
 

@@ -147,3 +147,9 @@
 body.frontline-mode .combat-top,body.frontline-mode .run-clock{display:none}
 #frontline-hud .assignment-panel{position:static;width:auto;margin-top:14px;padding:12px 0 0;background:none;border:none;border-top:1px solid #f9c88c40;border-radius:0}
 .frontline-live-stats{flex-wrap:wrap}
+
+/* Recording mode (U key / ?hud=0): hide every HUD readout — objective card,
+   radio, ammo, health, timer, radar, crosshair, scope overlay, toasts.
+   Pause/settings/map panels live outside #hud and stay usable. Screen
+   effects (flash, smoke, vignette) stay: they are the scene, not readouts. */
+body.hud-hidden #hud,body.hud-hidden #damage-direction{opacity:0!important;visibility:hidden!important}
