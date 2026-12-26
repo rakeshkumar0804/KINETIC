@@ -4,12 +4,15 @@
 
 A single-player tactical FPS that runs entirely in the browser — custom combat simulation, five battlegrounds, a four-chapter story campaign, and endless modes. No download, no sign-up.
 
-**▶ Play:** https://rakeshkumar0804.github.io/NBS/
-**🌐 Website (story, maps, weapons, clips):** https://rakeshkumar0804.github.io/NBS/site/
+▶️ [Play the game](https://rakeshkumar0804.github.io/NBS/) · 🌐 [Website](https://rakeshkumar0804.github.io/NBS/site/)
 
 ![NBS lobby — Story mode, Chapter 01 on District 09](docs/screenshots/lobby.svg)
 
 *The lobby — Story mode selected, later chapters locked until cleared. Player-facing details live on the [website](https://rakeshkumar0804.github.io/NBS/site/); this README is about how the game is built.*
+
+![District 09 combat with the M-60](docs/screenshots/combat.svg)
+
+*District 09 combat — Chapter 01, M-60 firefight (HUD visible, as in-game).*
 
 ## Tech stack
 
