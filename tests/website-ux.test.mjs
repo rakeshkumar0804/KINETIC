@@ -31,7 +31,15 @@ test('website UI: two oranges, spacing tokens, one style block, no dead CSS', ()
   assert.match(site, /--section-pad:/); assert.match(site, /--head-gap:/);
   assert.equal((site.match(/<style>/g) || []).length, 1);
   assert.doesNotMatch(site, /\.torn|\.logo-box|\.feat-grid|\.studio-grid|\.banner-card|\.story-copy/);
-  assert.doesNotMatch(site, /font-weight:(500|550|650|750|850)/);
+  assert.doesNotMatch(site, /font-weight:(550|650|750|850)/);
+  // calm weight hierarchy: body regular, emphasis semibold, 900 only hero wordmark
+  assert.match(site, /body\{[^}]*font-weight:400/);
+  assert.match(site, /b,strong\{font-weight:600\}/);
+  assert.match(site, /\.btn\{[^}]*font-weight:700/);
+  assert.match(site, /\.kicker\{[^}]*font-weight:600/);
+  assert.match(site, /h2\{[^}]*font-weight:700/);
+  assert.equal((site.match(/font-weight:900/g) || []).length, 1);
+  assert.match(site, /Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800;1,900&family=JetBrains\+Mono:wght@400;600/);
   assert.match(site, /scrollbar-width:thin/);
   assert.match(site, /\.btn:focus-visible[^}]*drop-shadow/);
 });
