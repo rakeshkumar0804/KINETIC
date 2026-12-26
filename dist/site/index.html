@@ -16,6 +16,9 @@
 <meta name="twitter:title" content="NBS: Nine Blocks Silent — Free Browser Tactical FPS">
 <meta name="twitter:description" content="Nine blocks went silent. Shoot loud. Play free in your browser, no download.">
 <meta name="twitter:image" content="https://rakeshkumar0804.github.io/NBS/site/media/nbs-og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"NBS: Nine Blocks Silent","url":"https://rakeshkumar0804.github.io/NBS/","genre":"Tactical first-person shooter","gamePlatform":"Web browser","operatingSystem":"Any (web browser)","author":{"@type":"Person","name":"Rakesh Kumar"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,6 +365,41 @@ kbd{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;colo
 .band h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.05}
 .band h2 u{text-decoration-thickness:.07em;text-underline-offset:.14em}
 .band p{margin:.9rem 0 0;font-weight:600;color:rgba(23,16,6,.78);max-width:46ch;line-height:1.6}
+
+/* ---------- how to play (listing info) ---------- */
+.howto{background:var(--bg2);padding:var(--section-pad) 0}
+.howto-box{border:1px solid var(--line);background:var(--panel)}
+.howto-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  background:none;border:0;color:var(--ink);text-align:left;padding:clamp(20px,3vw,30px) clamp(20px,3.5vw,36px);cursor:pointer}
+.howto-heading{margin:0}
+.howto-toggle .howto-title{font-size:clamp(1.45rem,3.4vw,2.3rem);font-weight:900;line-height:1.08}
+.howto-toggle:hover .howto-title{color:var(--orange)}
+.howto-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);
+  color:var(--orange);font-size:1.5rem;font-weight:700;line-height:1}
+.howto-panel{overflow:hidden;max-height:0;transition:max-height .45s ease}
+.howto-panel-in{padding:0 clamp(20px,3.5vw,36px) clamp(24px,3.5vw,36px);border-top:1px solid var(--line)}
+.howto-lede{color:var(--muted);line-height:1.7;max-width:72ch;margin:22px 0 0;font-size:1rem}
+.howto-lede b{color:var(--ink)}
+.howto h3{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--orange);margin:30px 0 12px}
+.howto-table{width:100%;border-collapse:collapse;border:1px solid var(--line)}
+.howto-table th,.howto-table td{padding:.72rem 1rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.howto-table tr:last-child th,.howto-table tr:last-child td{border-bottom:0}
+.howto-table th{width:210px;font-weight:800;color:var(--ink);background:var(--panel2)}
+.howto-table td{color:var(--muted);line-height:1.5}
+.howto-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 28px;margin-top:30px}
+.howto-meta span{display:block;font-family:"JetBrains Mono",monospace;font-size:.68rem;font-weight:700;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem}
+.howto-meta b{font-size:.98rem;line-height:1.45}
+@media (max-width:760px){
+  .howto-meta{grid-template-columns:repeat(2,1fr)}
+  .howto-table th{width:132px;padding:.65rem .75rem}
+  .howto-table td{padding:.65rem .75rem}
+}
+@media (max-width:480px){
+  .howto-meta{grid-template-columns:1fr}
+  .howto-table th{width:112px}
+}
 
 /* ---------- footer ---------- */
 footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
@@ -774,6 +812,45 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   </div>
 </section>
 
+<!-- HOW TO PLAY -->
+<section class="howto" id="how-to-play">
+  <div class="wrap reveal">
+    <div class="howto-box">
+      <h2 class="howto-heading"><button class="howto-toggle" id="howtoToggle" type="button" aria-expanded="false" aria-controls="howtoPanel">
+        <span class="howto-title">How to play NBS: Nine Blocks Silent</span>
+        <span class="howto-icon" id="howtoIcon" aria-hidden="true">+</span>
+      </button></h2>
+      <div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>
+        <div class="howto-panel-in">
+          <p class="howto-lede"><b>NBS: Nine Blocks Silent</b> is a free tactical first-person shooter that plays in your browser — no download, no account. You play solo against AI enemies. A keyboard and mouse is the best way to play; basic touch controls work on phones, but crouch and peek are keyboard-only.</p>
+          <p class="howto-lede">Fight through the 4-chapter Black Signal story, or jump into a quick run. There are 5 maps, 6 weapons and 6 modes: Story, Endless Frontline, Wave Defense, Daily Challenge, Missions and Combat Academy. New players should start with Story — Chapter 01 in District 09.</p>
+          <h3>Controls</h3>
+          <table class="howto-table">
+            <tr><th scope="row">W A S D</th><td>Move — and strafe between cover</td></tr>
+            <tr><th scope="row">Mouse</th><td>Look around</td></tr>
+            <tr><th scope="row">Left click</th><td>Fire</td></tr>
+            <tr><th scope="row">Right click</th><td>Aim down sights — reflex sight, or the M-14 scope</td></tr>
+            <tr><th scope="row">Shift</th><td>Sprint</td></tr>
+            <tr><th scope="row">R</th><td>Reload</td></tr>
+            <tr><th scope="row">C</th><td>Crouch</td></tr>
+            <tr><th scope="row">Q / E</th><td>Peek left and right around cover</td></tr>
+            <tr><th scope="row">F</th><td>Interact / resupply</td></tr>
+            <tr><th scope="row">1 – 6</th><td>Switch weapon</td></tr>
+            <tr><th scope="row">U</th><td>Hide the HUD (for clean recordings)</td></tr>
+            <tr><th scope="row">Esc</th><td>Pause</td></tr>
+          </table>
+          <div class="howto-meta">
+            <div><span>Platforms</span><b>Computer (keyboard + mouse)</b></div>
+            <div><span>Developer</span><b>Rakesh Kumar</b></div>
+            <div><span>Version</span><b>0.28.1</b></div>
+            <div><span>Last updated</span><b>December 2026</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 <a class="mobile-play" id="mobilePlay" href="https://rakeshkumar0804.github.io/NBS/">Play NBS — Free →</a>
 
@@ -868,6 +945,35 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   burger.addEventListener("click", function(){ setMenu(true); });
   document.getElementById("menuClose").addEventListener("click", function(){ setMenu(false); });
   menu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ setMenu(false); }); });
+
+  /* how-to-play accordion */
+  var howtoToggle = document.getElementById("howtoToggle");
+  var howtoPanel = document.getElementById("howtoPanel");
+  var howtoIcon = document.getElementById("howtoIcon");
+  if (howtoToggle && howtoPanel) {
+    howtoToggle.addEventListener("click", function(){
+      var open = howtoToggle.getAttribute("aria-expanded") === "true";
+      if (open) {
+        howtoPanel.style.maxHeight = howtoPanel.scrollHeight + "px";
+        requestAnimationFrame(function(){ howtoPanel.style.maxHeight = "0px"; });
+        howtoToggle.setAttribute("aria-expanded", "false");
+        howtoIcon.textContent = "+";
+        if (reduced) { howtoPanel.hidden = true; }
+        else {
+          howtoPanel.addEventListener("transitionend", function hide(){
+            if (howtoToggle.getAttribute("aria-expanded") !== "true") howtoPanel.hidden = true;
+            howtoPanel.removeEventListener("transitionend", hide);
+          });
+        }
+      } else {
+        howtoPanel.hidden = false;
+        howtoPanel.style.maxHeight = "0px";
+        requestAnimationFrame(function(){ howtoPanel.style.maxHeight = howtoPanel.scrollHeight + "px"; });
+        howtoToggle.setAttribute("aria-expanded", "true");
+        howtoIcon.textContent = "\u00d7";
+      }
+    });
+  }
 
   /* reveal on scroll */
   var revealEls = document.querySelectorAll(".reveal");
