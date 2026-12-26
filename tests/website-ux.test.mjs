@@ -45,3 +45,16 @@ test('website UI: dark news, framed logo, weapon backdrop, numeral stats', () =>
   assert.match(site, /Aim down sights/);
   assert.doesNotMatch(site, /class="tag"/);
 });
+test('website UI follow-up: WASD row, one CTA orange, CTA gap, map thumbs, weapon space', () => {
+  assert.match(site, /\.key-caps\{display:flex;gap:6px;flex-wrap:nowrap\}/);
+  assert.match(site, /\.key-row\{display:grid;grid-template-columns:196px 1fr/);
+  assert.match(site, /--cta:#d97c33; --cta-hover:#c96a24/);
+  assert.match(site, /\.btn-orange\{background:var\(--cta\)/);
+  assert.match(site, /\.btn-orange:hover\{background:var\(--cta-hover\)\}/);
+  assert.match(site, /\.nav-links a\.play\{color:#1c1005;background:var\(--cta\)/);
+  assert.doesNotMatch(site, /linear-gradient\(180deg,var\(--orange\),var\(--orange-deep\)\)/);
+  assert.match(site, /\.cta\{background:#04070b;padding:var\(--section-pad\) 0/);
+  assert.match(site, /\.map-tab img\{width:120px/);
+  assert.match(site, /\.weapon-art\{[^}]*min-height:260px/);
+  assert.match(site, /Math\.max\(200,Math\.min\(260,Math\.round\(w\*\.48\)\)\)/);
+});
