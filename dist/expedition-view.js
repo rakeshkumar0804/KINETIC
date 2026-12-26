@@ -37,7 +37,7 @@ export function buildExpedition({THREE,scene,box,cylinder,ring,label,mat,materia
   box(0,c.h-.07,0,c.w+.04,.14,c.d+.04,materials.edge,g);
   if(c.kind==='cargo'){
    for(let level=0;level<c.h-.1;level+=3.1){const hh=Math.min(3,c.h-level);for(let x=-c.w/2+.12;x<c.w/2;x+=.55)for(const z of [-c.d/2-.016,c.d/2+.016])box(x,level+hh/2,z,.045,hh-.08,.035,base,g);for(let z=-c.d/2+.12;z<c.d/2;z+=.6)for(const x of [-c.w/2-.016,c.w/2+.016])box(x,level+hh/2,z,.035,hh-.08,.045,base,g);box(0,level+.08,0,c.w+.04,.12,c.d+.04,materials.edge,g);for(const x of [-c.w*.32,0,c.w*.32])box(x,level+hh/2,c.d/2+.045,.055,hh-.2,.045,materials.edge,g);}
-   label('KNT / '+String(Math.abs(Math.round(c.x*31+c.z*17))).padStart(4,'0'),c.x,(c.y||0)+2.35,c.z+c.d/2+.055,Math.min(c.w-.2,3),.3,'#dbe4dd',null,80);
+   label('NBS / '+String(Math.abs(Math.round(c.x*31+c.z*17))).padStart(4,'0'),c.x,(c.y||0)+2.35,c.z+c.d/2+.055,Math.min(c.w-.2,3),.3,'#dbe4dd',null,80);
   }else if(c.kind==='barrier'){box(0,c.h-.25,c.d/2+.025,c.w-.1,.22,.025,hazardMat,g);}
   else if(c.kind==='wall'){box(0,.32,0,c.w+.025,.64,c.d+.025,materials.dark,g);}
   else{for(let i=0;i<6;i++)box(-c.w*.35+i*c.w*.14,c.h*.6,c.d/2+.02,.05,c.h*.5,.035,materials.edge,g);box(0,c.h*.85,c.d/2+.03,c.w*.65,.05,.035,materials.teal,g);}

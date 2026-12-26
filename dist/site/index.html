@@ -541,7 +541,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
           <h3 id="mapName"></h3>
           <p id="mapDesc"></p>
           <div class="map-tags" id="mapTags"></div>
-          <a class="btn btn-orange" style="margin-top:22px" href="https://rakeshkumar0804.github.io/NBS/" target="_blank" rel="noopener">Scout it in the lobby →</a>
+          <a class="btn btn-orange" id="mapScout" style="margin-top:22px" href="https://rakeshkumar0804.github.io/NBS/?map=district&mode=frontline" target="_blank" rel="noopener">Scout it in the lobby →</a>
         </div>
       </div>
     </div>
@@ -772,27 +772,27 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
      poster instead of referencing copies of them again here. */
   var galleryClip = document.getElementById("combatClip");
   var MAPS = [
-    {name:"District 09", sub:"Blackout streets",
+    {id:"district", name:"District 09", sub:"Blackout streets",
      kicker:"Battlefield 01 · Chapter 01",
      desc:"Nine silent blocks, burnt cars and one relay that still hums. Tight streets, short fights, and a zone beam you can see from anywhere in the district.",
      tags:["Close quarters","Zone capture","Relay terminal"],
      clip:galleryClip.getAttribute("src"), poster:galleryClip.getAttribute("poster")},
-    {name:"Dry Dock", sub:"Ship hull & cranes",
+    {id:"harbor", name:"Dry Dock", sub:"Ship hull & cranes",
      kicker:"Battlefield 02 · Chapter 02",
      desc:"A ship on blocks, cranes overhead and containers stacked into a maze. Fight under the hull, or take the high ground and own the dock floor.",
      tags:["Vertical fights","Container maze","Long dock floor"],
      clip:"media/drydock.mp4?v=hud1", poster:"media/drydock.jpg?v=hud1"},
-    {name:"Redstone", sub:"Red rock canyon",
+    {id:"quarry", name:"Redstone", sub:"Red rock canyon",
      kicker:"Battlefield 03 · Chapter 03",
      desc:"Red cliffs and long, honest sightlines. The M-14 earns its keep here — but the patrols know every rock you would hide behind.",
      tags:["Long range","Canyon walls","Marksman ground"],
      clip:"media/redstone.mp4?v=hud1", poster:"media/redstone.jpg?v=hud1"},
-    {name:"Citadel", sub:"The final fortress",
+    {id:"citadel", name:"Citadel", sub:"The final fortress",
      kicker:"Battlefield 04 · Chapter 04",
      desc:"The source of the Black Signal. Watchtowers, one courtyard, one extraction beacon — and a reserve force that does not want you to leave.",
      tags:["Final chapter","Extraction hold","Watchtowers"],
      clip:"media/citadel.mp4?v=hud1", poster:"media/citadel.jpg?v=hud1"},
-    {name:"Substation", sub:"Transformers & dust",
+    {id:"substation", name:"Substation", sub:"Transformers & dust",
      kicker:"Battlefield 05 · Power grid",
      desc:"Transformers, insulators and steel towers in orange dust. Every lane is a sightline, every box of cover hums with power.",
      tags:["Open lanes","Hard cover","Dusk light"],
@@ -801,7 +801,8 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   var mapList = document.getElementById("mapList");
   var mapKicker = document.getElementById("mapKicker"),
       mapName = document.getElementById("mapName"), mapDesc = document.getElementById("mapDesc"),
-      mapTags = document.getElementById("mapTags");
+      mapTags = document.getElementById("mapTags"),
+      mapScout = document.getElementById("mapScout");
   var mapClip = document.getElementById("mapClip"),
       mapClipCap = document.getElementById("mapClipCap"),
       mapClipToggle = document.getElementById("mapClipToggle");
@@ -836,6 +837,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
     mapName.textContent = m.name;
     mapDesc.textContent = m.desc;
     mapTags.innerHTML = m.tags.map(function(t){ return "<span>" + t + "</span>"; }).join("");
+    mapScout.href = "https://rakeshkumar0804.github.io/NBS/?map=" + m.id + "&mode=frontline";
     if (i !== currentMap) {
       currentMap = i;
       mapClip.pause();
