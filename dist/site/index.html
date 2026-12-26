@@ -304,7 +304,25 @@ a.chapter:hover{border-color:var(--orange);transform:translateY(-3px)}
   background:var(--panel);color:#fff;font-size:1.25rem;line-height:1}
 
 /* ---------- controls ---------- */
-.controls{background:var(--bg2);padding:var(--section-pad) 0}
+.controls{background:var(--bg2);padding:clamp(30px,4.5vw,48px) 0}
+.howto-head{margin:0}
+.howto-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;
+  text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  border-left:3px solid var(--orange);padding:22px 26px;transition:border-color .2s ease,background .2s ease}
+.howto-toggle:hover{border-color:var(--orange)}
+.howto-name{display:block;font-size:clamp(1.55rem,3.4vw,2.4rem);font-weight:800;font-style:italic;
+  line-height:1.05;text-transform:uppercase}
+.howto-sub{display:block;margin-top:.55rem;font-family:"JetBrains Mono",monospace;font-size:.68rem;
+  font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--orange)}
+.howto-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);
+  color:var(--orange);font-size:1.5rem;font-weight:400;line-height:1}
+.howto-toggle:hover .howto-icon{border-color:var(--orange)}
+.howto-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
+.howto-panel.open{grid-template-rows:1fr}
+.howto-panel[hidden]{display:none}
+.howto-inner{overflow:hidden;min-height:0}
+.howto-body{padding-top:clamp(28px,4vw,44px)}
+@media (max-width:760px){.howto-toggle{padding:18px}.howto-icon{width:40px;height:40px}}
 .ctrl-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(30px,5vw,64px);align-items:center}
 .ctrl-h2{margin:.9rem 0 1rem}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:14px clamp(28px,4vw,56px);margin-top:34px;
@@ -704,9 +722,12 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
 <!-- HOW TO PLAY / CONTROLS -->
 <section class="controls" id="controls">
   <div class="wrap">
+    <h2 class="howto-head" id="how-to-play"><button class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoPanel"><span><span class="howto-name">How to play NBS</span><span class="howto-sub">Keyboard + mouse controls</span></span><span class="howto-icon" id="howtoIcon" aria-hidden="true">+</span></button></h2>
+    <div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>
+    <div class="howto-inner"><div class="howto-body">
     <div class="ctrl-grid">
       <div class="reveal">
-        <span class="kicker" id="how-to-play">How to play NBS</span>
+        <span class="kicker">Controls</span>
         <h2 class="ctrl-h2">Keyboard + mouse.<br><em>That's the game.</em></h2>
         <p class="lede">NBS is built for keyboard and mouse first. If you have played any PC shooter, you already know how to play.</p>
         <p class="ctrl-summary"><b>NBS: Nine Blocks Silent</b> is a free tactical FPS in your browser, solo against AI. Fight through the 4-chapter Black Signal story across 5 maps with 6 weapons and 6 modes — Story, Endless Frontline, Wave Defense, Daily Challenge, Missions and Combat Academy. New players should start with Story, Chapter 01 in District 09.</p>
@@ -738,6 +759,8 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
       <div><span>Developer</span><b>Rakesh Kumar</b></div>
       <div><span>Version</span><b>0.28.1</b></div>
       <div><span>Last updated</span><b>December 2026</b></div>
+    </div>
+    </div></div>
     </div>
   </div>
 </section>
@@ -892,6 +915,46 @@ footer{background:#04070b;padding:clamp(44px,6vw,64px) 0 0}
   document.getElementById("menuClose").addEventListener("click", function(){ setMenu(false); });
   menu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ setMenu(false); }); });
 
+
+  /* how to play accordion: collapsed row, tap the + to expand */
+  var howtoToggle = document.getElementById("howtoToggle");
+  var howtoPanel = document.getElementById("howtoPanel");
+  var howtoIcon = document.getElementById("howtoIcon");
+  var howtoTimer = null;
+  function setHowto(open, instant){
+    if (!howtoToggle || !howtoPanel) return;
+    if (howtoTimer) { clearTimeout(howtoTimer); howtoTimer = null; }
+    howtoToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (howtoIcon) howtoIcon.textContent = open ? "×" : "+";
+    if (open) {
+      howtoPanel.hidden = false;
+      if (instant || reduced) {
+        howtoPanel.style.transition = "none";
+        howtoPanel.classList.add("open");
+        void howtoPanel.offsetHeight;
+        howtoPanel.style.transition = "";
+      } else {
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          if (howtoToggle.getAttribute("aria-expanded") === "true") howtoPanel.classList.add("open");
+        }); });
+      }
+    } else {
+      howtoPanel.classList.remove("open");
+      if (reduced) howtoPanel.hidden = true;
+      else howtoTimer = setTimeout(function(){ howtoPanel.hidden = true; howtoTimer = null; }, 480);
+    }
+  }
+  if (howtoToggle && howtoPanel) {
+    howtoToggle.addEventListener("click", function(){
+      setHowto(howtoToggle.getAttribute("aria-expanded") !== "true", false);
+    });
+    /* arriving via #how-to-play or #controls: open it so the link shows content */
+    function howtoFromHash(){
+      if (location.hash === "#how-to-play" || location.hash === "#controls") setHowto(true, true);
+    }
+    howtoFromHash();
+    window.addEventListener("hashchange", howtoFromHash);
+  }
 
   /* reveal on scroll */
   var revealEls = document.querySelectorAll(".reveal");

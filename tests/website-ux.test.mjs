@@ -68,11 +68,29 @@ test('website UI: map tab cards filled, no sparse cluster', () => {
   assert.doesNotMatch(site, /\.map-tab \.arr\{[^}]*opacity:0/);
   assert.match(site, /@media \(max-width:480px\)\{[\s\S]*?\.map-tab img\{width:48px\}/);
 });
-test('website: merged how-to-play + controls section, no duplicate accordion', () => {
+test('website: how-to-play accordion at controls location, collapsed with + toggle', () => {
   // one merged section at the controls location, both anchors land on it
   assert.match(site, /<section class="controls" id="controls">/);
-  assert.match(site, /<span class="kicker" id="how-to-play">How to play NBS<\/span>/);
   assert.match(site, /#how-to-play\{scroll-margin-top:90px\}/);
+  // collapsed by default: clean How to play row, + icon, tap to expand
+  assert.match(site, /<h2 class="howto-head" id="how-to-play"><button class="howto-toggle" id="howtoToggle" aria-expanded="false" aria-controls="howtoPanel">/);
+  assert.match(site, /<span class="howto-name">How to play NBS<\/span><span class="howto-sub">Keyboard \+ mouse controls<\/span>/);
+  assert.match(site, /<span class="howto-icon" id="howtoIcon" aria-hidden="true">\+<\/span>/);
+  assert.match(site, /<div class="howto-panel" id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden>/);
+  assert.match(site, /\.howto-panel\{display:grid;grid-template-rows:0fr;transition:grid-template-rows \.45s ease\}/);
+  assert.match(site, /\.howto-panel\.open\{grid-template-rows:1fr\}/);
+  // toggle swaps + to × and flips aria-expanded; hash arrival auto-opens
+  assert.match(site, /howtoIcon\.textContent = open \? "×" : "\+"/);
+  assert.match(site, /setAttribute\("aria-expanded", open \? "true" : "false"\)/);
+  assert.match(site, /location\.hash === "#how-to-play" \|\| location\.hash === "#controls"/);
+  assert.match(site, /addEventListener\("hashchange", howtoFromHash\)/);
+  // all merged content lives inside the panel, exactly once
+  const panel = site.slice(site.indexOf('id="howtoPanel"'), site.indexOf('id="news"'));
+  for (const inside of ['Keyboard + mouse.', 'ctrl-summary', 'The honest bit about touch',
+    'Open the game', 'class="keys reveal"', 'ctrl-meta']) {
+    assert.ok(panel.includes(inside), `panel missing ${inside}`);
+  }
+  assert.equal((site.match(/How to play NBS/g) || []).length, 1);
   assert.match(site, /Keyboard \+ mouse\.<br><em>That's the game\.<\/em>/);
   // unique how-to-play info carried over: summary + meta, no invented release date
   assert.match(site, /free tactical FPS in your browser, solo against AI/);
@@ -91,7 +109,6 @@ test('website: merged how-to-play + controls section, no duplicate accordion', (
   for (const kbd of ['W','A','S','D','Mouse','Click','Right-click','Shift','R','C','Q','E','F','1–6','U','Esc']) {
     assert.ok(site.includes(`<kbd>${kbd}</kbd>`), `missing keycap ${kbd}`);
   }
-  assert.doesNotMatch(site, /howto|how-to-play accordion/);
   assert.doesNotMatch(site, /<table/);
   // placement: merged section between modes and news; nothing how-to after contact
   assert.ok(site.indexOf('id="modes"') < site.indexOf('id="controls"'));
