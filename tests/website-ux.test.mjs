@@ -26,3 +26,22 @@ test('website UX: weapon stats from real data, controls keys', () => {
   assert.match(site, /damage:160/); assert.match(site, /rpm:923/); assert.match(site, /range:100/);
   assert.match(site, /<kbd>C<\/kbd>/); assert.match(site, /<kbd>Q<\/kbd>/); assert.match(site, /<kbd>R<\/kbd>/); assert.match(site, /<kbd>F<\/kbd>/);
 });
+test('website UI: two oranges, spacing tokens, one style block, no dead CSS', () => {
+  assert.doesNotMatch(site, /--peach|--amber|#ffc294|#e8893c/);
+  assert.match(site, /--section-pad:/); assert.match(site, /--head-gap:/);
+  assert.equal((site.match(/<style>/g) || []).length, 1);
+  assert.doesNotMatch(site, /\.torn|\.logo-box|\.feat-grid|\.studio-grid|\.banner-card|\.story-copy/);
+  assert.doesNotMatch(site, /font-weight:(500|550|650|750|850)/);
+  assert.match(site, /scrollbar-width:thin/);
+  assert.match(site, /\.btn:focus-visible[^}]*drop-shadow/);
+});
+test('website UI: dark news, framed logo, weapon backdrop, numeral stats', () => {
+  assert.doesNotMatch(site, /border-radius:14px|hero-meta/);
+  assert.match(site, /\.news-card\{background:var\(--panel\)/);
+  assert.match(site, /\.logo img\{[^}]*clip-path/);
+  assert.match(site, /\.weapon-art\{[^}]*radial-gradient/);
+  assert.match(site, /<b>0<\/b><span>Cost to play<\/span>/);
+  assert.match(site, /<b>1<\/b><span>Player vs AI<\/span>/);
+  assert.match(site, /Aim down sights/);
+  assert.doesNotMatch(site, /class="tag"/);
+});
