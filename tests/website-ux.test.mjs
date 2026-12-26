@@ -54,7 +54,17 @@ test('website UI follow-up: WASD row, one CTA orange, CTA gap, map thumbs, weapo
   assert.match(site, /\.nav-links a\.play\{color:#1c1005;background:var\(--cta\)/);
   assert.doesNotMatch(site, /linear-gradient\(180deg,var\(--orange\),var\(--orange-deep\)\)/);
   assert.match(site, /\.cta\{background:#04070b;padding:var\(--section-pad\) 0/);
-  assert.match(site, /\.map-tab img\{width:120px/);
+  assert.match(site, /\.map-tab img\{width:128px/);
   assert.match(site, /\.weapon-art\{[^}]*min-height:260px/);
   assert.match(site, /Math\.max\(200,Math\.min\(260,Math\.round\(w\*\.48\)\)\)/);
+});
+test('website UI: map tab cards filled, no sparse cluster', () => {
+  assert.match(site, /\.map-tab\{[^}]*padding:0;[^}]*align-items:stretch;overflow:hidden/);
+  assert.match(site, /\.map-tab img\{width:128px;align-self:stretch;object-fit:cover/);
+  assert.match(site, /\.map-tab \.mt-text\{flex:1;[^}]*justify-content:center/);
+  assert.match(site, /class="mt-tag">' \+ m\.tags\[0\]/);
+  assert.match(site, /\.map-tab \.arr\{flex:none;display:flex;align-items:center/);
+  assert.match(site, /\.map-tab\[aria-selected="true"\] \.arr\{background:var\(--cta\)/);
+  assert.doesNotMatch(site, /\.map-tab \.arr\{[^}]*opacity:0/);
+  assert.match(site, /@media \(max-width:480px\)\{[\s\S]*?\.map-tab img\{width:48px\}/);
 });
