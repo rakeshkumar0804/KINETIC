@@ -915,7 +915,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   function selectWeapon(i){
     var w = WEAPONS[i];
     wBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
-    wArt.innerHTML = w.art; if(window.__nbsWeapon3D) window.__nbsWeapon3D(w.id); window.__nbsWeaponId = w.id;
+    window.__nbsWeaponId = w.id; if(window.__nbsWeapon3D){ window.__nbsWeapon3D(w.id); } else { wArt.innerHTML = w.art; }
     wName.textContent = w.name;
     wRole.textContent = w.role;
     wDesc.textContent = w.desc;
@@ -1022,7 +1022,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
         renderer.render(scene,camera);
       }
       art.innerHTML=''; art.appendChild(canvas);
-      window.__nbsWeapon3D=function(id){ current=id; draw(); };
+      window.__nbsWeapon3D=function(id){ current=id; if(canvas.parentNode!==art){ art.innerHTML=''; art.appendChild(canvas); } draw(); };
       new ResizeObserver(draw).observe(art);
       draw();
     }).catch(function(){ /* keep the flat art fallback */ });
