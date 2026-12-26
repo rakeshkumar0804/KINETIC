@@ -875,27 +875,27 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   /* ---------- weapons ---------- */
   function gun(body){ return '<svg viewBox="0 0 560 180" fill="currentColor" aria-hidden="true">' + body + '</svg>'; }
   var WEAPONS = [
-    {name:"K-30", role:"Assault rifle · Reflex sight", sub:"Rifle",
+    {id:"rifle",name:"K-30", role:"Assault rifle · Reflex sight", sub:"Rifle",
      desc:"The rifle you will live with. Balanced at every range, honest reflex sight, and enough punch to clear a street in District 09 without thinking twice.",
      facts:["All ranges","Reflex sight","Full auto"],
      art:gun('<path d="M30 78h300l70-8v16l-58 8h60v14h-88l-6 44h-34l8-44H150l-14 52h-36l12-52H60l-8 30H22l8-30H30Z"/><rect x="196" y="52" width="52" height="22" rx="4"/><rect x="404" y="80" width="96" height="12"/><rect x="492" y="76" width="34" height="20" rx="3"/>')},
-    {name:"V-9", role:"SMG · Reflex sight", sub:"SMG",
+    {id:"smg",name:"V-9", role:"SMG · Reflex sight", sub:"SMG",
      desc:"Fast feet, faster fire. The V-9 is built for container lanes and stairwells — get close, stay moving, and end the fight before it starts.",
      facts:["Close range","Very fast fire","Light & quick"],
      art:gun('<path d="M70 80h240l44-6v14l-36 6h30v14h-70l-4 40h-32l6-40H150l-10 44h-34l8-44H84l-6 26H48l6-26H70Z"/><rect x="176" y="56" width="44" height="20" rx="4"/><rect x="352" y="82" width="86" height="11"/><rect x="432" y="78" width="30" height="19" rx="3"/>')},
-    {name:"B-8", role:"Shotgun · Pump action", sub:"Shotgun",
+    {id:"shotgun",name:"B-8", role:"Shotgun · Pump action", sub:"Shotgun",
      desc:"One pump, one problem solved. The B-8 owns doorways and dock corners — if an enemy is close enough to see the barrel, they are already done.",
      facts:["Point blank","Pump action","Huge stopping power"],
      art:gun('<path d="M26 82h210l120-6v16l-104 6h44v14H170l-12 40h-36l10-40H64l-8 28H26l8-28h-8Z"/><rect x="238" y="104" width="120" height="20" rx="9"/><rect x="360" y="78" width="150" height="13"/><rect x="504" y="74" width="30" height="21" rx="3"/>')},
-    {name:"M-14", role:"Marksman rifle · True 8× scope", sub:"Marksman",
+    {id:"marksman",name:"M-14", role:"Marksman rifle · True 8× scope", sub:"Marksman",
      desc:"The only true scope in the game — a real 8×. On Redstone's cliffs the M-14 turns a patrol into a memory before they hear the shot.",
      facts:["Long range","8× scope","High damage"],
      art:gun('<path d="M20 84h290l64-6v14l-52 7h54v13h-84l-6 40h-32l7-40H150l-13 48h-34l11-48H52l-7 28H16l7-28h-3Z"/><rect x="196" y="44" width="96" height="26" rx="13"/><rect x="228" y="70" width="14" height="14"/><rect x="380" y="82" width="140" height="10"/><rect x="514" y="78" width="28" height="18" rx="3"/>')},
-    {name:"M-60", role:"LMG · Reflex sight", sub:"LMG",
+    {id:"lmg",name:"M-60", role:"LMG · Reflex sight", sub:"LMG",
      desc:"A wall of fire with a trigger. Hold the zone, hold the beacon, hold the whole street — the M-60 does not run dry when it matters.",
      facts:["Suppression","Huge magazine","Zone holding"],
      art:gun('<path d="M24 76h320l58-7v16l-46 7h52v15H300l-8 48h-38l10-48H150l-14 54h-38l13-54H58l-9 32H18l9-32h-3Z"/><rect x="200" y="50" width="54" height="22" rx="4"/><rect x="150" y="108" width="66" height="34" rx="6"/><rect x="412" y="80" width="96" height="13"/><rect x="502" y="76" width="32" height="21" rx="3"/>')},
-    {name:"P-9", role:"Sidearm · Suppressed", sub:"Sidearm",
+    {id:"sidearm",name:"P-9", role:"Sidearm · Suppressed", sub:"Sidearm",
      desc:"Quiet, quick and always there. The suppressed P-9 is for silent blocks and empty magazines — the shot nobody hears, until it is too late.",
      facts:["Suppressed","Fast draw","Last resort"],
      art:gun('<path d="M120 74h210v26h-96l-14 66h-58l16-66h-58Z"/><rect x="196" y="52" width="40" height="20" rx="4"/><rect x="330" y="78" width="130" height="19" rx="9"/><rect x="452" y="74" width="26" height="27" rx="4"/>')}
@@ -915,7 +915,7 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   function selectWeapon(i){
     var w = WEAPONS[i];
     wBtns.forEach(function(b, j){ b.setAttribute("aria-selected", j === i ? "true" : "false"); });
-    wArt.innerHTML = w.art;
+    wArt.innerHTML = w.art; if(window.__nbsWeapon3D) window.__nbsWeapon3D(w.id); window.__nbsWeaponId = w.id;
     wName.textContent = w.name;
     wRole.textContent = w.role;
     wDesc.textContent = w.desc;
@@ -971,6 +971,67 @@ footer{background:#04070b;padding:clamp(56px,8vw,88px) 0 0}
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape"){ closeLb(); setMenu(false); }
   });
+})();
+</script>
+<script type="module">
+/* Real in-game weapon models, loaded lazily when the armoury is near. */
+(function(){
+  var started=false;
+  function start(){
+    if(started) return; started=true;
+    Promise.all([import('../vendor/three.module.js'), import('../weapons-view.js?v=32.4')]).then(function(mods){
+      var THREE=mods[0], build=mods[1].buildWeaponModels;
+      var art=document.getElementById('weaponArt'); if(!art) return;
+      var canvas=document.createElement('canvas');
+      canvas.style.cssText='width:100%;height:260px;display:block';
+      canvas.setAttribute('aria-label','3D model of the selected weapon, straight from the game');
+      var renderer;
+      try{ renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true}); }
+      catch(e){ return; }
+      renderer.setClearColor(0,0);
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      renderer.outputColorSpace=THREE.SRGBColorSpace;
+      renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35;
+      var scene=new THREE.Scene(), mount=new THREE.Group(); scene.add(mount);
+      var camera=new THREE.OrthographicCamera(-1,1,.5,-.5,.1,30);
+      camera.position.set(.15,.42,4); camera.lookAt(0,0,0);
+      scene.add(new THREE.HemisphereLight('#d8e9ff','#4c5054',2.4));
+      var key=new THREE.DirectionalLight('#fff1db',4); key.position.set(-1,3,4); scene.add(key);
+      var rim=new THREE.DirectionalLight('#f4b276',3); rim.position.set(2,1,-2); scene.add(rim);
+      var fill=new THREE.DirectionalLight('#9bc3df',1.7); fill.position.set(-3,0,1); scene.add(fill);
+      var models=build({THREE:THREE,camera:mount,muzzleMat:new THREE.MeshBasicMaterial(),displayOnly:true});
+      var current=window.__nbsWeaponId||'rifle';
+      function draw(){
+        var w=art.clientWidth||560, ht=260;
+        renderer.setSize(w,ht,false);
+        var aspect=w/ht;
+        models.forEach(function(m,id){
+          var on=id===current;
+          m.root.visible=on;
+          if(on){ m.setExtended(true); m.root.scale.setScalar(.62); m.root.position.set(0,0,0); m.root.rotation.set(.035,-Math.PI/2+.18,-.05); }
+        });
+        scene.updateMatrixWorld(true);
+        var m=models.get(current); if(!m) return;
+        var bounds=new THREE.Box3();
+        m.root.traverseVisible(function(o){ if(o.isMesh) bounds.expandByObject(o); });
+        var centre=bounds.getCenter(new THREE.Vector3()), size=bounds.getSize(new THREE.Vector3());
+        m.root.position.sub(centre);
+        var half=Math.max(size.x/(2*aspect)*1.12, size.y*.72, .27);
+        camera.left=-half*aspect; camera.right=half*aspect; camera.top=half; camera.bottom=-half;
+        camera.updateProjectionMatrix();
+        renderer.render(scene,camera);
+      }
+      art.innerHTML=''; art.appendChild(canvas);
+      window.__nbsWeapon3D=function(id){ current=id; draw(); };
+      new ResizeObserver(draw).observe(art);
+      draw();
+    }).catch(function(){ /* keep the flat art fallback */ });
+  }
+  var sec=document.getElementById('weapons');
+  if(sec && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ start(); io.disconnect(); } }); },{rootMargin:'400px'});
+    io.observe(sec);
+  } else start();
 })();
 </script>
 </body>
