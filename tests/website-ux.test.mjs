@@ -68,22 +68,34 @@ test('website UI: map tab cards filled, no sparse cluster', () => {
   assert.doesNotMatch(site, /\.map-tab \.arr\{[^}]*opacity:0/);
   assert.match(site, /@media \(max-width:480px\)\{[\s\S]*?\.map-tab img\{width:48px\}/);
 });
-test('website: how-to-play accordion with verified controls and meta', () => {
-  assert.match(site, /<section class="howto" id="how-to-play">/);
-  assert.match(site, /id="howtoToggle" type="button" aria-expanded="false" aria-controls="howtoPanel"/);
-  assert.match(site, /<h2 class="howto-heading">/); assert.match(site, /<span class="howto-title">How to play NBS: Nine Blocks Silent<\/span>/);
-  assert.match(site, /id="howtoPanel" role="region" aria-labelledby="howtoToggle" hidden/);
-  assert.match(site, /howtoToggle\.setAttribute\("aria-expanded", "true"\)/);
-  for (const key of ['W A S D','Mouse','Left click','Right click','Shift','R','C','Q / E','F','1 – 6','U','Esc']) {
-    assert.ok(site.includes(`<th scope="row">${key}</th>`), `missing control row ${key}`);
-  }
+test('website: merged how-to-play + controls section, no duplicate accordion', () => {
+  // one merged section at the controls location, both anchors land on it
+  assert.match(site, /<section class="controls" id="controls">/);
+  assert.match(site, /<span class="kicker" id="how-to-play">How to play NBS<\/span>/);
+  assert.match(site, /#how-to-play\{scroll-margin-top:90px\}/);
+  assert.match(site, /Keyboard \+ mouse\.<br><em>That's the game\.<\/em>/);
+  // unique how-to-play info carried over: summary + meta, no invented release date
+  assert.match(site, /free tactical FPS in your browser, solo against AI/);
+  assert.match(site, /4-chapter Black Signal story across 5 maps with 6 weapons and 6 modes/);
+  assert.match(site, /start with Story, Chapter 01 in District 09/);
   assert.match(site, /<span>Platforms<\/span><b>Computer \(keyboard \+ mouse\)<\/b>/);
   assert.match(site, /<span>Developer<\/span><b>Rakesh Kumar<\/b>/);
   assert.match(site, /<span>Version<\/span><b>0\.28\.1<\/b>/);
   assert.match(site, /<span>Last updated<\/span><b>December 2026<\/b>/);
   assert.doesNotMatch(site, /<span>Released<\/span>/);
   assert.match(site, /"@type":"VideoGame"/);
-  // placement: after contact band, before footer
-  assert.ok(site.indexOf('id="contact"') < site.indexOf('id="how-to-play"'));
-  assert.ok(site.indexOf('id="how-to-play"') < site.indexOf('<footer>'));
+  // touch honesty card kept
+  assert.match(site, /crouch and peek are keyboard-only for now/);
+  assert.match(site, /Open the game/);
+  // all 12 verified keys, one presentation only (keycaps, no table)
+  for (const kbd of ['W','A','S','D','Mouse','Click','Right-click','Shift','R','C','Q','E','F','1–6','U','Esc']) {
+    assert.ok(site.includes(`<kbd>${kbd}</kbd>`), `missing keycap ${kbd}`);
+  }
+  assert.doesNotMatch(site, /howto|how-to-play accordion/);
+  assert.doesNotMatch(site, /<table/);
+  // placement: merged section between modes and news; nothing how-to after contact
+  assert.ok(site.indexOf('id="modes"') < site.indexOf('id="controls"'));
+  assert.ok(site.indexOf('id="controls"') < site.indexOf('id="news"'));
+  assert.ok(site.indexOf('id="contact"') < site.indexOf('<footer>'));
+  assert.ok(!site.slice(site.indexOf('id="contact"')).includes('How to play'));
 });
